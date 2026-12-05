@@ -1,0 +1,318 @@
+{
+ "slos": [
+  {
+   "service": "gateway",
+   "slo": "availability",
+   "objective": 99.5,
+   "target_p95_ms": null,
+   "window_seconds": 3600,
+   "samples": 720,
+   "good": 720,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "gateway",
+   "slo": "latency",
+   "objective": 99.5,
+   "target_p95_ms": 500,
+   "window_seconds": 3600,
+   "samples": 720,
+   "good": 720,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "orders-api",
+   "slo": "availability",
+   "objective": 99.5,
+   "target_p95_ms": null,
+   "window_seconds": 3600,
+   "samples": 720,
+   "good": 718,
+   "bad": 2,
+   "compliance": 0.9972222222222222,
+   "error_budget_remaining_pct": 44.4444444444445,
+   "burn_rate": 0.5555555555555551,
+   "alerting": false
+  },
+  {
+   "service": "orders-api",
+   "slo": "latency",
+   "objective": 99.5,
+   "target_p95_ms": 500,
+   "window_seconds": 3600,
+   "samples": 719,
+   "good": 719,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "postgres",
+   "slo": "availability",
+   "objective": 99.5,
+   "target_p95_ms": null,
+   "window_seconds": 3600,
+   "samples": 720,
+   "good": 720,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "postgres",
+   "slo": "latency",
+   "objective": 99.5,
+   "target_p95_ms": 500,
+   "window_seconds": 3600,
+   "samples": 0,
+   "good": 0,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "redis",
+   "slo": "availability",
+   "objective": 99.5,
+   "target_p95_ms": null,
+   "window_seconds": 3600,
+   "samples": 720,
+   "good": 720,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  },
+  {
+   "service": "redis",
+   "slo": "latency",
+   "objective": 99.5,
+   "target_p95_ms": 500,
+   "window_seconds": 3600,
+   "samples": 0,
+   "good": 0,
+   "bad": 0,
+   "compliance": 1,
+   "error_budget_remaining_pct": 100,
+   "burn_rate": 0,
+   "alerting": false
+  }
+ ],
+ "trend": [
+  {
+   "ts": 1796489201.5509496,
+   "score": 71
+  },
+  {
+   "ts": 1796489211.9309013,
+   "score": 71
+  },
+  {
+   "ts": 1796489222.168351,
+   "score": 71
+  },
+  {
+   "ts": 1796489232.1553562,
+   "score": 71
+  },
+  {
+   "ts": 1796489242.1602006,
+   "score": 71
+  },
+  {
+   "ts": 1796489252.1548905,
+   "score": 71
+  },
+  {
+   "ts": 1796489262.8554554,
+   "score": 71
+  },
+  {
+   "ts": 1796489272.1502528,
+   "score": 71
+  },
+  {
+   "ts": 1796489318.1990986,
+   "score": 71
+  },
+  {
+   "ts": 1796489378.7003086,
+   "score": 71
+  },
+  {
+   "ts": 1796489438.1504757,
+   "score": 71
+  },
+  {
+   "ts": 1796489483.3338158,
+   "score": 71
+  },
+  {
+   "ts": 1796489492.1455402,
+   "score": 71
+  },
+  {
+   "ts": 1796489502.1547313,
+   "score": 71
+  },
+  {
+   "ts": 1796489512.1627097,
+   "score": 71
+  },
+  {
+   "ts": 1796489522.1677923,
+   "score": 71
+  },
+  {
+   "ts": 1796489532.152468,
+   "score": 71
+  },
+  {
+   "ts": 1796489542.333688,
+   "score": 71
+  },
+  {
+   "ts": 1796489558.3414462,
+   "score": 71
+  },
+  {
+   "ts": 1796489618.1535416,
+   "score": 71
+  },
+  {
+   "ts": 1796489680.1519303,
+   "score": 71
+  },
+  {
+   "ts": 1796489738.1757903,
+   "score": 71
+  },
+  {
+   "ts": 1796489798.1558049,
+   "score": 71
+  },
+  {
+   "ts": 1796489858.1575239,
+   "score": 71
+  },
+  {
+   "ts": 1796489918.175372,
+   "score": 71
+  },
+  {
+   "ts": 1796489978.294793,
+   "score": 71
+  },
+  {
+   "ts": 1796490038.171919,
+   "score": 71
+  },
+  {
+   "ts": 1796490098.1656601,
+   "score": 71
+  },
+  {
+   "ts": 1796490158.2125378,
+   "score": 71
+  },
+  {
+   "ts": 1796490218.1794727,
+   "score": 71
+  },
+  {
+   "ts": 1796490280.123871,
+   "score": 71
+  },
+  {
+   "ts": 1796490338.4089694,
+   "score": 71
+  },
+  {
+   "ts": 1796490401.32731,
+   "score": 71
+  },
+  {
+   "ts": 1796490460.2197304,
+   "score": 71
+  },
+  {
+   "ts": 1796490518.6124213,
+   "score": 71
+  },
+  {
+   "ts": 1796490578.785208,
+   "score": 71
+  },
+  {
+   "ts": 1796490638.5027263,
+   "score": 71
+  },
+  {
+   "ts": 1796490698.1870806,
+   "score": 71
+  },
+  {
+   "ts": 1796490758.186728,
+   "score": 71
+  },
+  {
+   "ts": 1796490818.2191432,
+   "score": 71
+  },
+  {
+   "ts": 1796490878.190833,
+   "score": 71
+  },
+  {
+   "ts": 1796490938.1894972,
+   "score": 71
+  },
+  {
+   "ts": 1796490998.1856468,
+   "score": 71
+  },
+  {
+   "ts": 1796491058.1938598,
+   "score": 71
+  },
+  {
+   "ts": 1796491118.2370222,
+   "score": 71
+  },
+  {
+   "ts": 1796491178.1990938,
+   "score": 71
+  },
+  {
+   "ts": 1796491238.2072043,
+   "score": 71
+  },
+  {
+   "ts": 1796491298.2024243,
+   "score": 71
+  },
+  {
+   "ts": 1796491355.756869,
+   "score": 71
+  },
+  {
+   "ts": 1796491358.252452,
+   "score": 71
+  }
+ ]
+}

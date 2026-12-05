@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Badge, Card, LoadingBlock, StatusPill } from '../components/ui'
 import { Link, useParams } from 'react-router-dom'
 import ApprovalCard from '../components/ApprovalCard'
@@ -163,7 +163,7 @@ export default function IncidentDetail() {
       </div>
     )
   }
-  if (!detail) return <LoadingBlock label="Loading incidentâ€¦" lines={5} />
+  if (!detail) return <LoadingBlock label="Loading incident…" lines={5} />
 
   const inc = detail.incident
   const rc = detail.report
@@ -210,8 +210,8 @@ export default function IncidentDetail() {
             </span>
           ))}
           <span className="muted">
-            Incident #{String(inc.id)} Â· detected {formatTime(inc.created_ts)}
-            {detail.time_to_recovery != null && ` Â· fixed in ${formatDuration(detail.time_to_recovery)}`}
+            Incident #{String(inc.id)} · detected {formatTime(inc.created_ts)}
+            {detail.time_to_recovery != null && ` · fixed in ${formatDuration(detail.time_to_recovery)}`}
           </span>
         </div>
       </div>
@@ -252,7 +252,7 @@ export default function IncidentDetail() {
           {rc ? (
             <>
               <p className="muted">
-                Cause category: {rc.category.replace(/_/g, ' ')} Â· service: {rc.affected_service} Â· suggested fix:{' '}
+                Cause category: {rc.category.replace(/_/g, ' ')} · service: {rc.affected_service} · suggested fix:{' '}
                 {rc.recommended_action_type}
               </p>
               <h4>Cited evidence</h4>
@@ -373,7 +373,7 @@ export default function IncidentDetail() {
                   <span className="muted ts">{formatTime(m.ts)}</span>
                   <span className="chip">
                     {m.sender ?? 'agent'}
-                    {m.recipient ? ` â†’ ${m.recipient}` : ''}
+                    {m.recipient ? ` → ${m.recipient}` : ''}
                   </span>
                   <span>
                     {m.message_type.replace(/_/g, ' ')} <span className="muted">{payloadText(m.payload)}</span>
@@ -431,7 +431,7 @@ export default function IncidentDetail() {
             </dl>
           ) : (
             <p className="muted">
-              {terminal ? (review.error ?? 'Writing the reviewâ€¦') : 'Available once the incident is fixed or handed to a human.'}
+              {terminal ? (review.error ?? 'Writing the review…') : 'Available once the incident is fixed or handed to a human.'}
             </p>
           )}
         </Collapsible>

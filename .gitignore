@@ -36,3 +36,5 @@ dashboard/dist/
 Thumbs.db
 .idea/
 .vscode/
+dashboard/dist-e2e/
+dashboard/e2e/out/

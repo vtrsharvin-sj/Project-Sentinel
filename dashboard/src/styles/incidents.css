@@ -58,3 +58,9 @@
   .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-3); }
   .step:not(:last-child)::after { display: none; }
 }
+
+@media (max-width: 640px) {
+  .collapsible > summary { flex-wrap: wrap; row-gap: 2px; }
+  .collapsible-chevron { flex: none; }
+  .collapsible-hint { flex-basis: 100%; padding-left: 26px; }
+}

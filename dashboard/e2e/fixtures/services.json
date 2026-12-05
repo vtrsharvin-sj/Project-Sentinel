@@ -1,0 +1,86 @@
+[
+ {
+  "name": "gateway",
+  "status": "healthy",
+  "criticality": 1,
+  "scalable": false,
+  "open_incidents": 0,
+  "metrics": {
+   "container_up": 1,
+   "cpu_percent": 4.844752475247525,
+   "error_rate": 0,
+   "health_ok": 1,
+   "log_error_rate": 0,
+   "memory_bytes": 41869312,
+   "memory_percent": 15.5975341796875,
+   "net_rx_bytes": 171885901,
+   "net_tx_bytes": 172518617,
+   "p95_latency_ms": 10,
+   "request_count": 106703,
+   "request_rate": 20,
+   "restart_count": 0
+  },
+  "last_ts": 1796491363.624396
+ },
+ {
+  "name": "orders-api",
+  "status": "healthy",
+  "criticality": 0.8,
+  "scalable": true,
+  "open_incidents": 0,
+  "metrics": {
+   "container_up": 1,
+   "cpu_percent": 9.081097256857856,
+   "error_rate": 0,
+   "health_ok": 1,
+   "log_error_rate": 0,
+   "memory_bytes": 59514880,
+   "memory_percent": 11.08551025390625,
+   "net_rx_bytes": 119450882,
+   "net_tx_bytes": 128646598,
+   "p95_latency_ms": 7.52,
+   "request_count": 45890,
+   "request_rate": 20,
+   "restart_count": 0
+  },
+  "last_ts": 1796491363.624396
+ },
+ {
+  "name": "postgres",
+  "status": "healthy",
+  "criticality": 0.9,
+  "scalable": false,
+  "open_incidents": 0,
+  "metrics": {
+   "container_up": 1,
+   "cpu_percent": 8.99069306930693,
+   "health_ok": 1,
+   "log_error_rate": 0,
+   "memory_bytes": 38981632,
+   "memory_percent": 7.260894775390625,
+   "net_rx_bytes": 134735629,
+   "net_tx_bytes": 238034650,
+   "restart_count": 0
+  },
+  "last_ts": 1796491363.624396
+ },
+ {
+  "name": "redis",
+  "status": "healthy",
+  "criticality": 0.5,
+  "scalable": false,
+  "open_incidents": 0,
+  "metrics": {
+   "container_up": 1,
+   "cpu_percent": 2.422079207920792,
+   "health_ok": 1,
+   "log_error_rate": 0,
+   "memory_bytes": 7270400,
+   "memory_percent": 5.4168701171875,
+   "net_rx_bytes": 38816555,
+   "net_tx_bytes": 16740431,
+   "restart_count": 0
+  },
+  "last_ts": 1796491363.624396
+ }
+]

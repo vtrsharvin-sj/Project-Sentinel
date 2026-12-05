@@ -153,3 +153,9 @@ Manual baseline 900 s. Repeat runs: cpu_hog 101.7 s and 104.8 s; database_failur
 ## Final checkpoint 17
 
 Repeated twice with identical results: backend 527 passed; orders-api 10 passed, 1 skipped on Windows (POSIX-only test); gateway 6; load-generator 10; dashboard `tsc --noEmit` clean, `vitest run` 37 passed (9 files), `npm run build` succeeds. Secret scan of all committable files found no credentials; `.env` and `.deploy-logs/` are git-ignored. The live `/api/health` returned status ok (database ok, docker ok, llm mode `llm`).
+
+## Task 18.5: redeploy and browser verification
+
+- Committed the UI work locally first, then ran `scripts/deploy.sh --skip-env --no-publish` from WSL (only the dashboard image changed; the backend container was left running). Server .env untouched, `PUBLIC_READ_ONLY=true` still set.
+- After the redeploy: `/api/health` ok (database ok, docker ok, llm mode `llm`), `GET /` 200, no pending approvals, no open incidents (24 resolved, 16 escalated from earlier runs).
+- Headless Chromium (Playwright, `dashboard/e2e`) checked Home, Problems, Problem detail, Demo, Reliability, Ask Sentinel, Guide and six more pages at 1440x900 and 375x812 in light and dark, plus the real Clerk sign-in page of the public URL. Defects found and fixed: mojibake (`·`, `…`) in `IncidentDetail.tsx`; Guide glossary squeezed into a narrow column on phones; top bar health pill overlapping the live indicator on phones; off-screen drawer shadow bleeding onto the left edge on phones; unacknowledged escalated problems dimmed like finished ones in the list; four-row escalation banner filling the phone screen; raw Clerk user id shown in Recent activity; collapsible section headings wrapping badly on phones. Final run: no console errors, failed requests or horizontal overflow on any page.

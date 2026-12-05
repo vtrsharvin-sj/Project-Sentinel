@@ -40,3 +40,7 @@
 .colour-dot.warning { background: var(--color-warning); }
 .colour-dot.critical { background: var(--color-critical); }
 .colour-dot.info { background: var(--color-info); }
+
+.glossary { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); gap: var(--space-3) var(--space-4); margin: 0; align-items: start; }
+.glossary dt, .glossary dd { margin: 0; }
+@media (max-width: 640px) { .glossary { grid-template-columns: minmax(0, 1fr); gap: 2px; } .glossary dd { margin-bottom: var(--space-3); } }

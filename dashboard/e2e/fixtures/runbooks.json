@@ -1,0 +1,111 @@
+[
+ {
+  "category": "bad_deployment",
+  "title": "Runbook: bad deployment",
+  "steps": [
+   {
+    "order": 1,
+    "action_type": "rollback",
+    "target": "orders-api"
+   }
+  ],
+  "outcome": "resolved",
+  "average_ttr_seconds": 156.3065266609192,
+  "times_used": 3,
+  "last_used_ts": 1796489099.9077222,
+  "incident_ids": [
+   28,
+   39,
+   40
+  ]
+ },
+ {
+  "category": "cpu_saturation",
+  "title": "Runbook: cpu saturation",
+  "steps": [
+   {
+    "order": 1,
+    "action_type": "restart",
+    "target": "orders-api"
+   }
+  ],
+  "outcome": "resolved",
+  "average_ttr_seconds": 61.782992005348206,
+  "times_used": 12,
+  "last_used_ts": 1796486009.9806504,
+  "incident_ids": [
+   3,
+   4,
+   5,
+   6,
+   8,
+   11,
+   15,
+   27,
+   30,
+   31,
+   35,
+   37
+  ]
+ },
+ {
+  "category": "crash",
+  "title": "Runbook: crash",
+  "steps": [
+   {
+    "order": 1,
+    "action_type": "restart",
+    "target": "gateway"
+   }
+  ],
+  "outcome": "resolved",
+  "average_ttr_seconds": 39.310622572898865,
+  "times_used": 2,
+  "last_used_ts": 1796482406.156427,
+  "incident_ids": [
+   1,
+   22
+  ]
+ },
+ {
+  "category": "dependency_failure",
+  "title": "Runbook: dependency failure",
+  "steps": [
+   {
+    "order": 1,
+    "action_type": "restart",
+    "target": "postgres"
+   }
+  ],
+  "outcome": "resolved",
+  "average_ttr_seconds": 39.52947990099589,
+  "times_used": 3,
+  "last_used_ts": 1796485107.6069322,
+  "incident_ids": [
+   16,
+   23,
+   32
+  ]
+ },
+ {
+  "category": "unknown",
+  "title": "Runbook: unknown",
+  "steps": [
+   {
+    "order": 1,
+    "action_type": "restart",
+    "target": "gateway"
+   }
+  ],
+  "outcome": "resolved",
+  "average_ttr_seconds": 54.16115289926529,
+  "times_used": 4,
+  "last_used_ts": 1796486060.1426492,
+  "incident_ids": [
+   2,
+   9,
+   26,
+   38
+  ]
+ }
+]

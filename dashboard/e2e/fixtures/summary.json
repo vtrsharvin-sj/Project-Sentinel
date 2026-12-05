@@ -1,0 +1,10 @@
+{
+ "total": 40,
+ "counts_by_state": {
+  "resolved": 24,
+  "escalated": 16
+ },
+ "mean_time_to_detect": 0,
+ "mean_time_to_recovery": 67.67374085386594,
+ "autonomous_resolution_rate": 0.525
+}

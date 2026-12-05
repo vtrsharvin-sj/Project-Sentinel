@@ -1,0 +1,832 @@
+[
+ {
+  "id": 1198,
+  "ts": 1796489102.3877294,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "agent": "postmortem",
+   "note": "post-incident review generated (llm)"
+  }
+ },
+ {
+  "id": 1197,
+  "ts": 1796489102.3871038,
+  "incident_id": 40,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "adf3329486a082a80144b617fe28dc8cdc5e92bb809a0fdf51ccc8234aa91692",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 2472.9,
+   "outcome": "valid",
+   "purpose": "postmortem"
+  }
+ },
+ {
+  "id": 1196,
+  "ts": 1796489102.3463817,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "agent": "postmortem",
+   "note": "post-incident review generated (llm)"
+  }
+ },
+ {
+  "id": 1195,
+  "ts": 1796489102.345685,
+  "incident_id": 40,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "adf3329486a082a80144b617fe28dc8cdc5e92bb809a0fdf51ccc8234aa91692",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 2433.8,
+   "outcome": "valid",
+   "purpose": "postmortem"
+  }
+ },
+ {
+  "id": 1194,
+  "ts": 1796489099.9079363,
+  "incident_id": 40,
+  "type": "record_stored",
+  "operator": null,
+  "payload": {
+   "outcome": "resolved",
+   "knowledge": true,
+   "report": true
+  }
+ },
+ {
+  "id": 1193,
+  "ts": 1796489099.9077742,
+  "incident_id": 40,
+  "type": "state_change",
+  "operator": null,
+  "payload": {
+   "from": "verifying",
+   "to": "resolved",
+   "reason": "verification passed"
+  }
+ },
+ {
+  "id": 1192,
+  "ts": 1796489099.907643,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "verification",
+   "recipient": "investigator",
+   "message_type": "verification",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "verification",
+    "recipient": "investigator",
+    "message_type": "verification",
+    "resolved": true,
+    "detail": "health check passed and all alerts cleared or within thresholds",
+    "observed": {
+     "orders-api.error_rate": 0,
+     "gateway.error_rate": 0,
+     "orders-api.health_ok": 1
+    }
+   }
+  }
+ },
+ {
+  "id": 1191,
+  "ts": 1796489099.9074476,
+  "incident_id": 40,
+  "type": "verification",
+  "operator": null,
+  "payload": {
+   "passed": true,
+   "observed": {
+    "orders-api.error_rate": 0,
+    "gateway.error_rate": 0,
+    "orders-api.health_ok": 1
+   },
+   "health_ok": true,
+   "remaining_alerts": [],
+   "target": "orders-api",
+   "detail": "health check passed and all alerts cleared or within thresholds"
+  }
+ },
+ {
+  "id": 1190,
+  "ts": 1796489069.9066138,
+  "incident_id": 40,
+  "type": "state_change",
+  "operator": null,
+  "payload": {
+   "from": "remediating",
+   "to": "verifying",
+   "reason": "rollback on orders-api completed"
+  }
+ },
+ {
+  "id": 1189,
+  "ts": 1796489069.9062533,
+  "incident_id": 40,
+  "type": "action_executed",
+  "operator": null,
+  "payload": {
+   "action_id": 211,
+   "type": "rollback",
+   "target": "orders-api",
+   "status": "executed",
+   "detail": "rolled back 'orders-api' from orders-api:faulty to orders-api:latest",
+   "duration": 0.4378,
+   "before": {
+    "exists": true,
+    "image": "orders-api:faulty",
+    "status": "running",
+    "networks": [
+     "sentinel-app"
+    ],
+    "restart_count": 0,
+    "replicas": 1
+   },
+   "after": {
+    "exists": true,
+    "image": "orders-api:latest",
+    "status": "running",
+    "networks": [
+     "sentinel-app"
+    ],
+    "restart_count": 0,
+    "replicas": 1
+   }
+  }
+ },
+ {
+  "id": 1188,
+  "ts": 1796489069.4682379,
+  "incident_id": 40,
+  "type": "state_change",
+  "operator": null,
+  "payload": {
+   "from": "awaiting_approval",
+   "to": "remediating",
+   "reason": "rollback on orders-api allowed"
+  }
+ },
+ {
+  "id": 1187,
+  "ts": 1796489069.4655778,
+  "incident_id": 40,
+  "type": "approval",
+  "operator": "user_3N3gnZ9QrevB5GGmghmazr9MCKr",
+  "payload": {
+   "approval_id": 15,
+   "action_id": 211,
+   "decided_ts": 1796489069.4651341
+  }
+ },
+ {
+  "id": 1186,
+  "ts": 1796489032.8123846,
+  "incident_id": null,
+  "type": "config_change",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "setting": "demo_run",
+   "scenario": "bad_deployment"
+  }
+ },
+ {
+  "id": 1185,
+  "ts": 1796488734.9407575,
+  "incident_id": null,
+  "type": "agent_message",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "kind": "copilot_question",
+   "question": "Why is orders-api slow?",
+   "source": "llm",
+   "declined": false,
+   "tools_used": [
+    "get_service_status"
+   ],
+   "citations": [
+    "service:orders-api",
+    "incident:40"
+   ]
+  }
+ },
+ {
+  "id": 1184,
+  "ts": 1796488734.9402328,
+  "incident_id": null,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "13dbef494ec3229bcaefd96aa5e0e0f9a121dda85b3ff85922c3a621db6c03bc",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 1206.9,
+   "outcome": "ok",
+   "purpose": "copilot"
+  }
+ },
+ {
+  "id": 1183,
+  "ts": 1796488733.7245405,
+  "incident_id": null,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "32de5fa751c910916e3973854f6c0ffa314ca06cf4c4ec92f0677f03b9fe517e",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 353,
+   "outcome": "ok",
+   "purpose": "copilot"
+  }
+ },
+ {
+  "id": 1182,
+  "ts": 1796488732.2753372,
+  "incident_id": 40,
+  "type": "state_change",
+  "operator": null,
+  "payload": {
+   "from": "investigating",
+   "to": "awaiting_approval",
+   "reason": "rollback on orders-api needs approval"
+  }
+ },
+ {
+  "id": 1181,
+  "ts": 1796488732.2729099,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "remediation",
+   "recipient": "verification",
+   "message_type": "plan_proposal",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "remediation",
+    "recipient": "verification",
+    "message_type": "plan_proposal",
+    "action": {
+     "id": null,
+     "incident_id": 40,
+     "type": "rollback",
+     "target": "orders-api",
+     "reason": "Root cause is a faulty deployment to orders-api, and past incidents confirm rollback resolves this.",
+     "status": "planned",
+     "attempt": 1,
+     "params": {
+      "source": "llm"
+     },
+     "created_ts": 1796488732.2727032
+    },
+    "reason": "Root cause is a faulty deployment to orders-api, and past incidents confirm rollback resolves this."
+   }
+  }
+ },
+ {
+  "id": 1180,
+  "ts": 1796488732.2727218,
+  "incident_id": 40,
+  "type": "planner_decision",
+  "operator": null,
+  "payload": {
+   "action_type": "rollback",
+   "target": "orders-api",
+   "reason": "Root cause is a faulty deployment to orders-api, and past incidents confirm rollback resolves this.",
+   "source": "llm",
+   "sensitive": true,
+   "notes": [],
+   "outcome": "planned"
+  }
+ },
+ {
+  "id": 1179,
+  "ts": 1796488732.272192,
+  "incident_id": 40,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "9c79255c81c450b5ea1b1a8c3b01027e264fd926e28ff204366588e229360e14",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 561.7,
+   "outcome": "valid",
+   "purpose": "planning"
+  }
+ },
+ {
+  "id": 1178,
+  "ts": 1796488731.7088542,
+  "incident_id": 40,
+  "type": "state_change",
+  "operator": null,
+  "payload": {
+   "from": "open",
+   "to": "investigating",
+   "reason": "report accepted"
+  }
+ },
+ {
+  "id": 1177,
+  "ts": 1796488731.708754,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "agent": "investigator",
+   "event": "report_accepted",
+   "report_id": 72,
+   "source": "llm",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "category": "bad_deployment",
+   "confidence": 0.95,
+   "evidence": [
+    "e:3186",
+    "l:454083",
+    "l:454084",
+    "l:454086",
+    "l:454087",
+    "l:454088",
+    "l:454089",
+    "l:454091",
+    "l:454092",
+    "l:454093",
+    "l:454094",
+    "l:454095"
+   ]
+  }
+ },
+ {
+  "id": 1176,
+  "ts": 1796488731.7086496,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "investigator",
+   "recipient": "remediation",
+   "message_type": "diagnosis",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "investigator",
+    "recipient": "remediation",
+    "message_type": "diagnosis",
+    "service": "gateway",
+    "report": {
+     "root_cause": "A recent deployment to orders-api using the 'faulty' image tag caused increased 500 Internal Server Errors reported by the gateway.",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "e:3186",
+      "l:454083",
+      "l:454084",
+      "l:454086",
+      "l:454087",
+      "l:454088",
+      "l:454089",
+      "l:454091",
+      "l:454092",
+      "l:454093",
+      "l:454094",
+      "l:454095"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 12,
+    "depth": 0
+   }
+  }
+ },
+ {
+  "id": 1175,
+  "ts": 1796488731.7085383,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "investigator",
+   "recipient": "investigator",
+   "message_type": "diagnosis_discarded",
+   "incident_id": 40,
+   "event": "diagnosis_discarded",
+   "disagrees": false,
+   "discarded": {
+    "incident_id": 40,
+    "sender": "diagnosis:orders-api",
+    "recipient": "investigator",
+    "message_type": "diagnosis",
+    "service": "orders-api",
+    "report": {
+     "root_cause": "Deployment of image tag \"faulty\" to orders-api caused high error rates (500 Internal Server Error).",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "m:110443",
+      "m:110079",
+      "e:3186",
+      "l:453979",
+      "l:453980"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 5,
+    "depth": 1
+   },
+   "chosen_service": "gateway",
+   "chosen_evidence_count": 12
+  }
+ },
+ {
+  "id": 1174,
+  "ts": 1796488731.7081318,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "diagnosis:gateway",
+   "recipient": "investigator",
+   "message_type": "diagnosis",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "diagnosis:gateway",
+    "recipient": "investigator",
+    "message_type": "diagnosis",
+    "service": "gateway",
+    "report": {
+     "root_cause": "A recent deployment to orders-api using the 'faulty' image tag caused increased 500 Internal Server Errors reported by the gateway.",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "e:3186",
+      "l:454083",
+      "l:454084",
+      "l:454086",
+      "l:454087",
+      "l:454088",
+      "l:454089",
+      "l:454091",
+      "l:454092",
+      "l:454093",
+      "l:454094",
+      "l:454095"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 12,
+    "depth": 0
+   }
+  }
+ },
+ {
+  "id": 1173,
+  "ts": 1796488731.7076516,
+  "incident_id": null,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "agent": "investigator",
+   "event": "report_accepted",
+   "report_id": 71,
+   "source": "llm",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "category": "bad_deployment",
+   "confidence": 0.95,
+   "evidence": [
+    "e:3186",
+    "l:454083",
+    "l:454084",
+    "l:454086",
+    "l:454087",
+    "l:454088",
+    "l:454089",
+    "l:454091",
+    "l:454092",
+    "l:454093",
+    "l:454094",
+    "l:454095"
+   ]
+  }
+ },
+ {
+  "id": 1172,
+  "ts": 1796488731.706728,
+  "incident_id": null,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "7e70a67012aa23c1dba314684864424e62c6c41dc40e6f8974ed62cd1a315b9f",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 2725.4,
+   "outcome": "valid",
+   "purpose": "investigation"
+  }
+ },
+ {
+  "id": 1171,
+  "ts": 1796488730.9127922,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "diagnosis:orders-api",
+   "recipient": "investigator",
+   "message_type": "diagnosis",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "diagnosis:orders-api",
+    "recipient": "investigator",
+    "message_type": "diagnosis",
+    "service": "orders-api",
+    "report": {
+     "root_cause": "Deployment of image tag \"faulty\" to orders-api caused high error rates (500 Internal Server Error).",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "m:110443",
+      "m:110079",
+      "e:3186",
+      "l:453979",
+      "l:453980"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 5,
+    "depth": 1
+   }
+  }
+ },
+ {
+  "id": 1170,
+  "ts": 1796488730.9123726,
+  "incident_id": null,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "agent": "investigator",
+   "event": "report_accepted",
+   "report_id": 70,
+   "source": "llm",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "category": "bad_deployment",
+   "confidence": 0.95,
+   "evidence": [
+    "m:110443",
+    "m:110079",
+    "e:3186",
+    "l:453979",
+    "l:453980"
+   ]
+  }
+ },
+ {
+  "id": 1169,
+  "ts": 1796488730.9114513,
+  "incident_id": null,
+  "type": "llm_call",
+  "operator": null,
+  "payload": {
+   "prompt_hash": "29e1fc369ddc85ecbc3be14a39cccc6c1d9d272387d7b13684b56acf9d26377c",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "latency_ms": 1928.3,
+   "outcome": "valid",
+   "purpose": "investigation"
+  }
+ },
+ {
+  "id": 1168,
+  "ts": 1796488728.6735306,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "investigator",
+   "recipient": "diagnosis:orders-api",
+   "message_type": "investigation_request",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "investigator",
+    "recipient": "diagnosis:orders-api",
+    "message_type": "investigation_request",
+    "service": "orders-api",
+    "services": [
+     "gateway",
+     "orders-api"
+    ],
+    "alerts": [
+     {
+      "id": 130,
+      "incident_id": 40,
+      "service": "orders-api",
+      "metric": "error_rate",
+      "observed": 0.8305084745762712,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796488723.5244648,
+      "last_ts": 1796488723.5244648
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": 1167,
+  "ts": 1796488728.673443,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "investigator",
+   "recipient": "diagnosis:gateway",
+   "message_type": "investigation_request",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "investigator",
+    "recipient": "diagnosis:gateway",
+    "message_type": "investigation_request",
+    "service": "gateway",
+    "services": [
+     "gateway",
+     "orders-api"
+    ],
+    "alerts": [
+     {
+      "id": 131,
+      "incident_id": 40,
+      "service": "gateway",
+      "metric": "error_rate",
+      "observed": 0.77,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796488723.5244648,
+      "last_ts": 1796488723.5244648
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": 1166,
+  "ts": 1796488728.6732025,
+  "incident_id": 40,
+  "type": "agent_message",
+  "operator": null,
+  "payload": {
+   "sender": "monitor",
+   "recipient": "investigator",
+   "message_type": "observation",
+   "incident_id": 40,
+   "body": {
+    "incident_id": 40,
+    "sender": "monitor",
+    "recipient": "investigator",
+    "message_type": "observation",
+    "services": [
+     "gateway",
+     "orders-api"
+    ],
+    "alerts": [
+     {
+      "id": 130,
+      "incident_id": 40,
+      "service": "orders-api",
+      "metric": "error_rate",
+      "observed": 0.8305084745762712,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796488723.5244648,
+      "last_ts": 1796488723.5244648
+     },
+     {
+      "id": 131,
+      "incident_id": 40,
+      "service": "gateway",
+      "metric": "error_rate",
+      "observed": 0.77,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796488723.5244648,
+      "last_ts": 1796488723.5244648
+     }
+    ],
+    "predictions": [],
+    "log_patterns": []
+   }
+  }
+ },
+ {
+  "id": 1165,
+  "ts": 1796488721.4178858,
+  "incident_id": null,
+  "type": "fault_injected",
+  "operator": "demo",
+  "payload": {
+   "scenario": "bad_deployment",
+   "target": "orders-api",
+   "params": {},
+   "result": {
+    "image_tag": "faulty",
+    "previous_tag": "latest"
+   }
+  }
+ },
+ {
+  "id": 1164,
+  "ts": 1796488721.0650182,
+  "incident_id": null,
+  "type": "fault_injected",
+  "operator": "demo",
+  "payload": {
+   "scenario": "reset",
+   "result": {
+    "cleared": [
+     "orders-api",
+     "gateway"
+    ],
+    "started": [],
+    "recreated": [],
+    "removed_replicas": [],
+    "reconnected": []
+   }
+  }
+ },
+ {
+  "id": 1163,
+  "ts": 1796488710.65797,
+  "incident_id": 20,
+  "type": "escalation_ack",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "incident_id": 20
+  }
+ },
+ {
+  "id": 1162,
+  "ts": 1796488709.5184078,
+  "incident_id": 21,
+  "type": "escalation_ack",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "incident_id": 21
+  }
+ },
+ {
+  "id": 1161,
+  "ts": 1796488708.3261335,
+  "incident_id": 24,
+  "type": "escalation_ack",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "incident_id": 24
+  }
+ },
+ {
+  "id": 1160,
+  "ts": 1796488707.2688963,
+  "incident_id": 25,
+  "type": "escalation_ack",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "incident_id": 25
+  }
+ },
+ {
+  "id": 1159,
+  "ts": 1796488706.1296422,
+  "incident_id": 29,
+  "type": "escalation_ack",
+  "operator": "user_3N3c0kRFDytH0K08590MKvAc19B",
+  "payload": {
+   "incident_id": 29
+  }
+ }
+]

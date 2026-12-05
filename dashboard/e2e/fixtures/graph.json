@@ -1,0 +1,49 @@
+{
+ "nodes": [
+  {
+   "id": "gateway",
+   "criticality": 1,
+   "scalable": false,
+   "health": "healthy",
+   "depth": 0
+  },
+  {
+   "id": "orders-api",
+   "criticality": 0.8,
+   "scalable": true,
+   "health": "healthy",
+   "depth": 1
+  },
+  {
+   "id": "postgres",
+   "criticality": 0.9,
+   "scalable": false,
+   "health": "healthy",
+   "depth": 2
+  },
+  {
+   "id": "redis",
+   "criticality": 0.5,
+   "scalable": false,
+   "health": "healthy",
+   "depth": 2
+  }
+ ],
+ "edges": [
+  {
+   "source": "gateway",
+   "target": "orders-api",
+   "observed": false
+  },
+  {
+   "source": "orders-api",
+   "target": "postgres",
+   "observed": false
+  },
+  {
+   "source": "orders-api",
+   "target": "redis",
+   "observed": false
+  }
+ ]
+}

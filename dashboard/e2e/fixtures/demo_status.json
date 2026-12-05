@@ -1,0 +1,71 @@
+{
+ "available": true,
+ "running": false,
+ "scenario": "bad_deployment",
+ "title": "Bad deployment (needs Operator approval)",
+ "stage": null,
+ "stages": {
+  "detect": 2.459,
+  "diagnose": 8.184,
+  "decide": 0.564,
+  "act": null,
+  "verify": null,
+  "record": null
+ },
+ "marks": {
+  "detect": 2.459,
+  "diagnose": 10.643,
+  "decide": 11.207,
+  "act": null,
+  "verify": null,
+  "record": null
+ },
+ "state": "awaiting_approval",
+ "incident_id": 40,
+ "awaiting_approval": false,
+ "outcome": "awaiting_approval",
+ "started_ts": 1796488721.0653222,
+ "results": [
+  {
+   "scenario": "bad_deployment",
+   "title": "Bad deployment (needs Operator approval)",
+   "stages": {
+    "detect": 2.459,
+    "diagnose": 8.184,
+    "decide": 0.564,
+    "act": null,
+    "verify": null,
+    "record": null
+   },
+   "marks": {
+    "detect": 2.459,
+    "diagnose": 10.643,
+    "decide": 11.207,
+    "act": null,
+    "verify": null,
+    "record": null
+   },
+   "ttr": null,
+   "source": "llm",
+   "comparison": {
+    "baseline_seconds": 900,
+    "ttr_seconds": null,
+    "saved_seconds": null,
+    "percent_faster": null,
+    "faster": null
+   },
+   "outcome": "awaiting_approval",
+   "incident_id": 40,
+   "needs_approval": true,
+   "llm_enabled": true,
+   "started_ts": 1796488721.0653222
+  }
+ ],
+ "sequence": [
+  "cpu_hog",
+  "memory_hog",
+  "database_failure",
+  "bad_deployment",
+  "rule_based"
+ ]
+}

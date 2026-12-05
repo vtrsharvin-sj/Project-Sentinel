@@ -152,7 +152,7 @@ export default function Guide() {
 
       <h2 className="section-title">Glossary</h2>
       <Card>
-        <dl className="kv" style={{ gridTemplateColumns: 'minmax(120px, 180px) 1fr' }} data-testid="glossary">
+        <dl className="glossary" data-testid="glossary">
           {(Object.keys(GLOSSARY) as (keyof typeof GLOSSARY)[]).map((id) => (
             <div key={id} style={{ display: 'contents' }}>
               <dt><Term id={id} /></dt>

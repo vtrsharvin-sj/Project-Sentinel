@@ -1,0 +1,48 @@
+[
+ {
+  "id": 40,
+  "incident_id": 40,
+  "service": "orders-api",
+  "category": "bad_deployment",
+  "signature": [
+   "gateway:error_rate",
+   "orders-api:error_rate"
+  ],
+  "root_cause": "A recent deployment to orders-api using the 'faulty' image tag caused increased 500 Internal Server Errors reported by the gateway.",
+  "action": "rollback",
+  "outcome": "resolved",
+  "ttr_seconds": 376.3832573890686,
+  "similarity": 1
+ },
+ {
+  "id": 28,
+  "incident_id": 28,
+  "service": "orders-api",
+  "category": "bad_deployment",
+  "signature": [
+   "gateway:error_rate",
+   "orders-api:error_rate"
+  ],
+  "root_cause": "Deployment of image tag \"faulty\" to orders-api caused errors in gateway service.",
+  "action": "rollback",
+  "outcome": "resolved",
+  "ttr_seconds": 46.962987661361694,
+  "similarity": 1
+ },
+ {
+  "id": 24,
+  "incident_id": 24,
+  "service": "orders-api",
+  "category": "bad_deployment",
+  "signature": [
+   "gateway:error_rate",
+   "orders-api:error_rate",
+   "orders-api:health_ok"
+  ],
+  "root_cause": "Deployment of image tag \"faulty\" to orders-api caused errors in gateway, indicated by high error_rate and 500/503 responses.",
+  "action": "isolate",
+  "outcome": "unresolved",
+  "ttr_seconds": null,
+  "similarity": 0.8666666666666667
+ }
+]

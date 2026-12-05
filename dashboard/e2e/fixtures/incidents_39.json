@@ -1,0 +1,130 @@
+{
+ "incident": {
+  "id": 39,
+  "state": "resolved",
+  "severity": 85,
+  "rank": null,
+  "root_candidate": "orders-api",
+  "created_ts": 1796486073.4163926,
+  "resolved_ts": 1796486118.9897275,
+  "ttr_seconds": 45.57333493232727,
+  "type": "active",
+  "services": [
+   "gateway",
+   "orders-api"
+  ]
+ },
+ "alerts": [
+  {
+   "id": 128,
+   "incident_id": 39,
+   "service": "gateway",
+   "metric": "error_rate",
+   "observed": 0.78,
+   "baseline": 0.05,
+   "method": "rule",
+   "state": "cleared",
+   "first_ts": 1796486073.4163926,
+   "last_ts": 1796486115.4608402
+  },
+  {
+   "id": 129,
+   "incident_id": 39,
+   "service": "orders-api",
+   "metric": "error_rate",
+   "observed": 0.79,
+   "baseline": 0.05,
+   "method": "rule",
+   "state": "cleared",
+   "first_ts": 1796486078.417333,
+   "last_ts": 1796486115.460447
+  }
+ ],
+ "report": {
+  "root_cause": "High error rate (502 Bad Gateway) observed on the gateway service, coinciding with a recent deployment to orders-api using a 'faulty' image tag.",
+  "category": "bad_deployment",
+  "affected_service": "orders-api",
+  "confidence": 0.95,
+  "evidence": [
+   "m:87248",
+   "m:88907",
+   "l:345494",
+   "l:345495",
+   "l:345496",
+   "l:345497",
+   "l:345498",
+   "l:345499",
+   "l:345500",
+   "l:345501",
+   "l:345502",
+   "l:345503",
+   "l:345504",
+   "l:345505",
+   "l:345506",
+   "e:3172"
+  ],
+  "recommended_action_type": "rollback"
+ },
+ "report_source": {
+  "source": "llm",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "created_ts": 1796486078.4645765
+ },
+ "summary": "Incident 39 is resolved (state: resolved). Root cause: High error rate (502 Bad Gateway) observed on the gateway service, coinciding with a recent deployment to orders-api using a 'faulty' image tag. (category bad_deployment, service orders-api). Actions: rollback on orders-api -> executed. Detected in 0s. Recovered in 45.5733s.",
+ "status": "resolved",
+ "actions": [
+  {
+   "id": 209,
+   "type": "rollback",
+   "target": "orders-api",
+   "reason": "Recent deployment to orders-api caused high error rate",
+   "status": "executed",
+   "attempt": 1,
+   "created_ts": 1796486088.5453413,
+   "approval_status": "approved",
+   "approval_operator": "demo-auto-approve"
+  }
+ ],
+ "approvals": [
+  {
+   "id": 14,
+   "action_id": 209,
+   "incident_id": 39,
+   "status": "approved",
+   "operator": "demo-auto-approve",
+   "decided_ts": 1796486087.641862,
+   "expires_ts": 1796486682.5427053,
+   "reason": null,
+   "impact_preview": {
+    "action_type": "rollback",
+    "target": "orders-api",
+    "dependents": [
+     "gateway"
+    ],
+    "dependent_details": [
+     {
+      "service": "gateway",
+      "criticality": 1
+     }
+    ],
+    "disruption": {
+     "kind": "interruption",
+     "min_seconds": 10,
+     "max_seconds": 30,
+     "description": "Rollback interrupts orders-api for an estimated 10-30 s."
+    },
+    "blast_radius": 41.67,
+    "text": "rollback orders-api: Rollback interrupts orders-api for an estimated 10-30 s. Affects 1 dependent service(s): gateway. Blast radius 41.67/100."
+   },
+   "created_ts": 1796486082.5427053
+  }
+ ],
+ "verification": {
+  "ts": 1796486118.9894404,
+  "passed": true,
+  "detail": "passed=True, observed={'gateway.error_rate': 0.0, 'orders-api.error_rate': 0.0, 'orders-api.health_ok': 1.0}, health_ok=True, remaining_alerts=[], target=orders-api, detail=health check passed and all alerts cleared or within thresholds"
+ },
+ "time_to_detect": 0,
+ "time_to_recovery": 45.57333493232727,
+ "acknowledged": null
+}

@@ -104,7 +104,7 @@ export default function Incidents() {
         <div className="incident-list">
           {shown.map((i) => {
             const services = Array.isArray(i.services) ? (i.services as string[]) : []
-            const finished = TERMINAL.includes(i.state)
+            const finished = TERMINAL.includes(i.state) && !(i.state === 'escalated' && !isAcked(i))
             const state = plainState(i.state, { acknowledged: isAcked(i) })
             const sev = severityWord(i.severity)
             return (

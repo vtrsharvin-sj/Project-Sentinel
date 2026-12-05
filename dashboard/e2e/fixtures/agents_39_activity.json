@@ -1,0 +1,248 @@
+[
+ {
+  "id": 1133,
+  "ts": 1796486078.4640179,
+  "incident_id": 39,
+  "sender": "monitor",
+  "recipient": "investigator",
+  "message_type": "observation",
+  "payload": {
+   "sender": "monitor",
+   "recipient": "investigator",
+   "message_type": "observation",
+   "incident_id": 39,
+   "body": {
+    "incident_id": 39,
+    "sender": "monitor",
+    "recipient": "investigator",
+    "message_type": "observation",
+    "services": [
+     "gateway"
+    ],
+    "alerts": [
+     {
+      "id": 128,
+      "incident_id": 39,
+      "service": "gateway",
+      "metric": "error_rate",
+      "observed": 0.10833333333333334,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796486073.4163926,
+      "last_ts": 1796486073.4163926
+     }
+    ],
+    "predictions": [],
+    "log_patterns": []
+   }
+  }
+ },
+ {
+  "id": 1134,
+  "ts": 1796486078.4641857,
+  "incident_id": 39,
+  "sender": "investigator",
+  "recipient": "diagnosis:gateway",
+  "message_type": "investigation_request",
+  "payload": {
+   "sender": "investigator",
+   "recipient": "diagnosis:gateway",
+   "message_type": "investigation_request",
+   "incident_id": 39,
+   "body": {
+    "incident_id": 39,
+    "sender": "investigator",
+    "recipient": "diagnosis:gateway",
+    "message_type": "investigation_request",
+    "service": "gateway",
+    "services": [
+     "gateway"
+    ],
+    "alerts": [
+     {
+      "id": 128,
+      "incident_id": 39,
+      "service": "gateway",
+      "metric": "error_rate",
+      "observed": 0.10833333333333334,
+      "baseline": 0.05,
+      "method": "rule",
+      "state": "active",
+      "first_ts": 1796486073.4163926,
+      "last_ts": 1796486073.4163926
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": 1136,
+  "ts": 1796486082.082511,
+  "incident_id": 39,
+  "sender": "investigator",
+  "recipient": null,
+  "message_type": "report_accepted",
+  "payload": {
+   "agent": "investigator",
+   "event": "report_accepted",
+   "report_id": 69,
+   "source": "llm",
+   "model": "nvidia/nemotron-3.5-bolt-e4b",
+   "category": "bad_deployment",
+   "confidence": 0.95,
+   "evidence": [
+    "m:87248",
+    "m:88907",
+    "l:345494",
+    "l:345495",
+    "l:345496",
+    "l:345497",
+    "l:345498",
+    "l:345499",
+    "l:345500",
+    "l:345501",
+    "l:345502",
+    "l:345503",
+    "l:345504",
+    "l:345505",
+    "l:345506",
+    "e:3172"
+   ]
+  }
+ },
+ {
+  "id": 1138,
+  "ts": 1796486082.0829482,
+  "incident_id": 39,
+  "sender": "diagnosis:gateway",
+  "recipient": "investigator",
+  "message_type": "diagnosis",
+  "payload": {
+   "sender": "diagnosis:gateway",
+   "recipient": "investigator",
+   "message_type": "diagnosis",
+   "incident_id": 39,
+   "body": {
+    "incident_id": 39,
+    "sender": "diagnosis:gateway",
+    "recipient": "investigator",
+    "message_type": "diagnosis",
+    "service": "gateway",
+    "report": {
+     "root_cause": "High error rate (502 Bad Gateway) observed on the gateway service, coinciding with a recent deployment to orders-api using a 'faulty' image tag.",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "m:87248",
+      "m:88907",
+      "l:345494",
+      "l:345495",
+      "l:345496",
+      "l:345497",
+      "l:345498",
+      "l:345499",
+      "l:345500",
+      "l:345501",
+      "l:345502",
+      "l:345503",
+      "l:345504",
+      "l:345505",
+      "l:345506",
+      "e:3172"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 16,
+    "depth": 0
+   }
+  }
+ },
+ {
+  "id": 1139,
+  "ts": 1796486082.0830643,
+  "incident_id": 39,
+  "sender": "investigator",
+  "recipient": "remediation",
+  "message_type": "diagnosis",
+  "payload": {
+   "sender": "investigator",
+   "recipient": "remediation",
+   "message_type": "diagnosis",
+   "incident_id": 39,
+   "body": {
+    "incident_id": 39,
+    "sender": "investigator",
+    "recipient": "remediation",
+    "message_type": "diagnosis",
+    "service": "gateway",
+    "report": {
+     "root_cause": "High error rate (502 Bad Gateway) observed on the gateway service, coinciding with a recent deployment to orders-api using a 'faulty' image tag.",
+     "category": "bad_deployment",
+     "affected_service": "orders-api",
+     "confidence": 0.95,
+     "evidence": [
+      "m:87248",
+      "m:88907",
+      "l:345494",
+      "l:345495",
+      "l:345496",
+      "l:345497",
+      "l:345498",
+      "l:345499",
+      "l:345500",
+      "l:345501",
+      "l:345502",
+      "l:345503",
+      "l:345504",
+      "l:345505",
+      "l:345506",
+      "e:3172"
+     ],
+     "recommended_action_type": "rollback"
+    },
+    "source": "llm",
+    "model": "nvidia/nemotron-3.5-bolt-e4b",
+    "evidence_count": 16,
+    "depth": 0
+   }
+  }
+ },
+ {
+  "id": 1142,
+  "ts": 1796486082.5408027,
+  "incident_id": 39,
+  "sender": "remediation",
+  "recipient": "verification",
+  "message_type": "plan_proposal",
+  "payload": {
+   "sender": "remediation",
+   "recipient": "verification",
+   "message_type": "plan_proposal",
+   "incident_id": 39,
+   "body": {
+    "incident_id": 39,
+    "sender": "remediation",
+    "recipient": "verification",
+    "message_type": "plan_proposal",
+    "action": {
+     "id": null,
+     "incident_id": 39,
+     "type": "rollback",
+     "target": "orders-api",
+     "reason": "Recent deployment to orders-api caused high error rate",
+     "status": "planned",
+     "attempt": 1,
+     "params": {
+      "source": "llm"
+     },
+     "created_ts": 1796486082.5406873
+    },
+    "reason": "Recent deployment to orders-api caused high error rate"
+   }
+  }
+ }
+]

@@ -16,6 +16,18 @@ The in-app **Guide** page explains the screens, the colours and the safety rules
 - **Sign-in fails or the page is blank.** The web address must be listed as an allowed origin in the Clerk dashboard, and the dashboard must be built with `VITE_CLERK_PUBLISHABLE_KEY`.
 - **No data or empty charts.** Services need up to about 3 minutes after a start to report. After the server wakes up, a gap in the charts is normal. If it stays empty, check `docker compose ps`.
 
+## Screenshots
+
+Captured with a headless browser (Chromium via Playwright) against the built dashboard with realistic API data. Every page also exists in dark theme and at phone width (375 px); all images are in [docs/screenshots](docs/screenshots).
+
+| | |
+| --- | --- |
+| ![Home, light, desktop](docs/screenshots/home-desktop-light.png) | ![A problem waiting for approval, dark, mobile](docs/screenshots/problem-detail-mobile-dark.png) |
+| **Home:** one sentence on health, what needs a decision, services, recent activity. | **A problem with its story, progress steps and approval card** (phone, dark theme). |
+| ![Demo, dark, desktop](docs/screenshots/demo-desktop-dark.png) | ![Sign-in on the public URL, light, desktop](docs/screenshots/sign-in-desktop-light.png) |
+| **Demo:** break something and watch Sentinel fix it. | **Sign-in** on the live public URL. |
+
+To regenerate them: `cd dashboard/e2e && npm install && npx playwright install chromium && node shots.mjs` (add `--public` for the sign-in page of the deployed site). The script lists console errors, failed requests and horizontal overflow per page and exits 1 if it finds any. The signed-in pages use a build with Clerk replaced by a stub (`vite build --mode e2e`) and fixtures captured from the live API in `dashboard/e2e/fixtures`. Both are dev-only and not part of the dashboard image.
 ## Technical overview
 
 Project Sentinel is an autonomous operations system for containerized services. It collects metrics and logs, detects anomalies, groups alerts into incidents using a service dependency graph, finds the root cause with an LLM (with a rule-based fallback), carries out a recovery action inside strict safeguards, verifies that the service recovered, and records everything in an append-only audit log. A React dashboard shows the whole lifecycle and lets an Operator approve sensitive actions.
@@ -216,6 +228,7 @@ The demo services (`demo/`) are small FastAPI apps and use their own pinned requ
 | react-router-dom | Routing | MIT |
 | @clerk/react | Sign-in UI and session tokens | MIT |
 | Vitest, jsdom, Testing Library | Dashboard tests | MIT |
+| Playwright (Chromium), sharp | Dev-only browser checks and screenshots (dashboard/e2e) | Apache-2.0 (Playwright), Apache-2.0 (sharp) |
 
 ### Container images
 

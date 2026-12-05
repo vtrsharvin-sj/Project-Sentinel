@@ -1,0 +1,95 @@
+{
+ "cost_per_minute": 100,
+ "manual_baseline_seconds": 900,
+ "incidents": [
+  {
+   "incident_id": 29,
+   "state": "escalated",
+   "duration_seconds": 7024.081303596497,
+   "downtime_cost": 11706.802172660828,
+   "downtime_avoided": 0
+  },
+  {
+   "incident_id": 30,
+   "state": "resolved",
+   "duration_seconds": 98.81421637535095,
+   "downtime_cost": 164.69036062558493,
+   "downtime_avoided": 801.185783624649
+  },
+  {
+   "incident_id": 31,
+   "state": "resolved",
+   "duration_seconds": 101.75495767593384,
+   "downtime_cost": 169.5915961265564,
+   "downtime_avoided": 798.2450423240662
+  },
+  {
+   "incident_id": 32,
+   "state": "resolved",
+   "duration_seconds": 41.060439348220825,
+   "downtime_cost": 68.43406558036804,
+   "downtime_avoided": 858.9395606517792
+  },
+  {
+   "incident_id": 33,
+   "state": "escalated",
+   "duration_seconds": 6256.284770965576,
+   "downtime_cost": 10427.141284942627,
+   "downtime_avoided": 0
+  },
+  {
+   "incident_id": 34,
+   "state": "escalated",
+   "duration_seconds": 6101.986363649368,
+   "downtime_cost": 10169.977272748947,
+   "downtime_avoided": 0
+  },
+  {
+   "incident_id": 35,
+   "state": "resolved",
+   "duration_seconds": 208.61541771888733,
+   "downtime_cost": 347.6923628648122,
+   "downtime_avoided": 691.3845822811127
+  },
+  {
+   "incident_id": 36,
+   "state": "escalated",
+   "duration_seconds": 5675.066474437714,
+   "downtime_cost": 9458.444124062857,
+   "downtime_avoided": 0
+  },
+  {
+   "incident_id": 37,
+   "state": "resolved",
+   "duration_seconds": 35.47957968711853,
+   "downtime_cost": 59.13263281186422,
+   "downtime_avoided": 864.5204203128815
+  },
+  {
+   "incident_id": 38,
+   "state": "resolved",
+   "duration_seconds": 42.30933237075806,
+   "downtime_cost": 70.51555395126343,
+   "downtime_avoided": 857.690667629242
+  },
+  {
+   "incident_id": 39,
+   "state": "resolved",
+   "duration_seconds": 45.57333493232727,
+   "downtime_cost": 75.95555822054546,
+   "downtime_avoided": 854.4266650676727
+  },
+  {
+   "incident_id": 40,
+   "state": "resolved",
+   "duration_seconds": 376.3832573890686,
+   "downtime_cost": 627.305428981781,
+   "downtime_avoided": 523.6167426109314
+  }
+ ],
+ "total_downtime_avoided_seconds": 19975.830219507217,
+ "total_cost_incurred": 277877.6299277941,
+ "autonomous_resolution_rate": 0.525,
+ "mttd_seconds": 0,
+ "mttr_seconds": 67.67374085386594
+}

@@ -1,0 +1,16 @@
+{
+ "status": "ok",
+ "database": {
+  "status": "ok"
+ },
+ "docker": {
+  "status": "ok"
+ },
+ "llm": {
+  "status": "ok",
+  "mode": "llm",
+  "llm_enabled": true,
+  "model": "nvidia/nemotron-3.5-bolt-e4b"
+ },
+ "ts": 1796491367.4835584
+}

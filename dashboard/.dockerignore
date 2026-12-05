@@ -8,3 +8,5 @@ coverage
 *.log
 Dockerfile
 .dockerignore
+e2e
+dist-e2e

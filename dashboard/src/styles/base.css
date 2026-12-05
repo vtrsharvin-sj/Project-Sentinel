@@ -135,6 +135,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
     box-shadow: var(--shadow-lg); padding-top: var(--space-5);
   }
   .sidebar.open { transform: none; }
+  .sidebar:not(.open) { box-shadow: none; visibility: hidden; }
   .drawer-backdrop.open { display: block; position: fixed; inset: 0; z-index: 55; background: var(--color-overlay); }
   .content { padding: var(--space-4) var(--space-3); padding-bottom: calc(var(--bottomnav-h) + var(--space-5)); }
   .bottom-nav {
@@ -153,5 +154,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 @media (max-width: 640px) {
   .llm-chip-wrap, .conn-label { display: none; }
   .brand-text { display: none; }
-  .topbar-right { gap: var(--space-1); }
+  .topbar-right { gap: var(--space-1); flex: none; }
+  .topbar-left { flex: 1 1 0; gap: var(--space-2); }
+  .health-pill { min-width: 0; flex: 0 1 auto; display: flex; }
+  .health-pill > * { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip.conn { padding: 6px; border-radius: 50%; }
+}
+
+@media (max-width: 640px) {
+  .escalation-row { justify-content: space-between; flex-wrap: nowrap; }
+  .escalation-row .muted { display: none; }
 }

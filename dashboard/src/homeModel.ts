@@ -284,9 +284,9 @@ export function activitySentence(e: AuditLike, incidents: Incident[] = []): { te
     case 'dry_run_action':
       return { text: `Practice mode: Sentinel would have fixed ${target}, but changed nothing`, tone: 'info' }
     case 'approval':
-      return { text: `${str(e.operator) ?? 'An operator'} approved a fix for ${target}`, tone: 'healthy' }
+      return { text: `${who(e.operator)} approved a fix for ${target}`, tone: 'healthy' }
     case 'rejection':
-      return { text: `${str(e.operator) ?? 'An operator'} said no to a proposed fix for ${target}`, tone: 'neutral' }
+      return { text: `${who(e.operator)} said no to a proposed fix for ${target}`, tone: 'neutral' }
     case 'approval_expired':
       return { text: `A proposed fix for ${target} timed out waiting for a decision`, tone: 'warning' }
     case 'escalation':
@@ -401,4 +401,10 @@ export function pipelineCounts(args: {
     verified,
     lessons: args.lessons,
   }
+}
+
+/** Operator label for plain-English text: raw Clerk ids (user_...) read as a generic operator. */
+function who(v: unknown): string {
+  const s = str(v)
+  return !s || /^user_[A-Za-z0-9]+$/.test(s) ? 'An operator' : s
 }

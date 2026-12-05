@@ -1,0 +1,1 @@
+{"name":"sentinel-e2e","private":true,"version":"0.0.0","type":"module","description":"Dev-only screenshot and console checks (Playwright). Not part of the dashboard image.","devDependencies":{"playwright":"^1.65.2","sharp":"^0.35.6"}}

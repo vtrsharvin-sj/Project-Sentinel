@@ -101,7 +101,7 @@ tar czf - \
   --exclude='.git' --exclude='.kiro' --exclude='.deploy-logs' --exclude='.idea' --exclude='.vscode' \
   --exclude='node_modules' --exclude='.venv' --exclude='venv' \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' --exclude='.hypothesis' \
-  --exclude='*.egg-info' --exclude='dashboard/dist' --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' \
+  --exclude='*.egg-info' --exclude='dashboard/dist' --exclude='dashboard/dist-e2e' --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' \
   . \
   | ssh "${SSH_OPTS[@]}" "$TARGET" "tar xzf - -C '$DEPLOY_DIR'; rc=\$?; sleep 2; exit \$rc"
 
