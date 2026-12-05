@@ -723,7 +723,7 @@ z
    </g>
   </g>
   <g id="text_38">
-   <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #475569" x="7.2" y="437.644875" transform="rotate(-0 7.2 437.644875)">Real data: docs/eval-runs/heldout-after.json (see docs/evaluation-report.md). Held-out seeds 9101-9110, 10 runs per family, synthetic incidents. Whiskers: 95% Wilson interval.</text>
+   <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #475569" x="7.2" y="437.644875" transform="rotate(-0 7.2 437.644875)">Real LLM calls on synthetic incidents: docs/eval-runs/heldout-after.json (see docs/evaluation-report.md). Held-out seeds 9101-9110, 10 runs per family. Whiskers: 95% Wilson interval.</text>
   </g>
  </g>
  <defs>

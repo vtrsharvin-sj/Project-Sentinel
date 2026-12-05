@@ -325,10 +325,10 @@ def fig_ai_vs_rules() -> None:
     ax2.set_title("All 90 held-out runs")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=8)
     ax2.grid(axis="x", visible=False)
-    footer(fig, "Real data: docs/eval-runs/heldout-after.json (see docs/evaluation-report.md). Held-out seeds 9101-9110, 10 runs per family, synthetic incidents. Whiskers: 95% Wilson interval.", y=-0.1)
+    footer(fig, "Real LLM calls on synthetic incidents: docs/eval-runs/heldout-after.json (see docs/evaluation-report.md). Held-out seeds 9101-9110, 10 runs per family. Whiskers: 95% Wilson interval.", y=-0.1)
     save(
         fig, "ai_vs_rules_accuracy", "AI versus rules, held-out evaluation",
-        "On the real held-out evaluation the rule-based analyzer found the right root cause in 53 of 90 runs and the AI in 86 of 90. The gap comes from cascading, novel and conflicting incidents; "
+        "In the held-out evaluation (real calls to a hosted model, scored on synthetic incidents) the rule-based analyzer found the right root cause in 53 of 90 runs and the AI in 86 of 90. The gap comes from cascading, novel and conflicting incidents; "
         "for clean incidents the rules are as good, instantly and for free. The incidents are synthetic and written by the same authors as the prompt, so read the numbers as indicative, not as a benchmark.",
         "real", "docs/eval-runs/heldout-after.json, scored as in docs/evaluation-report.md", "Real measurements from the Sentinel project",
     )

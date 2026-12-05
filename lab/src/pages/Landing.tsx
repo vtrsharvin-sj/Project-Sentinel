@@ -2,9 +2,8 @@ import { ArrowRight, BarChart3, Bot, Eye, ExternalLink, FlaskConical, History, P
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { DASHBOARD_URL, REPO_URL } from '../components/Layout'
+import { QUICK_PROBLEMS } from '../components/QuickRow'
 import { Term } from '../components/Term'
-import { SCENARIOS } from '../engine/scenarios'
-import { FAULT_LIBRARY } from '../engine/faults'
 
 function HeroVisual() {
   // A static picture of the story: healthy, fault, detection, action, recovery.
@@ -50,7 +49,6 @@ export function LandingPage() {
   useEffect(() => {
     document.title = 'Sentinel Lab: break it, watch it heal'
   }, [])
-  const quick = ['cpu_hog', 'bad_deploy', 'dependency_down', 'cache_eviction'].map((id) => SCENARIOS.find((s) => s.id === id)!)
   return (
     <>
       <section className="hero" aria-labelledby="hero-h">
@@ -114,10 +112,10 @@ export function LandingPage() {
             <p className="muted">Open charts, the dependency graph and the anomaly heat map. Every run is saved, so you can compare runs and export them.</p>
           </li>
         </ol>
-        <div className="row" style={{ justifyContent: 'center', marginTop: 'var(--space-5)' }}>
-          {quick.map((s) => (
-            <Link key={s.id} className="chip" to={`/playground?scenario=${s.id}`}>
-              <Play size={12} aria-hidden /> {FAULT_LIBRARY[s.fault.type].label}
+        <div className="row" style={{ justifyContent: 'center', marginTop: 'var(--space-5)' }} role="group" aria-label="One-click problems" data-testid="landing-quick">
+          {QUICK_PROBLEMS.map(({ id, label, icon: Icon }) => (
+            <Link key={id} className="chip" to={`/playground?scenario=${id}&autostart=1`}>
+              <Icon size={12} aria-hidden /> {label}
             </Link>
           ))}
         </div>

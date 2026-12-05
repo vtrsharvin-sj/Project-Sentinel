@@ -4,7 +4,7 @@
   {
    "id": "ai_vs_rules_accuracy",
    "title": "AI versus rules, held-out evaluation",
-   "caption": "On the real held-out evaluation the rule-based analyzer found the right root cause in 53 of 90 runs and the AI in 86 of 90. The gap comes from cascading, novel and conflicting incidents; for clean incidents the rules are as good, instantly and for free. The incidents are synthetic and written by the same authors as the prompt, so read the numbers as indicative, not as a benchmark.",
+   "caption": "In the held-out evaluation (real calls to a hosted model, scored on synthetic incidents) the rule-based analyzer found the right root cause in 53 of 90 runs and the AI in 86 of 90. The gap comes from cascading, novel and conflicting incidents; for clean incidents the rules are as good, instantly and for free. The incidents are synthetic and written by the same authors as the prompt, so read the numbers as indicative, not as a benchmark.",
    "provenance": "real",
    "source": "docs/eval-runs/heldout-after.json, scored as in docs/evaluation-report.md",
    "png": "figures/ai_vs_rules_accuracy.png",

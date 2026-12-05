@@ -76,6 +76,7 @@ export function DocsPage() {
         <nav className="doc-toc" aria-label="On this page">
           {[
             ['idea', 'The idea'],
+            ['provenance', 'Data provenance'],
             ['architecture', 'Architecture'],
             ['pipeline', 'Detect, diagnose, act, verify'],
             ['safeguards', 'Safeguards'],
@@ -100,8 +101,51 @@ export function DocsPage() {
             The Lab lets anyone see that loop without a server. The services (<code>gateway</code>, <code>orders-api</code>, <code>postgres</code>, <code>redis</code>) are modelled as <Term id="simulated">Lab data (generated in your browser)</Term> with the same <Term id="dependency-graph">dependency graph</Term> as the real demo: the gateway needs orders-api, which needs postgres and redis. A failure in postgres therefore raises errors in orders-api and slows the gateway, just like in the real stack.
           </p>
 
-          <h2 id="architecture">Architecture</h2>
-          <Architecture />
+          <h2 id="provenance">Data provenance</h2>
+          <p>What is real and what is generated, so nothing is mistaken for something it is not.</p>
+          <div className="table-wrap">
+            <table className="data" data-testid="provenance-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Where it comes from</th>
+                  <th>Real?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Live server data</th>
+                  <td style={{ whiteSpace: 'normal' }}>
+                    The{' '}
+                    <a href={DASHBOARD_URL} target="_blank" rel="noreferrer">
+                      live dashboard
+                    </a>{' '}
+                    and the recovery proof in the repository. Real Docker containers (gateway, orders-api, postgres, redis) of a real containerised demo application on a server, with real stats and logs, real faults injected into them and measured recovery times. The Lab never shows this data.
+                  </td>
+                  <td>Real</td>
+                </tr>
+                <tr>
+                  <th scope="row">Browser playground data</th>
+                  <td style={{ whiteSpace: 'normal' }}>
+                    Everything you see in this Lab, including the one-click row, your own problems and History. It is generated in your browser by the Lab engine, a model of the same four services. No server is contacted for it and no real container is touched.
+                  </td>
+                  <td>Not real: generated in your browser</td>
+                </tr>
+                <tr>
+                  <th scope="row">Synthetic evaluation data</th>
+                  <td style={{ whiteSpace: 'normal' }}>
+                    The 96% versus 59% AI-versus-rules result. The incidents are synthetic scenarios written by the authors. The model calls that scored them were real.
+                  </td>
+                  <td>Synthetic scenarios</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">
+            The <Link to="/figures">figures</Link> keep their own label one by one: real measurements, simulated (Lab engine) or mixed. That label is what keeps each chart honest.
+          </p>
+
+          <h2 id="architecture">Architecture</h2>          <Architecture />
           <p className="small muted">
             Everything in the top box is plain TypeScript in <code>lab/src/engine/</code>, tested with Vitest. The only network call is the optional AI proxy.
           </p>

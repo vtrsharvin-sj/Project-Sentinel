@@ -5,6 +5,7 @@ import { SentinelAgent } from '../engine/agent'
 import { getScenario } from '../engine/scenarios'
 import type { Scenario } from '../engine/types'
 import { nextStep, type NextStepInput } from '../lib/nextStep'
+import { DocsPage } from '../pages/Docs'
 import { FiguresPage, parseManifest } from '../pages/Figures'
 import { HistoryPage } from '../pages/History'
 import { LandingPage } from '../pages/Landing'
@@ -34,6 +35,30 @@ describe('"What to do next" always names the next click', () => {
       expect(s.action).toBeTruthy()
       expect(s.body.length).toBeGreaterThan(20)
     }
+  })
+})
+
+describe('One-click row', () => {
+  it('Playground offers six one-click problems that load and start the run', async () => {
+    wrap(<PlaygroundPage />)
+    const row = await screen.findByTestId('quick-row')
+    const buttons = row.querySelectorAll('button')
+    expect(buttons).toHaveLength(6)
+    expect(row).toHaveTextContent('Take the database down')
+    expect(row).toHaveTextContent('Lab data (generated in your browser)')
+    expect(screen.getByRole('region', { name: /what to do next/i })).toHaveTextContent('Press Start')
+    fireEvent.click(screen.getByTestId('quick-dependency_down'))
+    await waitFor(() => expect(screen.getByRole('region', { name: /what to do next/i })).not.toHaveTextContent('Press Start'))
+    expect(screen.getByTestId('quick-dependency_down').className).toContain('active')
+    // the existing picker is untouched
+    expect(screen.getAllByRole('radio').length).toBeGreaterThanOrEqual(11)
+  })
+
+  it('Landing links each one-click problem to an auto-starting playground', () => {
+    wrap(<LandingPage />)
+    const links = Array.from(screen.getByTestId('landing-quick').querySelectorAll('a')).map((a) => a.getAttribute('href'))
+    expect(links).toHaveLength(6)
+    expect(links).toContain('/playground?scenario=bad_deploy&autostart=1')
   })
 })
 
@@ -145,5 +170,16 @@ describe('History and Figures', () => {
     wrap(<FiguresPage />)
     expect(await screen.findByText('Figures are not available')).toBeInTheDocument()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('How it works page: data provenance', () => {
+  it('lists the three kinds of data and says the Lab data is generated in the browser', () => {
+    wrap(<DocsPage />)
+    const table = screen.getByTestId('provenance-table')
+    expect(table.textContent).toMatch(/Live server data/)
+    expect(table.textContent).toMatch(/Browser playground data/)
+    expect(table.textContent).toMatch(/Synthetic evaluation data/)
+    expect(table.textContent).toMatch(/generated in your browser/)
   })
 })

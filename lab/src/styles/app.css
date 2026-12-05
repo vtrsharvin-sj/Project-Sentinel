@@ -157,6 +157,13 @@ textarea.input { min-height: 92px; resize: vertical; }
 .scenario-card[aria-checked='true'] { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); background: var(--color-primary-soft); }
 .scenario-card .sc-name { font-weight: 700; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
 .scenario-card .sc-sum { font-size: var(--text-xs); color: var(--color-text-muted); }
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: var(--space-2); }
+.quick-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; text-align: left; font: inherit; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; min-width: 0; }
+.quick-btn svg { color: var(--color-primary-text); }
+.quick-btn:hover:not(:disabled) { background: var(--color-hover); border-color: var(--color-primary); }
+.quick-btn.active { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.quick-btn .quick-label { font-weight: 700; }
+.quick-btn .quick-hint { font-size: var(--text-xs); color: var(--color-text-muted); }
 .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .controls .group { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .sim-clock { font-variant-numeric: tabular-nums; font-weight: 700; }

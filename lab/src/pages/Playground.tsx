@@ -6,6 +6,7 @@ import { Controls } from '../components/Controls'
 import { ApprovalCard, DecisionPanel, ManualActions } from '../components/DecisionPanel'
 import { LivePanel } from '../components/LivePanel'
 import type { Highlight } from '../components/MetricChart'
+import { QuickRow } from '../components/QuickRow'
 import { LogsPanel, RunSummary } from '../components/RunSummary'
 import { ScenarioPanel } from '../components/ScenarioPanel'
 import { DEFAULT_SCENARIO_ID, SCENARIOS, getScenario } from '../engine/scenarios'
@@ -28,6 +29,14 @@ export function PlaygroundPage() {
 
   useEffect(() => {
     document.title = 'Playground · Sentinel Lab'
+  }, [])
+  // A one-click link from the landing page (?autostart=1) starts the chosen problem at once.
+  const autostarted = useRef(false)
+  useEffect(() => {
+    if (autostarted.current || params.get('autostart') !== '1') return
+    autostarted.current = true
+    s.start()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (!message) return
@@ -109,6 +118,16 @@ export function PlaygroundPage() {
       </div>
 
       <ApprovalCard agent={agent} onDecide={s.refresh} />
+
+      <QuickRow
+        activeId={s.started ? s.scenario.id : undefined}
+        onPick={(sc) => {
+          // Picking the problem that is already loaded starts it again from the beginning.
+          if (sc.id === s.scenario.id) s.reset()
+          else s.selectScenario(sc)
+          s.start()
+        }}
+      />
 
       <div className="pg-layout">
         <div className="stack">
