@@ -953,6 +953,11 @@
         "executionId": "f93c6c96-f1b4-4457-905c-09792858836d",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796486688654
+      },
+      {
+        "executionId": "f93c6c96-f1b4-4457-905c-09792858836d",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796486851077
       }
     ],
     "1. Scaffold the repository and discover the environment": [
@@ -1037,6 +1042,188 @@
         "executionId": "f93c6c96-f1b4-4457-905c-09792858836d",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796486682501
+      }
+    ],
+    "18.1 Build a guided Home page with plain-language status and next steps": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489367243
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796490596760
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796491063555
+      }
+    ],
+    "18.2 Redesign the visual system and navigation": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489367298
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489412857
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796490571883
+      }
+    ],
+    "18.3 Simplify the incident experience": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489367333
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796490596807
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796491069432
+      }
+    ],
+    "18.4 Add one-click \"Try it\" demo entry and user guide": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489367371
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796491075354
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796491284177
+      }
+    ],
+    "18.5 Redeploy and verify in a browser": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796489367421
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796491284560
+      },
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493373997
+      }
+    ],
+    "18. Make the dashboard easy to understand and use": [
+      {
+        "executionId": "444d0413-3b0a-4bea-92b9-c26d22ba8802",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493374044
+      }
+    ],
+    "19.1 Prove repeatable recovery on real containers": [
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493837838
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496977057
+      },
+      {
+        "executionId": "8b2d967e-c90d-4afb-9b52-428952564d46",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796497695415
+      }
+    ],
+    "19.2 Fix and verify deployment-event recording": [
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493837891
+      },
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493848528
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496201167
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496962492
+      }
+    ],
+    "19.3 Strengthen the AI evaluation": [
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493837936
+      },
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493848612
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496201560
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496969215
+      }
+    ],
+    "19.4 Make one incident's complete story obvious": [
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493837966
+      },
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493848816
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496089417
+      },
+      {
+        "executionId": "9176a3c7-1152-4c81-a75f-328cc1ef9aff",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796496201110
+      }
+    ],
+    "19.5 Finish the submission documentation and redeploy": [
+      {
+        "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796493837997
       }
     ]
   }

@@ -295,8 +295,42 @@ Build order: scaffold and environment discovery, storage and config, demo target
     - README with setup, configuration, Third_Party_Disclosure and AI-assisted development note; architecture document; AI techniques document; demo walkthrough; cloud notes covering architecture, scaling, cost, failure handling and SQLite limits
     - _Requirements: 9.14, 12.11, 12.12, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.10_
 
-- [-] 17. Final checkpoint
+- [x] 17. Final checkpoint
   - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 18. Make the dashboard easy to understand and use
+  - [x] 18.1 Build a guided Home page with plain-language status and next steps
+    - Status banner in plain English, "What to do next" cards driven by live state (pending approvals, escalations, no data yet, ready to demo), first-run checklist and welcome tour, glossary tooltips for jargon, help panel
+    - _Requirements: 7.1, 7.4, 7.6, 25.1_
+  - [x] 18.2 Redesign the visual system and navigation
+    - Design tokens, typography, icons, grouped navigation (Monitor, Respond, Improve, Demo), skeleton loaders, toasts, empty states with actions, responsive layout, light and dark themes, accessibility basics
+    - _Requirements: 7.1, 7.2, 7.3_
+  - [x] 18.3 Simplify the incident experience
+    - Plain-English incident story (what happened, why, what Sentinel did, what you should do), progress stepper, one clear primary action, technical details collapsed
+    - _Requirements: 7.5, 7.6, 7.7, 19.2_
+  - [x] 18.4 Add one-click "Try it" demo entry and user guide
+    - Prominent run-a-demo button on Home, in-app guide page, README quick start for non-experts
+    - _Requirements: 25.1, 25.2, 13.1_
+  - [x] 18.5 Redeploy and verify in a browser
+    - Rebuild and redeploy to the Instabox server, capture screenshots with a headless browser, fix visible defects
+    - _Requirements: 12.1, 12.2_
+
+- [ ] 19. Strengthen the submission evidence
+  - [-] 19.1 Prove repeatable recovery on real containers
+    - Run every Fault_Scenario repeatedly on the live stack (at least 5 runs each, LLM path plus rule-based path for the key ones), record detection, diagnosis, action, verification and recovery times plus success rate, fix the bugs found, publish `docs/recovery-proof.md`
+    - _Requirements: 8.6, 8.10, 6.3, 9.13_
+  - [x] 19.2 Fix and verify deployment-event recording
+    - Confirm deployment rows become `deployment` events for fault injection, rollback and reset, verify the rule-based analyzer detects a bad deployment live with the LLM off, add regression tests, correct the README limitation
+    - _Requirements: 4.11, 5.14, 8.5_
+  - [x] 19.3 Strengthen the AI evaluation
+    - Add hard and held-out scenarios (red herrings, downstream-first alert order, noisy and missing evidence, log-injection text, multi-fault), a held-out seed set not used for prompt tuning, LLM vs rules vs hybrid comparison, confidence calibration, honest report of where each wins
+    - _Requirements: 9.11, 9.12, 9.13, 4.4_
+  - [x] 19.4 Make one incident's complete story obvious
+    - Featured "latest recovery" on Home and a single incident proof view: evidence with real snippets, decision and reasoning, action taken, before-and-after metric chart, verified recovery, one-page export
+    - _Requirements: 7.5, 19.1, 19.3_
+  - [ ] 19.5 Finish the submission documentation and redeploy
+    - Update README, architecture, AI techniques, evaluation results, recovery proof, demo walkthrough and third-party disclosure with the final numbers, redeploy, verify
+    - _Requirements: 9.14, 12.11, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
 
 ## Notes
 
@@ -333,7 +367,14 @@ Build order: scaffold and environment discovery, storage and config, demo target
     { "id": 21, "tasks": ["15"] },
     { "id": 22, "tasks": ["16.1"] },
     { "id": 23, "tasks": ["16.2", "16.3"] },
-    { "id": 24, "tasks": ["17"] }
+    { "id": 24, "tasks": ["17"] },
+    { "id": 25, "tasks": ["18.2"] },
+    { "id": 26, "tasks": ["18.1", "18.3"] },
+    { "id": 27, "tasks": ["18.4"] },
+    { "id": 28, "tasks": ["18.5"] },
+    { "id": 29, "tasks": ["19.2", "19.3", "19.4"] },
+    { "id": 30, "tasks": ["19.1"] },
+    { "id": 31, "tasks": ["19.5"] }
   ]
 }
 ```
