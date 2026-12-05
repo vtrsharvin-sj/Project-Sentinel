@@ -41,7 +41,7 @@ Back to the [project README](../README.md). Documents are grouped by what you wa
 
 ## Related
 
-- [lab/README.md](../lab/README.md): Sentinel Lab, the browser playground
+- [lab/README.md](../lab/README.md): Sentinel Lab, the interactive in-browser playground (its data is generated in your browser)
 - [.env.example](../.env.example): every configuration variable
 - [.github/workflows](../.github/workflows): CI and GitHub Pages deployment
 - [.kiro/specs/project-sentinel](../.kiro/specs/project-sentinel): requirements, design and task list the system was built from

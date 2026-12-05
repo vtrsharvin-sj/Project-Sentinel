@@ -7,7 +7,7 @@
 [![CI](https://github.com/vtrsharvin-sj/Project-Sentinel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vtrsharvin-sj/Project-Sentinel/actions/workflows/ci.yml)
 [![Deploy Sentinel Lab](https://github.com/vtrsharvin-sj/Project-Sentinel/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/vtrsharvin-sj/Project-Sentinel/actions/workflows/pages.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1%2C019%20automated-brightgreen)](#run-the-tests)
+[![Tests](https://img.shields.io/badge/tests-1%2C121%20automated-brightgreen)](#run-the-tests)
 <br>
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)](backend/sentinel)
@@ -38,7 +38,7 @@ Built for the HackHere **TRIVORA 2026: Project Sentinel** challenge. Stack: Pyth
 | **AI vs rules** | On 90 hard held-out synthetic scenarios the AI found the right root cause in **96%** of runs, a rules-only analyzer in **59%**. Injected log instructions were obeyed in **0** runs. [Honest caveats](#how-the-ai-is-used-and-kept-safe) |
 | **Safety** | Four-action allowlist, managed-label check, human approval for rollback and isolate, rate limit, cool-down, dry-run, evidence verification, append-only audit. [Security model](#security-model) |
 | **Works without AI** | Detection, correlation and rule-based recovery keep running if the LLM is down. Demonstrated live. |
-| **Tests** | 1,019 automated tests (719 backend, 27 demo services, 114 dashboard, 159 Lab). |
+| **Tests** | 1,121 automated tests (729 backend, 27 demo services, 203 dashboard, 162 Lab). |
 
 ## Data provenance
 
@@ -47,9 +47,10 @@ What is real and what is generated, so nothing is mistaken for something it is n
 | Data | Where you see it | Where it comes from | Real? |
 | --- | --- | --- | --- |
 | **Live server data** | [Live dashboard](https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech), [docs/recovery-proof.md](docs/recovery-proof.md), [docs/recovery-runs/](docs/recovery-runs), [docs/deployment-log.md](docs/deployment-log.md) | Real Docker containers (gateway, orders-api, postgres, redis) of a real containerised demo application on the Instabox server. Real Docker stats and logs, real faults injected into live containers, real incident timelines and measured recovery times | **Real** |
-| **Browser Lab data** | [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) (interactive in-browser playground) | Generated in your browser by the Lab engine, a model of the same four services. No server is contacted for it. The Lab labels it "Lab data (generated in your browser)". Its figures are labelled real, simulated or mixed one by one | **Generated** |
-| **Synthetic evaluation data** | [docs/evaluation-report.md](docs/evaluation-report.md), [docs/eval-runs/](docs/eval-runs), the 96% vs 59% result | Synthetic scenarios written by the authors, scored with real calls to a hosted LLM | **Synthetic** |
-| **Sample data in screenshots** | [Screenshots](#screenshots) | Most of each dashboard shot comes from API responses captured from the live server. A few items are sample data and are named in the screenshot caption | **Mixed, named** |
+| **Browser playground data** | [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) (interactive in-browser playground) | Generated in your browser by the Lab engine, a model of the same four services. No server is contacted for it and no real container is touched. The Lab labels it "Lab data (generated in your browser)". Its Matplotlib figures are labelled real, simulated or mixed one by one | **Not real: generated in your browser** |
+| **Synthetic evaluation data** | [docs/evaluation-report.md](docs/evaluation-report.md), [docs/eval-runs/](docs/eval-runs), the 96% vs 59% result | Synthetic scenarios written by the authors, scored with real calls to a hosted LLM. The model calls are real, the incidents they were given are not | **Synthetic scenarios** |
+
+**Screenshots** mix the first row with a few named items of sample data. Each screenshot caption and [dashboard/e2e/mockApi.mjs](dashboard/e2e/mockApi.mjs) say which. **Figures** in the Lab keep their own label (real, simulated or mixed), because that label is what makes them truthful. The same table is on the Lab's [How it works](https://vtrsharvin-sj.github.io/Project-Sentinel/#/docs) page.
 
 ## See it in 60 seconds
 
@@ -57,19 +58,20 @@ What is real and what is generated, so nothing is mistaken for something it is n
 
 > **https://vtrsharvin-sj.github.io/Project-Sentinel/**
 >
-> Click **Try it now**, press **Start**. A modelled service breaks, Sentinel notices, explains why, fixes it through the safeguards and proves the fix worked. All Lab data is generated in your browser, so no real server is involved. Optional: **Ask AI to diagnose** for a second opinion, or describe your own failure in a sentence and let the AI author a scenario.
+> Click **Try it now**, press **Start**, or use the **one-click row** of six problems (overload a service, leak memory, slow responses, crash a service, take the database down, release a bad update). A modelled service breaks, Sentinel notices, explains why, fixes it through the safeguards and proves the fix worked. All Lab data is generated in your browser, so no real server is involved. Optional: **Ask AI to diagnose** for a second opinion, or describe your own failure in a sentence and let the AI author a scenario.
 
 **Option 2: the real system, running on a real server (live data).**
 
 1. Open **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech** (read-only until you sign in).
 2. Sign in with Clerk.
-3. On **Home**, click **Try it now** and confirm. A real fault is injected into a live container of the demo application (a real containerised app with real fault injection, and nothing else is touched). About a minute later the page shows how fast Sentinel fixed it. Open **See the proof** for the evidence, decision, safeguards, action, before/after charts and verification on one page.
+3. On **Home** or **Demo**, click one of the six **quick scenario** buttons and confirm. A real fault is injected into a live container of the demo application (a real containerised app with real fault injection, and nothing else is touched). About a minute later the page shows how fast Sentinel fixed it. Open **See the proof** for the evidence, decision, safeguards, action, before/after charts and verification on one page.
+4. Or open **Create** (`/create`), describe a failure in your own words, and let an AI design a test from it. The page shows exactly which fault will be injected into which demo container, and nothing runs until you confirm. After you confirm, the fault goes into the real demo containers, you follow Sentinel's response live, and the page compares what the AI expected with what Sentinel found.
 
 > **The server may be asleep.** The Instabox sandbox suspends after about 30 idle minutes. If the dashboard does not answer, use the Lab (it falls back to offline mode and still works) and see the [pre-demo checklist](docs/demo-walkthrough.md#pre-demo-checklist) for waking the box. Judges who cannot reach it can follow [docs/demo-walkthrough.md](docs/demo-walkthrough.md) and the recorded [recovery proof](docs/recovery-proof.md).
 
 ## Screenshots
 
-Dashboard shots were rendered by the real dashboard build in headless Chromium from API responses captured from the live server (timestamps shifted so they look recent; regenerate with `dashboard/e2e/shots.mjs`). Sign-in is stubbed for the shots. **Sample data, not captured:** the pending approval for incident 41, the incident proof pages, the metric chart curves, the Ask Sentinel answer and the "38 s" figure on the latest recovery card. The list is in the header of [`dashboard/e2e/mockApi.mjs`](dashboard/e2e/mockApi.mjs). Real measured recovery times are in [docs/recovery-proof.md](docs/recovery-proof.md). Lab shots are from the deployed GitHub Pages site (`dashboard/e2e/lab-shots.mjs`). Every dashboard page also exists in dark theme and at phone width in [docs/screenshots](docs/screenshots).
+Dashboard shots were rendered by the real dashboard build in headless Chromium from API responses captured from the live server (timestamps shifted so they look recent; regenerate with `dashboard/e2e/shots.mjs`). Sign-in is stubbed for the shots. **Sample data, not captured:** the pending approval for incident 41, the incident proof pages, the metric chart curves, the Ask Sentinel answer, the "38 s" figure on the latest recovery card, and everything on the **Create** shots that comes after you press a button (the AI-designed scenario, the injection, sample incident 42 and its 38 s recovery). No real AI call and no real injection were made for those shots. The list is in the header of [`dashboard/e2e/mockApi.mjs`](dashboard/e2e/mockApi.mjs). Real measured recovery times are in [docs/recovery-proof.md](docs/recovery-proof.md). Lab shots are from the deployed GitHub Pages site (`dashboard/e2e/lab-shots.mjs`) and show Lab data generated in the browser. Every dashboard page also exists in dark theme and at phone width in [docs/screenshots](docs/screenshots).
 
 <table>
   <tr>
@@ -96,10 +98,18 @@ Dashboard shots were rendered by the real dashboard build in headless Chromium f
     <td align="center"><b>Lab, dark theme.</b> No sign-up, no real servers touched.</td>
     <td align="center"><b>Lab figures.</b> Each chart says whether its numbers are real, simulated or mixed.</td>
   </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/demo-quick-scenarios-desktop-light.png"><img src="docs/screenshots/demo-quick-scenarios-desktop-light.png" alt="Demo page with the row of six quick scenario buttons: overload a service, leak memory, slow responses, crash a service, take the database down, release a bad update"></a></td>
+    <td width="50%"><a href="docs/screenshots/create-result-desktop-light.png"><img src="docs/screenshots/create-result-desktop-light.png" alt="Create your own problem page after a run: Sentinel's six stages, what the AI expected next to what Sentinel found, and recovery time against the manual baseline"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Quick scenarios.</b> Six one-click problems on Home and Demo; each asks for confirmation before it touches the live demo containers. The page layout is the real build, the run status shown is captured from the live server.</td>
+    <td align="center"><b>Create your own problem (sample data).</b> A typed description becomes a plan, then a live run. In this shot the AI answer, the injection, incident 42 and its 38 s recovery are <b>sample data</b>, not a real run. Real runs are in <a href="docs/recovery-proof.md">recovery-proof.md</a>.</td>
+  </tr>
 </table>
 
 <details>
-<summary><b>More screens</b> (Reliability, Ask Sentinel, Lab playground, phone layout)</summary>
+<summary><b>More screens</b> (Create flow, Reliability, Ask Sentinel, Lab playground, phone layout)</summary>
 
 <br>
 
@@ -111,6 +121,14 @@ Dashboard shots were rendered by the real dashboard build in headless Chromium f
   <tr>
     <td align="center"><b>Reliability.</b> SLOs, error budget, burn rate, resilience score.</td>
     <td align="center"><b>Ask Sentinel.</b> Read-only Copilot; answers cite stored records.</td>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/create-plan-desktop-light.png"><img src="docs/screenshots/create-plan-desktop-light.png" alt="Create your own problem page showing the designed scenario and the exact plan: which fault goes into which demo container"></a></td>
+    <td><a href="docs/screenshots/create-mobile-light.png"><img src="docs/screenshots/create-mobile-light.png" alt="Create your own problem page on a phone, light theme" width="220"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Create, the plan (sample data).</b> The designed scenario and exactly what will be injected into which container, before anything runs. The AI answer in this shot is sample data: no AI call was made and nothing was injected.</td>
+    <td align="center"><b>Create on a phone.</b> The empty form with sample problems to try; no run is shown.</td>
   </tr>
   <tr>
     <td><a href="docs/screenshots/lab-playground-dark.png"><img src="docs/screenshots/lab-playground-dark.png" alt="Sentinel Lab playground in dark theme: pick a problem, describe your own, watch it live"></a></td>
@@ -373,6 +391,8 @@ Run [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) to see the
 - **Impact preview.** Before approving a rollback or isolate, the operator sees dependents, expected disruption and a blast-radius score.
 - **Controlled execution.** Restart, scale (1 to 3 replicas, only for scalable services), rollback (undo-stack semantics, so a rollback of a rollback never redeploys the bad tag), isolate (disconnect from the application network).
 - **Verified recovery.** After the stabilization wait the Verifier checks health and that every alert cleared. A failed fix triggers a different action, then escalation.
+- **Quick scenarios.** Six one-click buttons on Home and Demo (overload a service, leak memory, slow responses, crash a service, take the database down, release a bad update). Each opens a confirmation, then injects a real fault into the live demo containers through the same runner as the Demo page, with live stage progress. They are disabled, with the reason shown, when you are signed out, a demo is already running, or an incident is still open. The bad-update button needs your approval of the rollback.
+- **Create your own problem** (`/create`). Describe a failure in a sentence. The public AI sandbox turns it into a validated scenario (or, if the AI is unavailable, keyword matching picks the closest one and says so). The scenario is mapped onto one of the six built-in faults and the page shows exactly which fault will hit which demo container. Nothing runs until a signed-in operator confirms. The injection is recorded in the audit log as an AI-designed test with a short summary (at most 200 characters, never your full text), refused for anything that is not a managed demo container, and blocked while a guided demo is running. After the run the page compares what the AI expected with what Sentinel found, and the recovery time with the manual baseline.
 - **Judge demo mode.** Guided scenario sequence with stage timers, a comparison with the manual baseline, an approval scenario and an AI-off scenario, plus reset.
 
 </details>
@@ -395,7 +415,7 @@ Run [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) to see the
 
 A static, browser-only playground (Vite, React, TypeScript, Recharts) hosted on GitHub Pages. No backend needed for the core; no real servers are touched.
 
-- **Eleven scenarios:** six that mirror the real demo faults, four extras (disk full, connection pool exhausted, DNS timeouts, cache eviction storm), and one that deliberately needs a human (corrupted data volume).
+- **One-click row:** the same six problems as the dashboard's quick scenarios, mapped onto Lab scenarios. One click selects the problem and starts the run on Lab data generated in your browser; no server is involved. the real demo faults, four extras (disk full, connection pool exhausted, DNS timeouts, cache eviction storm), and one that deliberately needs a human (corrupted data volume).
 - **Same ideas as the backend,** reimplemented in TypeScript: detector, correlator, analyzer, planner, safeguards, verifier. Dry-run, auto-approve, seeds and 1x, 4x, 16x speed. Try an allowed action yourself and watch the safeguards judge it.
 - **Views:** charts, dependency graph, anomaly heat map, decision log. Runs are saved in History (JSON export and a strict import).
 - **Figures:** pre-rendered Matplotlib charts labelled real, simulated or mixed.
@@ -454,10 +474,10 @@ backend/.venv/bin/python -m pip install -e "backend[dev]" -r demo/orders-api/req
 
 | Suite | Tests |
 | --- | ---: |
-| Backend (`backend/tests`) | 719 |
+| Backend (`backend/tests`) | 729 |
 | Demo services (orders-api, gateway, load-generator) | 27 (one orders-api test is POSIX-only and is skipped on Windows) |
-| Dashboard (Vitest) | 114 |
-| Sentinel Lab (Vitest) | 159 |
+| Dashboard (Vitest) | 203 |
+| Sentinel Lab (Vitest) | 162 |
 
 [CI](.github/workflows/ci.yml) runs the backend and demo suites, and type check, tests and build for the dashboard and the Lab, on every push and pull request.
 
@@ -519,9 +539,9 @@ Process-level variables for running the backend directly: `SENTINEL_DB_PATH`, `S
 │   │                        verifier, pipeline, agents, copilot, postmortem, slo, cost, autoscaler,
 │   │                        knowledge, notifier, metrics_export, faults, demo, evaluation(_hard),
 │   │                        proof(_runner), sandbox, auth, audit, db, api, main
-│   └── tests/               719 tests (unit and Hypothesis property tests)
+│   └── tests/               729 tests (unit and Hypothesis property tests)
 ├── dashboard/               React + Vite operator dashboard, nginx.conf, e2e/ (Playwright checks)
-├── lab/                     Sentinel Lab: static browser playground (engine/, ai/, pages/, scripts/)
+├── lab/                     Sentinel Lab: static in-browser playground (engine/, ai/, pages/, scripts/)
 ├── demo/                    gateway, orders-api, postgres, redis, load-generator, compose files
 ├── config/services.yaml     service dependencies, criticality, scalability
 ├── docs/                    architecture, AI techniques, evaluation, proof, demo, deployment, cloud notes

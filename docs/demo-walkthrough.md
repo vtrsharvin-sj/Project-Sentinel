@@ -31,11 +31,16 @@ Do this 10 minutes before presenting.
    - "The database goes down" = `database_failure`
    - "A bad update is released (needs your OK)" = `bad_deployment`
    - "Without AI (basic mode)" = `rule_based`
+   Above the cards, the **Quick scenarios** row has six one-click buttons (overload a service, leak memory, slow responses, crash a service, take the database down, release a bad update). Each asks for confirmation and then injects a real fault into the live demo containers. The same row is on **Home**. A button is disabled, and says why, when you are signed out, a demo is running or an incident is still open.
 2. Run a card, or use **Run scenario** / **Run full demo** at the top for the whole sequence. When a run ends the page shows a plain sentence such as "Sentinel fixed it in 44 s - a person would need about 15 min" and a **What next?** card with links to the problem story, Reliability, Ask Sentinel and the post-incident review. The page shows the six stages (detect, diagnose, decide, act, verify, record) with live timers, the root cause with confidence and evidence, the chosen action, the total time to recovery and a bar comparing it to the manual baseline (900 s).
 3. For `bad_deployment` the page shows an **Operator approval required** card with the impact preview. Approve it by hand; this is the human-in-the-loop moment.
 4. Use **Reset environment** between scenarios.
 
 The sequence is: `cpu_hog`, `memory_hog`, `database_failure`, `bad_deployment`, `rule_based`. Single faults (latency, crash and the others) can also be injected from the **Control** page, which asks for confirmation.
+
+### A2. Create your own problem
+
+Open **Create a problem** (`/create`) after signing in. Type a failure in your own words (or pick a sample), press **Let AI design it**, and read the card that says exactly which fault will be injected into which demo container. Press **Inject into the live demo app** and confirm. The fault goes into the real demo containers; the page then follows the incident live and finishes with a side-by-side of what the AI expected and what Sentinel found, plus the recovery time against the 900 s manual baseline. If the AI service is unavailable or rate limited, the page says so and offers keyword matching instead. The AI designs the test only. It is mapped to one of the six built-in faults and never executes anything itself.
 
 ### B. Command line
 
