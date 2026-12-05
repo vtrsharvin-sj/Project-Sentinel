@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env.local
+.env.*.local
+__pycache__/
+dist-preview/

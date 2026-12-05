@@ -1,0 +1,165 @@
+{
+ "generated": "deterministic build (seed 20260101)",
+ "figures": [
+  {
+   "id": "ai_vs_rules_accuracy",
+   "title": "AI versus rules, held-out evaluation",
+   "caption": "On the real held-out evaluation the rule-based analyzer found the right root cause in 53 of 90 runs and the AI in 86 of 90. The gap comes from cascading, novel and conflicting incidents; for clean incidents the rules are as good, instantly and for free. The incidents are synthetic and written by the same authors as the prompt, so read the numbers as indicative, not as a benchmark.",
+   "provenance": "real",
+   "source": "docs/eval-runs/heldout-after.json, scored as in docs/evaluation-report.md",
+   "png": "figures/ai_vs_rules_accuracy.png",
+   "svg": "figures/ai_vs_rules_accuracy.svg",
+   "group": "Real measurements from the Sentinel project"
+  },
+  {
+   "id": "real_recovery_runs",
+   "title": "Real recovery runs",
+   "caption": "Resolved CPU-hog runs measured on the live Instabox server, in two rounds. Only a handful of runs per round exist and only one fault was measured, so this is a spot check, not a distribution.",
+   "provenance": "real",
+   "source": "docs/recovery-runs/runs.jsonl",
+   "png": "figures/real_recovery_runs.png",
+   "svg": "figures/real_recovery_runs.svg",
+   "group": "Real measurements from the Sentinel project"
+  },
+  {
+   "id": "recovery_time_by_scenario",
+   "title": "Recovery time per fault",
+   "caption": "Each dot is one simulated run; boxes show the quartiles. Faults that need a stabilisation wait plus a gradual build-up (disk, pool, memory) take longer to confirm. Orange diamonds, when present, are real recovery runs of the CPU hog on the live server. The simulator is tuned to the same safeguards, not fitted to those runs.",
+   "provenance": "mixed",
+   "source": "Lab engine, 30 seeds per scenario (lab/scripts/data/sim_runs.json); real runs from docs/recovery-runs/runs.jsonl",
+   "png": "figures/recovery_time_by_scenario.png",
+   "svg": "figures/recovery_time_by_scenario.svg",
+   "group": "Lab simulator results"
+  },
+  {
+   "id": "detection_latency",
+   "title": "Detection latency histogram",
+   "caption": "Sudden faults are caught within a few seconds, mostly by hard rules or the moving-average jump. Gradual faults are caught when the metric has moved far enough from its baseline, which takes 10 to 35 simulated seconds. The real runs are few (the real collector samples every 5 s) and are shown only as tick marks.",
+   "provenance": "mixed",
+   "source": "Lab engine, 30 seeds per scenario; real detect_s from docs/recovery-runs/runs.jsonl",
+   "png": "figures/detection_latency.png",
+   "svg": "figures/detection_latency.svg",
+   "group": "Lab simulator results"
+  },
+  {
+   "id": "downtime_by_scenario",
+   "title": "User-facing downtime",
+   "caption": "Downtime counts the seconds the gateway returned errors or answered slower than 500 ms. A restart costs a few seconds by itself; the corrupted-volume scenario shows what no fix looks like.",
+   "provenance": "simulated",
+   "source": "Lab engine, 30 seeds per scenario",
+   "png": "figures/downtime_by_scenario.png",
+   "svg": "figures/downtime_by_scenario.svg",
+   "group": "Lab simulator results"
+  },
+  {
+   "id": "before_after_overview",
+   "title": "Before and after, all faults",
+   "caption": "Gateway error rate for all ten faults, left alone (red dashed) and with Sentinel acting (green). Faults that never reach users (CPU hog, memory leak, cache eviction) only show as a slowdown, see the per-fault figures.",
+   "provenance": "simulated",
+   "source": "Lab engine, seed 7",
+   "png": "figures/before_after_overview.png",
+   "svg": "figures/before_after_overview.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_cpu_hog",
+   "title": "Before and after: CPU hog",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 40 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario cpu_hog, seed 7",
+   "png": "figures/trace_cpu_hog.png",
+   "svg": "figures/trace_cpu_hog.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_memory_leak",
+   "title": "Before and after: Memory leak",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 52 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario memory_leak, seed 7",
+   "png": "figures/trace_memory_leak.png",
+   "svg": "figures/trace_memory_leak.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_latency",
+   "title": "Before and after: Latency spike",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 40 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario latency, seed 7",
+   "png": "figures/trace_latency.png",
+   "svg": "figures/trace_latency.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_crash",
+   "title": "Before and after: Crash",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 39 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario crash, seed 7",
+   "png": "figures/trace_crash.png",
+   "svg": "figures/trace_crash.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_dependency_down",
+   "title": "Before and after: Database down",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 39 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario dependency_down, seed 7",
+   "png": "figures/trace_dependency_down.png",
+   "svg": "figures/trace_dependency_down.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_bad_deploy",
+   "title": "Before and after: Bad deployment",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 42 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario bad_deploy, seed 7",
+   "png": "figures/trace_bad_deploy.png",
+   "svg": "figures/trace_bad_deploy.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_disk_full",
+   "title": "Before and after: Disk full",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 71 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario disk_full, seed 7",
+   "png": "figures/trace_disk_full.png",
+   "svg": "figures/trace_disk_full.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_pool_exhaustion",
+   "title": "Before and after: Pool exhausted",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 72 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario pool_exhaustion, seed 7",
+   "png": "figures/trace_pool_exhaustion.png",
+   "svg": "figures/trace_pool_exhaustion.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_dns_timeout",
+   "title": "Before and after: DNS timeouts",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 39 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario dns_timeout, seed 7",
+   "png": "figures/trace_dns_timeout.png",
+   "svg": "figures/trace_dns_timeout.svg",
+   "group": "Before and after, one figure per fault"
+  },
+  {
+   "id": "trace_cache_eviction",
+   "title": "Before and after: Cache eviction",
+   "caption": "The same simulated fault with the same noise, once left alone (red dashed) and once with Sentinel acting (green). Dashed vertical lines mark the fault start, detection, action and verified recovery. Time to recover in this run: 49 s.",
+   "provenance": "simulated",
+   "source": "Lab engine, scenario cache_eviction, seed 7",
+   "png": "figures/trace_cache_eviction.png",
+   "svg": "figures/trace_cache_eviction.svg",
+   "group": "Before and after, one figure per fault"
+  }
+ ]
+}
