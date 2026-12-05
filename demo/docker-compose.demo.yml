@@ -1,0 +1,152 @@
+# Demo environment for Project Sentinel (task 3.3). The production stack lives in a separate file (task 16.1).
+#
+# Restart policy rationale:
+#   orders-api and gateway use `restart: "no"` so that a crash fault stays down until Sentinel
+#   detects it and restarts it. With `unless-stopped`, Docker would heal the crash before Sentinel
+#   could act and the recovery would not be observable. postgres, redis and load-generator use
+#   `unless-stopped` because Sentinel is not expected to own their crash recovery
+#   (a deliberate stop by Sentinel's Executor is respected by this policy).
+#
+# Network: `sentinel-app` has a fixed name so the Sentinel backend can join it and the Executor can
+# isolate a container by disconnecting it. Nothing is published except gateway on 127.0.0.1:8081.
+#
+# Build both image tags with scripts/demo-build.sh or scripts/demo-build.ps1.
+
+name: sentinel-demo
+
+x-healthcheck-python: &py-health
+  interval: 10s
+  timeout: 3s
+  retries: 3
+  start_period: 10s
+
+networks:
+  sentinel-app:
+    name: sentinel-app
+
+volumes:
+  postgres-data:
+
+services:
+  gateway:
+    image: gateway:latest
+    build:
+      context: ./gateway
+    container_name: gateway
+    restart: "no"
+    environment:
+      ORDERS_API_URL: http://orders-api:8000
+      UPSTREAM_TIMEOUT: "5"
+    ports:
+      - "127.0.0.1:8081:8000"   # local testing only; not reachable from outside the host
+    networks: [sentinel-app]
+    depends_on:
+      orders-api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 0.5
+    labels:
+      sentinel.managed: "true"
+      sentinel.service: gateway
+    healthcheck:
+      <<: *py-health
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2)"]
+
+  orders-api:
+    image: orders-api:latest
+    build:
+      context: ./orders-api
+      args:
+        FAULTY: "0"
+    container_name: orders-api
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://orders:orders@postgres:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      FAULTY: "0"
+    expose:
+      - "8000"
+    networks: [sentinel-app]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 512m
+    cpus: 1.0
+    labels:
+      sentinel.managed: "true"
+      sentinel.service: orders-api
+    healthcheck:
+      <<: *py-health
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2)"]
+
+  # Build-only target for the bad deployment scenario. Never started by default:
+  # `docker compose --profile build-only build orders-api-faulty` produces orders-api:faulty.
+  orders-api-faulty:
+    image: orders-api:faulty
+    profiles: [build-only]
+    build:
+      context: ./orders-api
+      args:
+        FAULTY: "1"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    expose:
+      - "5432"
+    networks: [sentinel-app]
+    mem_limit: 512m
+    cpus: 1.0
+    labels:
+      sentinel.managed: "true"
+      sentinel.service: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    networks: [sentinel-app]
+    mem_limit: 128m
+    cpus: 0.25
+    labels:
+      sentinel.managed: "true"
+      sentinel.service: redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Not managed by Sentinel: it only generates traffic, so it carries no sentinel.* labels.
+  load-generator:
+    image: load-generator:latest
+    build:
+      context: ./load-generator
+    container_name: load-generator
+    restart: unless-stopped
+    environment:
+      TARGET_URL: http://gateway:8000
+    networks: [sentinel-app]
+    depends_on:
+      gateway:
+        condition: service_healthy
+    mem_limit: 128m
+    cpus: 0.25

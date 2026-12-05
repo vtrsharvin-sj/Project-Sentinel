@@ -1,0 +1,155 @@
+# Deployment log (task 16.2)
+
+Server: Instabox sandbox `trivora`, deploy dir `/data/workspace/project-sentinel`.
+Login token stays in the local git-ignored `.env`; the server `.env` has 0 `INSTABOX_SSH_*` lines (checked with `grep -c`).
+
+## Step 0: state found after the interrupted attempt (read-only inspection)
+
+- Code, `.env` (mode 600) and `.deploy-logs/` present in the deploy dir.
+- All images built, including `orders-api:faulty`.
+- Containers running and healthy: gateway, load-generator, orders-api (+ orders-api-2, orders-api-3 replicas left by an earlier run), postgres, redis, sentinel-backend, sentinel-dashboard (`0.0.0.0:8080->80`).
+- `instabox-port list`: port 8080 already published at **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech**.
+- `PUBLIC_READ_ONLY=true` had already been appended to the server `.env` and the backend recreated.
+- `/api/health` through the dashboard proxy: `status ok, database ok, docker ok, llm ok (mode llm, model nvidia/nemotron-3.5-bolt-e4b)`.
+- Issues seen: gateway metrics contain `collection_failure: 1.0`; every service reports `status: unknown`.
+
+## Step 1: compose validation on the server
+
+`docker compose config -q` passes on the server (Compose v5.6.0). Services: postgres, redis, orders-api, gateway, load-generator, backend, dashboard. The `include:` of the two demo files, the `config` additional build context (resolved to `/data/workspace/project-sentinel/config`) and the network references all resolve; networks `sentinel-app`, `sentinel-edge`, `sentinel-internal` exist. No compose change was needed.
+
+## Step 2: findings on the live stack before any fault was injected
+
+Seven incidents had opened with no fault injected (ids 1-7, each "resolved" in about 37 s, #7 escalated with `scale ... refused`). The causes, each fixed locally with a regression test:
+
+| # | Bug | Fix | Test |
+| --- | --- | --- | --- |
+| 1 | Detector EWMA fired on normal jitter: orders-api CPU 13.8 % vs EWMA 8.9 % (relative band 0.5, std about 1). Every false alert planned a `scale`, which left orders-api-2 and orders-api-3 running and finally hit max replicas. | `detector.py`: per-metric absolute minimum deviation (`MIN_DEVIATION`: cpu 20 pts, memory 10 pts, p95 100 ms, error rate 0.02, request rate 5 rps) for both z-score and EWMA. | `test_detector.py::test_small_absolute_cpu_jitter_is_not_an_anomaly`, `test_large_cpu_jump_still_raises_statistical_alert` |
+| 2 | `/api/services` showed `status: unknown` for all services. The server ran a `pipeline.py` older than the local one (no `update_graph_health`). | Redeploy of the current code. | existing pipeline tests |
+| 3 | `/api/services` kept `collection_failure: 1.0` for gateway forever after one failed scrape at 13:28 (the metric is only written on failure). | `api.py`: report `collection_failure` only when it belongs to the newest collection cycle of that service. | `test_api.py::test_services_hides_stale_collection_failure` |
+| 4 | Collector mapped containers to services with a dict keyed on `sentinel.service`; scale-out replicas copy that label, so the service was read from whichever container Docker listed last. | `collector.py`: prefer the container without `sentinel.replica_of`. | `test_collector.py::test_replica_does_not_shadow_primary_container` |
+| 5 | Fault reset did not remove Executor replicas and even started stopped ones, so "baseline" drifted. | `faults.py`: reset removes containers labelled `sentinel.replica_of` (`removed_replicas` in the result). | `test_faults.py::test_reset_removes_scale_out_replicas` |
+| 6 | Backend log flooded with one `httpx` INFO line per scrape (about 1 line/s). | `main.py`: `httpx` logger at WARNING (NVIDIA calls still logged by the OpenAI client). | - |
+
+## Step 3: redeploy with the fixes
+
+- Removed the two Executor replicas left by the false positives (`docker rm -f` on containers labelled `sentinel.replica_of`).
+- `scripts/deploy.sh --skip-env --no-publish` (keeps the server `.env` with `PUBLIC_READ_ONLY=true`; the port was already published). `deploy.sh` now also excludes `.deploy-logs/` from the upload. Backend image rebuilt and recreated, healthy; dashboard force-recreated on the new image.
+- Since the redeploy no statistical false-positive alert has been raised. One active alert remains: gateway `slo_availability` burn rate 2.75 (limit 2.0), a real effect of the earlier false-positive gateway restarts; it clears as the SLO window rolls.
+
+## Step 4: public URL, health and smoke test
+
+Public URL (Instabox `instabox-port publish 8080`): **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech**
+
+`GET /api/health` (through the public URL):
+
+```json
+{"status":"ok","database":{"status":"ok"},"docker":{"status":"ok"},
+ "llm":{"status":"ok","mode":"llm","llm_enabled":true,"model":"nvidia/nemotron-3.5-bolt-e4b"}}
+```
+
+The LLM is NVIDIA NIM (`integrate.api.nvidia.com`), reached from the server: model discovery `GET /v1/models` 200 and chat completions 200 in the backend log.
+
+`/api/services`: gateway, orders-api, postgres, redis, all with `container_up=1`, `health_ok=1` and a health state (gateway `degraded` only because of the SLO burn-rate alert above).
+
+`scripts/smoke_test.sh`, run on the server (`http://127.0.0.1:8080`) and from the workstation against the public URL, same result both times:
+
+```
+PASS  dashboard answers HTTP 200 on /
+PASS  backend health: database ok (docker: ok, llm mode: llm)
+PASS  all 4 managed services report a health result
+SKIP  fault-and-recover cycle (set SENTINEL_TOKEN to a Clerk session token of an allowed operator)
+Smoke test passed.
+```
+
+Mutations on the public URL without a Clerk token (`PUBLIC_READ_ONLY=true` only opens reads):
+
+```
+POST   /api/faults                  -> 401
+POST   /api/faults/reset            -> 401
+POST   /api/demo/run                -> 401
+PUT    /api/config/llm-enabled      -> 401
+PUT    /api/config/dry-run          -> 401
+GET    /api/approvals               -> 200
+GET    /api/services                -> 200
+```
+
+## Step 5a: resume after interruption (read-only inspection, then idempotent redeploy)
+
+- Inspection: all 7 containers healthy, port 8080 still published, server `.env` has 0 `INSTABOX_SSH_*` lines, `PUBLIC_READ_ONLY=true`, `DOCKER_GID=991`, `/api/health` ok (llm mode).
+- Re-ran `scripts/deploy.sh --skip-env --no-publish` so the dashboard image is built from the current `@clerk/react` (Core 3) sources. Build succeeded, backend and dashboard recreated and healthy.
+- Helper for running multi-word remote commands from PowerShell: `.deploy-logs/rf.sh <file>` (CRLF-safe wrapper around `scripts/remote.sh`); `.deploy-logs/` is git-ignored and not uploaded.
+
+## Step 5b: live end-to-end (in-process DemoRunner inside the backend container)
+
+Script: `scripts/e2e_live.sh [scenario ...]` (run on the workstation; it calls `docker compose exec -T backend python -m sentinel.demo --in-process ...` on the server). For `rule_based` it recreates the backend with empty `NEXUS_API_KEY`/`NEXUS_API_URL` through a throw-away override in `/tmp`, runs the scenario, then recreates the backend normally.
+
+Bugs found by the first live run and fixed locally:
+
+| # | Bug | Fix | Test |
+| --- | --- | --- | --- |
+| 7 | `DemoRunner` reported `no_incident` for `cpu_hog`: incident #18 (opened by the redeploy recreating orders-api/gateway, stuck in `awaiting_approval`, approval expired) was still open, so the injected fault merged into it and no new incident id appeared. | `demo.py`: after the reset the runner waits (up to `quiet_timeout`, 150 s) until no incident is open. | `test_demo.py::test_run_waits_for_an_open_incident_to_finish_before_injecting` |
+| 8 | `--in-process --scenario rule_based` was always rejected, so the rule-based path could not be shown live. | `demo.py`: allowed when the backend has no LLM credentials (`e2e_live.sh` starts it that way). | `test_demo.py::test_in_process_mode_rejects_rule_based_and_builds_a_runner` |
+| 9 | **orders-api disappeared from the stack.** During the first live `cpu_hog` the autoscaler started `orders-api-2` and `orders-api-3`. The Executor cloned *all* labels, including `com.docker.compose.project/service`, so the next `docker compose up` (redeploy at 14:12) counted three instances of service `orders-api` (scale 1) and removed two of them, including the primary. The next reset removed the surviving replica, leaving no orders-api. `database_failure` then stopped postgres while no orders-api existed to depend on it, so no incident opened and postgres stayed down. | `executor.py`: scale-out replicas drop every `com.docker.compose.*` label (they keep `sentinel.*` and get `sentinel.replica_of`). Rollback/recreate of the primary keep them. | `test_executor.py::test_scale_up_replica_drops_compose_labels` |
+
+Recovery: redeploy (`compose up` recreates orders-api and starts postgres).
+| 10 | **Incidents orphaned by a backend restart.** Incident #18 waited in `awaiting_approval` when a redeploy replaced the backend. Its approval expired at 14:14 but no worker owned it any more (startup only rescheduled `open` incidents). It stayed open forever and the Correlator merged every new alert, including the injected cpu_hog, into it, so nothing was remediated (`no_incident` twice). | `pipeline.py::_escalate_orphans`, run at startup: incidents in investigating/awaiting_approval/remediating/verifying without a worker are escalated ("interrupted by a backend restart; needs Operator review"), pending approvals cancelled, planned actions cancelled. No half-done action is replayed. | `test_pipeline.py::test_restart_escalates_incident_left_awaiting_approval_and_frees_new_alerts` |
+
+Backend unit suite after fixes 7-10: 523 passed.
+
+Interference found during the runs: a signed-in Clerk operator (`user_3N3c0kRFDytH0K08590MKvAc19B`) used the public dashboard at the same time. They toggled dry-run on at 14:31:19 UTC and ran a `memory_hog` demo at 14:34:25 (audit `config_change`). This shows that Clerk sign-in and mutations work on the public HTTPS URL with `@clerk/react` Core 3. With the user's consent, dry-run was cleared at 14:39 by restarting the backend (the toggle is in memory, default `DRY_RUN=false`). The restart escalated orphan #20 through fix 10 (`escalated 1 incident(s) interrupted by a restart: [20]`).
+| 11 | **Fault `clear` did not stop the CPU hog.** `/_fault clear` returned `cpu_hog: 0`, but 4 burner processes (`docker top orders-api`) stayed at 100 % CPU for minutes. `multiprocessing` forks the uvicorn worker and the children inherit uvicorn's Python SIGTERM handler, which only sets a flag, so `terminate()` was a no-op. A stale hog then kept the cpu alert active across "resets", and the LLM escalated from scale to restart to a rollback needing approval. | `demo/*/app/common.py` (identical copies): burners restore `SIG_DFL` for SIGTERM/SIGINT; `clear()` joins and `kill()`s survivors. | `demo/orders-api/tests/test_orders_api.py::test_clear_stops_hog_even_when_parent_ignores_sigterm` (POSIX; run in the Linux image on the server) |
+| 9b | Fix 9 was incomplete: replica `orders-api-3` still had `com.docker.compose.project/service/version`. Compose stamps these on the **images** it builds and Docker merges image labels into the container, so dropping them from the run kwargs did nothing. | `executor.py`: compose labels on clones are overridden with `""`, so `label=com.docker.compose.project=sentinel` no longer matches. | `test_executor.py::test_scale_up_replica_drops_compose_labels` (updated) |
+
+Unit suites after fixes 9b and 11: backend 523 passed; orders-api 10 passed, 1 skipped on Windows (POSIX-only test); gateway 6; load-generator 10.
+| 12 | **Rollback kept the faulty configuration.** Live `bad_deployment` (incident #24): the LLM diagnosed `bad_deployment` correctly and the in-process approval released the rollback `orders-api:faulty -> orders-api:latest`. Verification failed anyway: the Executor copied the container's whole `Config.Env`, including `FAULTY=1` (the faulty image's ENV and the injector's override), onto `latest`. The LLM then tried restart and isolate (approved), and the incident escalated at the retry limit with orders-api isolated. | `executor.py::_rollback`: env entries equal to the **old image's** ENV defaults (`images.get(ref).attrs.Config.Env`) are not carried over. Run-time settings that differ from those defaults are kept. | `test_executor.py::test_rollback_does_not_carry_the_old_image_env_defaults` (fake client gained `images`) |
+
+Live results so far: `database_failure` **resolved in 40.2 s** (detect 1.5 s, diagnose 8.2 s, decide 0.4 s, act 0.1 s, verify 30.0 s; source `llm`; LLM chose `restart postgres`). Backend unit suite: 524 passed.
+| 13 | **Active alerts of finished incidents hid new faults.** A detector alert stays `active` until 5 healthy samples (about 25 s) have been seen. When the next fault is injected before then, the breach only *updates* the old alert, which still points at the escalated incident, and no new incident opens. This hit `cpu_hog` (alert #56: the z-score baseline had learned the 15-minute stale hog from bug 11, so normal CPU read as a downward anomaly) and the second `bad_deployment` (alerts #76/#77 from escalated #24). | `demo.py`: before injecting, the runner also waits until no rule/z-score/EWMA alert is active (SLO burn-rate and prediction alerts are ignored), bounded by `quiet_timeout`. | `test_demo.py::test_run_waits_for_active_detector_alerts_but_not_burn_rate` |
+
+Housekeeping: a `docker run` of the orders-api tests as root with a bind mount left root-owned `__pycache__` in `demo/orders-api`, so `deploy.sh` failed on `rm`. Removed with `sudo find demo -name __pycache__ -user root ... rm -rf`, then redeployed. Backend unit suite: 525 passed.
+| 14 | **Rollback of a rollback re-deployed the bad image (safety).** In a live `cpu_hog` run 2 min after a successful `bad_deployment`, the LLM cited the recent deployment events, diagnosed `bad_deployment` and got approval. The Executor took `previous_tag` from the newest deployments row, which was the earlier rollback `(latest, previous faulty)`, and deployed **orders-api:faulty**. Restart and isolate followed, then escalation. | `executor.py::_rollback_target`: the deployment history is read as an undo stack (A->B followed by B->A cancels). With nothing left, the rollback fails without touching the container. `faults.py`: the reset no longer writes a deployment row (restoring the demo baseline is audited as a reset, not presented to the Investigator as a deployment). | `test_executor.py::test_rollback_never_rolls_back_a_rollback_to_the_bad_tag`; `test_faults.py::test_reset_after_faults` (updated) |
+
+Live results: `bad_deployment` **resolved in 48.8 s** (detect 1.9, diagnose 10.1, decide 0.4, act 6.4 including the 5 s in-process approval, verify 30.0; source `llm`; LLM: rollback faulty->latest). `rule_based` **resolved in 37.5 s** (detect 2.0, diagnose 5.1, decide 0.0, act 0.5, verify 30.0; source `rule_based`; backend recreated without LLM credentials, then restored to LLM mode). Unit suites: backend 526, orders-api 10 (+1 POSIX-only, 11/11 in the Linux image), gateway 6, load-generator 10.
+| 15 | **Reset did not undo `isolate`.** In the final pass the LLM misdiagnosed `bad_deployment` (#33, category `unknown`) and acted on the gateway: restart, then isolate (approved by the demo auto-approver), then rollback gateway (failed: no history), then escalation. The next reset left the gateway disconnected (`could not clear faults on gateway: Name or service not known`), and the rule_based run inherited the outage (#34). | `faults.py::_restore_containers`: every managed, non-replica container that is not on `sentinel-app` is reconnected (`reconnected` in the reset result). | `test_faults.py::test_reset_reconnects_isolated_containers` |
+
+Final-pass results before fix 15 (all on the build with fixes 1-14): `cpu_hog` resolved 104.8 s (llm: scale -> verify fail -> restart -> pass); `database_failure` resolved 43.9 s (llm: restart postgres); `bad_deployment` escalated (LLM misdiagnosis, above); `rule_based` no_incident (isolated gateway, above). Backend unit suite: 527 passed.
+
+After fix 15 (redeployed): `rule_based` resolved 38.0 s (incident #37: rule_based restart orders-api). `bad_deployment` resolved 44.2 s (incident #39: llm rollback orders-api, in-process approval, verify pass). One more `bad_deployment` attempt (#36) was blocked by a transient incident the redeploy itself opened: the LLM wanted to isolate the gateway and that request waited for approval.
+
+## Step 5c: end-to-end results (live stack, in-process DemoRunner, `scripts/e2e_live.sh`)
+
+Best run of each scenario on the final code (fixes 1-14; fix 15 only changes the reset):
+
+| Scenario | Incident | detect | diagnose | decide | act | verify | TTR | Source | Path |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cpu_hog | #31 | 3.0 s | 10.8 s | 0.5 s | 0.1 s | 90.3 s | **104.8 s** | llm | scale -> verify fail -> restart (after 60 s cool-down) -> pass |
+| database_failure | #32 | 2.8 s | 10.5 s | 0.4 s | 0.1 s | 30.0 s | **43.9 s** | llm | restart postgres -> pass |
+| bad_deployment | #39 | 0.0 s | 7.3 s | 0.5 s | 6.4 s (5 s approval) | 30.0 s | **44.2 s** | llm | rollback faulty->latest (approved in-process) -> pass |
+| rule_based | #37 | 2.5 s | 5.1 s | 0.0 s | 0.4 s | 30.0 s | **38.0 s** | rule_based | restart orders-api -> pass |
+
+Manual baseline 900 s. Repeat runs: cpu_hog 101.7 s and 104.8 s; database_failure 40.2 s and 43.9 s; bad_deployment 48.8 s and 44.2 s; rule_based 37.5 s and 38.0 s. The 30 s verify floor is `STABILIZATION_SECONDS`.
+
+## Step 6: public read-only mode
+
+`PUBLIC_READ_ONLY=true` is set in the server `.env` (deliberately, for judges). Checked on the public URL without a token: `POST /api/faults`, `POST /api/faults/reset`, `POST /api/demo/run`, `PUT /api/config/llm-enabled`, `PUT /api/config/dry-run` -> **401**; `GET /api/approvals`, `GET /api/services` -> 200. A signed-in Clerk operator could toggle dry-run and run demos from the public URL during this session, so sign-in works on the HTTPS origin.
+
+## Final state
+
+- Public URL: **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech** (Instabox `instabox-port`, access public).
+- `/api/health`: `{"status":"ok","database":{"status":"ok"},"docker":{"status":"ok"},"llm":{"status":"ok","mode":"llm","llm_enabled":true,"model":"nvidia/nemotron-3.5-bolt-e4b"}}`
+- `scripts/smoke_test.sh` passes on the server and against the public URL (the fault cycle is skipped without `SENTINEL_TOKEN`; the in-process runs above cover it).
+- All 7 containers healthy, no Executor replicas left, orders-api on `latest` with `FAULTY=0`.
+
+## Remaining issues
+
+1. **LLM plan quality varies.** For cpu_hog the model picks `scale` before `restart`, which adds about 60 s. In one bad_deployment run it diagnosed `unknown` and acted on the gateway (escalated, #33). The rule-based path chose correctly every time.
+2. **Z-score is two-sided (Requirement 2.2 / Property 3 say "absolute").** After a long CPU spike the baseline adapts, and normal CPU then reads as a downward anomaly that keeps an alert active. Making cpu/memory/latency/error checks one-sided would be a spec change and needs approval.
+3. **Redeploys open transient incidents.** Compose recreates gateway/orders-api, the LLM may propose a sensitive action, and that action waits for approval (600 s timeout), blocking demo runs. Before a demo, approve or reject pending items in the dashboard, or wait a few minutes after a deploy.
+4. **The demo auto-approver approves any sensitive action of its own incident**, including a mistaken `isolate gateway`. That is fine for a scripted demo; in a real demo the Operator should approve by hand.
+5. When run from PowerShell through `wsl`, `deploy.sh` reported exit code 1 even when every remote step succeeded (build, `compose up`, all containers healthy). The cause was not pinned down; PowerShell wraps WSL stderr as `NativeCommandError`. Judge success by the printed `docker compose ps`.
+6. Clerk: add `https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech` to the allowed origins / redirect URLs in the Clerk dashboard if it is not already there.
+7. Instabox auto-suspends after about 30 idle minutes; open an SSH session before a demo.
+
+## Final checkpoint 17
+
+Repeated twice with identical results: backend 527 passed; orders-api 10 passed, 1 skipped on Windows (POSIX-only test); gateway 6; load-generator 10; dashboard `tsc --noEmit` clean, `vitest run` 37 passed (9 files), `npm run build` succeeds. Secret scan of all committable files found no credentials; `.env` and `.deploy-logs/` are git-ignored. The live `/api/health` returned status ok (database ok, docker ok, llm mode `llm`).

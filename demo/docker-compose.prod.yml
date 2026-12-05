@@ -1,0 +1,8 @@
+# Production overrides for the demo environment, merged by the root docker-compose.yml
+# (`include` with two files). The demo file stays unchanged for local use.
+#
+# Only the dashboard may publish a host port (Requirement 12.9), so the loopback test port of the
+# gateway is removed here. `!reset` needs Docker Compose 2.24 or newer (the server has v5).
+services:
+  gateway:
+    ports: !reset []

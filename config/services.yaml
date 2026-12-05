@@ -1,0 +1,23 @@
+services:
+  gateway:
+    depends_on: [orders-api]
+    criticality: 1.0
+    scalable: false
+    # Resource limits of the demo compose file (demo/docker-compose.demo.yml), used by the
+    # Cost_Optimizer. cpu_percent is cpus * 100 (docker stats scale), memory_bytes is mem_limit.
+    limits: {cpu_percent: 50, memory_bytes: 268435456}
+  orders-api:
+    depends_on: [postgres, redis]
+    criticality: 0.8
+    scalable: true
+    limits: {cpu_percent: 100, memory_bytes: 536870912}
+  postgres:
+    depends_on: []
+    criticality: 0.9
+    scalable: false
+    limits: {cpu_percent: 100, memory_bytes: 536870912}
+  redis:
+    depends_on: []
+    criticality: 0.5
+    scalable: false
+    limits: {cpu_percent: 25, memory_bytes: 134217728}

@@ -1,0 +1,134 @@
+# Project Sentinel, production stack: backend + dashboard + demo environment, one command:
+#
+#   docker compose up -d --build
+#
+# (scripts/deploy.sh does this on the Instabox server and also builds the `faulty` image tag.)
+#
+# What runs
+#   backend    FastAPI + monitoring/response loops. Only container with the Docker socket.
+#   dashboard  nginx serving the React build and proxying /api (and /api/ws) to the backend.
+#              The ONLY service that publishes a host port (DASHBOARD_PORT, default 8080).
+#   demo       gateway, orders-api, postgres, redis, load-generator from demo/ (included below).
+#
+# Networks
+#   sentinel-edge      dashboard <-> host port publishing.
+#   sentinel-internal  dashboard <-> backend. `internal: true`: no route outside, no host access.
+#   sentinel-app       demo services + backend (fixed name, defined in the included demo file).
+#                      The backend uses it to scrape the demo and the Executor isolates
+#                      containers by disconnecting them from it.
+#
+# Secrets: they stay in the git-ignored .env next to this file. The backend reads it at run
+# time through env_file; nothing is copied into an image. Only the PUBLIC Clerk publishable key
+# is passed to the dashboard build, as a build argument.
+#
+# Configuration read by compose itself from .env (all optional):
+#   DASHBOARD_PORT=8080         host port of the dashboard
+#   PUBLIC_READ_ONLY=false      true lets judges view the dashboard without signing in (reads only)
+#   DOCKER_GID=999              GID of the host `docker` group, gives the backend socket access
+#   VITE_CLERK_PUBLISHABLE_KEY  baked into the dashboard build
+#
+# Bad deployment scenario: the `orders-api:faulty` image is not started. It is built by
+#   docker compose --profile build-only build orders-api-faulty
+# (scripts/deploy.sh and scripts/demo-build.sh do it).
+
+name: sentinel
+
+include:
+  - path:
+      - demo/docker-compose.demo.yml
+      - demo/docker-compose.prod.yml
+
+x-restart: &restart
+  restart: unless-stopped
+
+networks:
+  sentinel-edge:
+    name: sentinel-edge
+  sentinel-internal:
+    name: sentinel-internal
+    internal: true
+
+volumes:
+  sentinel-data:
+    name: sentinel-data
+
+services:
+  backend:
+    <<: *restart
+    image: sentinel-backend:latest
+    container_name: sentinel-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      additional_contexts:
+        config: ./config
+    # Secrets (NEXUS_API_KEY, WEBHOOK_URL, ...) and settings (ALLOWED_OPERATORS, CLERK_*,
+    # thresholds). Not required, so the stack also starts without a .env (rule-based mode,
+    # dashboard shows a missing-key message).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SENTINEL_DB_PATH: /data/sentinel.db
+      SENTINEL_CONFIG_DIR: /app/config
+      PUBLIC_READ_ONLY: ${PUBLIC_READ_ONLY:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    # Docker socket access for the non-root `sentinel` user: the host docker group.
+    group_add:
+      - "${DOCKER_GID:-999}"
+    volumes:
+      - sentinel-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    expose:
+      - "8000"
+    networks:
+      - sentinel-internal
+      - sentinel-app
+    mem_limit: 1g
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "/app/backend/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      sentinel.role: backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  dashboard:
+    <<: *restart
+    image: sentinel-dashboard:latest
+    container_name: sentinel-dashboard
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
+    ports:
+      - "${DASHBOARD_PORT:-8080}:80"
+    networks:
+      - sentinel-edge
+      - sentinel-internal
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    labels:
+      sentinel.role: dashboard
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
