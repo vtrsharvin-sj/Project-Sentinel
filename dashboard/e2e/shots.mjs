@@ -38,6 +38,34 @@ const PAGES = [
   { name: 'incident-proof', path: '/incidents/40/proof', keep: true, ready: '[data-testid="incident-proof"]' },
   { name: 'incident-proof-in-progress', path: '/incidents/41/proof', ready: '[data-testid="proof-in-progress"]' },
   { name: 'demo', path: '/demo', keep: true },
+  // Task 21.1. `mode: 'clean'` removes the sample live problem so the buttons are usable.
+  // The AI answer, the injection and incident 42 are SAMPLE DATA from mockApi.mjs.
+  { name: 'demo-quick-scenarios', path: '/demo', keep: true, mode: 'clean', ready: '[data-testid="demo-quick"]' },
+  { name: 'create', path: '/create', keep: true, mode: 'clean', ready: '[data-testid="create-page"]' },
+  {
+    name: 'create-plan',
+    path: '/create',
+    keep: true,
+    mode: 'clean',
+    act: async (page) => {
+      await page.getByTestId('create-text').fill('My checkout service leaks memory after the 3 pm release')
+      await page.getByTestId('design-btn').click()
+      await page.getByTestId('plan-card').waitFor()
+    },
+  },
+  {
+    name: 'create-result',
+    path: '/create',
+    keep: true,
+    mode: 'clean',
+    act: async (page) => {
+      await page.getByTestId('create-text').fill('My checkout service leaks memory after the 3 pm release')
+      await page.getByTestId('design-btn').click()
+      await page.getByTestId('inject-btn').click()
+      await page.getByRole('button', { name: 'Yes, inject it' }).click()
+      await page.getByTestId('comparison-card').waitFor({ timeout: 10000 })
+    },
+  },
   { name: 'reliability', path: '/reliability', keep: true },
   {
     name: 'ask-sentinel',
@@ -146,6 +174,7 @@ async function signedIn(browser, problems) {
         const page = await ctx.newPage()
         const bucket = []
         watch(page, bucket)
+        mock.setMode(pg.mode ?? 'busy')
         await page.goto(BASE + pg.path, { waitUntil: 'networkidle' })
         if (pg.ready) await page.locator(pg.ready).first().waitFor({ timeout: 8000 }).catch(() => bucket.push(`not found: ${pg.ready}`))
         if (pg.act) await pg.act(page).catch((e) => bucket.push(`act failed: ${e.message.split('\n')[0]}`))

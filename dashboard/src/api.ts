@@ -122,6 +122,12 @@ export const api = {
   demoRun: (scenario: string) => request<any>('/demo/run', { method: 'POST', body: { scenario } }),
   demoStatus: () => request<any>('/demo/status'),
   resetFaults: () => request<unknown>('/faults/reset', { method: 'POST' }),
+  /**
+   * Inject one allowlisted fault into the demo containers. `source: 'ai'` and a short `note`
+   * (at most 200 characters, never the operator's prompt) are recorded in the audit log.
+   */
+  injectFault: (body: { scenario: string; target?: string; source?: 'manual' | 'ai'; note?: string }) =>
+    request<{ scenario: string; target: string; source?: string }>('/faults', { method: 'POST', body }),
   approvalImpact: (id: string | number) => request<any>(`/approvals/${id}/impact`),
   setDryRun: (enabled: boolean) => request<unknown>('/config/dry-run', { method: 'PUT', body: { enabled } }),
 }

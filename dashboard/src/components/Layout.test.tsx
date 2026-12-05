@@ -56,7 +56,7 @@ describe('Layout', () => {
     for (const g of ['Monitor', 'Respond', 'Improve', 'Try it', 'Help']) {
       expect(nav).toHaveTextContent(g)
     }
-    for (const l of ['Home', 'Services', 'Dependency map', 'Incidents', 'Approvals', 'Reliability', 'Insights', 'Audit log', 'Demo', 'Ask Sentinel', 'Control panel', 'Guide']) {
+    for (const l of ['Home', 'Services', 'Dependency map', 'Incidents', 'Approvals', 'Reliability', 'Insights', 'Audit log', 'Demo', 'Create a problem', 'Ask Sentinel', 'Control panel', 'Guide']) {
       expect(nav).toHaveTextContent(l)
     }
   })

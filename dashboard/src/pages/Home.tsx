@@ -15,6 +15,7 @@ import { useStore } from '../store'
 import { useOnboarding } from '../onboarding'
 import type { ChecklistId } from '../onboarding'
 import TryItButton from '../components/TryIt'
+import QuickScenarios from '../components/QuickScenarios'
 import Term from '../components/Term'
 import LatestRecoveryCard from '../components/LatestRecoveryCard'
 import WelcomeChecklist from '../components/WelcomeChecklist'
@@ -132,6 +133,20 @@ export default function Home() {
           <p>A real fault is injected into a live container of the demo application. You see Sentinel find and fix it in about a minute.</p>
         </div>
         <TryItButton variant="primary" size="lg" testId="home-try">Try it now</TryItButton>
+      </section>
+
+      <QuickScenarios testId="home-quick" />
+
+      <section className="create-hero" data-testid="home-create" aria-labelledby="create-title">
+        <div>
+          <h2 id="create-title">
+            <Icons.Sparkles size={20} aria-hidden /> Create your own problem
+          </h2>
+          <p>Describe a failure in your own words. The AI turns it into a test you can run on the live demo application, after you confirm.</p>
+        </div>
+        <Link to="/create" className={buttonClass('secondary', 'md')} data-testid="home-create-link">
+          Describe a problem
+        </Link>
       </section>
 
       {!tourSeen && !tourOpen && (

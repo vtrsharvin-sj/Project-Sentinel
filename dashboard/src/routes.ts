@@ -10,6 +10,7 @@ import Copilot from './pages/Copilot'
 import Reliability from './pages/Reliability'
 import Approvals from './pages/Approvals'
 import Guide from './pages/Guide'
+import Create from './pages/Create'
 
 export interface RouteDef {
   path: string
@@ -27,6 +28,7 @@ export const routes: RouteDef[] = [
   { path: 'insights', label: 'Insights', element: Insights },
   { path: 'audit', label: 'Audit log', element: Audit },
   { path: 'demo', label: 'Demo', element: Demo },
+  { path: 'create', label: 'Create a problem', element: Create },
   { path: 'copilot', label: 'Ask Sentinel', element: Copilot },
   { path: 'control', label: 'Control panel', element: Control },
   { path: 'guide', label: 'Guide', element: Guide },

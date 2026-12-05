@@ -9,6 +9,9 @@
 //    incident 41, the incident proof pages (/incidents/:id/proof), the metric chart series
 //    (/metrics), the Ask Sentinel answer, and the "38 s" headline on the latest recovery card
 //    (the captured incident #40 took 376 s; measured recovery times are in docs/recovery-proof.md).
+//  - SAMPLE DATA (task 21.1, "Create your own problem" and the quick scenarios): the AI-authored
+//    scenario (`POST /api/sandbox/author`), the fault injection answer, the resulting sample
+//    incident #42 and its 38 s recovery. None of it comes from a real AI call or a real injection.
 //
 
 import { readFileSync } from 'node:fs'
@@ -76,6 +79,58 @@ export function createMock(nowSec = Date.now() / 1000) {
   // One escalated incident acknowledged by nobody shows the "needs a human" state in the list.
   const services = fx('services')
 
+  // ---- SAMPLE DATA for the "Create your own problem" page (task 21.1) ----------------------------
+  // `mode` 'busy' keeps the live problem above (so the quick-scenario buttons show their disabled
+  // reason); 'clean' removes it so the buttons and "Inject" are usable. `injected` flips when the
+  // page POSTs /faults, after which a sample incident 42 exists and is already resolved.
+  let mode = 'busy'
+  let injectedAt = null
+  const sampleScenario = {
+    name: 'Checkout memory leak after the 3 pm release',
+    narrative:
+      'Since the 3 pm release, the checkout path of orders-api keeps some memory it should free. Usage climbs a little every minute until the service starts to choke.',
+    service: 'orders-api',
+    fault_type: 'memory_leak',
+    severity: 4,
+    onset_seconds: 20,
+    ramp: 'gradual',
+    symptoms: { metric_multipliers: { memory_percent: 2.5 }, log_lines: ['WARN heap usage 91%'] },
+    expected_root_cause: 'The 3 pm release introduced an unbounded cache in orders-api that never frees memory.',
+    plausible_fixes: ['rollback', 'restart'],
+  }
+  const injected42 = () => {
+    const t = injectedAt
+    return {
+      id: 42, state: 'resolved', severity: 70, rank: null, root_candidate: 'orders-api', created_ts: t + 3, resolved_ts: t + 41,
+      ttr_seconds: 38, type: 'active', services: ['orders-api'],
+    }
+  }
+  const detail42 = () => {
+    const t = injectedAt
+    return {
+      ...detail39,
+      incident: { ...detail39.incident, ...injected42() },
+      alerts: [{ id: 150, incident_id: 42, service: 'orders-api', metric: 'memory_percent', observed: 97, baseline: 41, method: 'zscore', state: 'cleared', first_ts: t + 3, last_ts: t + 36 }],
+      report: {
+        root_cause: 'Memory on orders-api climbed to 97% of its limit with no matching deployment or dependency problem.',
+        category: 'memory_exhaustion',
+        affected_service: 'orders-api',
+        confidence: 0.86,
+        evidence: ['m:9001'],
+        recommended_action_type: 'restart',
+      },
+      report_source: { source: 'rule_based', created_ts: t + 9 },
+      status: 'resolved',
+      summary: 'Incident 42 was fixed by a restart of orders-api.',
+      actions: [{ id: 301, type: 'restart', target: 'orders-api', reason: 'Memory exhaustion is cleared by a restart', status: 'executed', attempt: 1, created_ts: t + 16, approval_status: null, approval_operator: null }],
+      approvals: [],
+      verification: { ts: t + 37, passed: true, detail: 'memory and error rate back to normal' },
+      time_to_detect: 3,
+      time_to_recovery: 38,
+      acknowledged: null,
+    }
+  }
+
   function metrics(url) {
     const service = url.searchParams.get('service') ?? 'gateway'
     const metric = url.searchParams.get('metric') ?? 'cpu_percent'
@@ -104,7 +159,8 @@ export function createMock(nowSec = Date.now() / 1000) {
 
   // GET /api/incidents/{id}/proof: same shape as backend/sentinel/proof.py, synthesised for the screenshots.
   function proofFor(id) {
-    const inc = list.find((i) => String(i.id) === String(id)) ?? list[1]
+    const all = currentList()
+    const inc = all.find((i) => String(i.id) === String(id)) ?? all[1]
     const open = inc.state !== 'resolved'
     const t0 = inc.created_ts
     const onset = t0 - 14
@@ -198,15 +254,20 @@ export function createMock(nowSec = Date.now() / 1000) {
     }
   }
 
+  function currentList() {
+    const base = mode === 'clean' ? incidents : list
+    return injectedAt ? [injected42(), ...base] : base
+  }
+
   /** Returns [status, body] or null when the path is unknown. */
   function handle(method, url) {
     const p = url.pathname.replace(/^\/api/, '')
     if (method === 'GET') {
       switch (p) {
-        case '/health': return [200, { ...fx('health'), ts: nowSec }]
+        case '/health': return [200, { ...fx('health'), ts: Date.now() / 1000 }]
         case '/services': return [200, services]
-        case '/incidents': return [200, list]
-        case '/approvals': return [200, [pending]]
+        case '/incidents': return [200, currentList()]
+        case '/approvals': return [200, mode === 'clean' ? [] : [pending]]
         case '/config': return [200, load('config')]
         case '/graph': return [200, load('graph')]
         case '/slo': return [200, load('slo')]
@@ -221,7 +282,10 @@ export function createMock(nowSec = Date.now() / 1000) {
         case '/metrics': return [200, metrics(url)]
       }
       let m
-      if ((m = p.match(/^\/incidents\/(\d+)$/))) return [200, m[1] === '41' ? detail41 : { ...detail39, incident: { ...detail39.incident, id: Number(m[1]) } }]
+      if ((m = p.match(/^\/incidents\/(\d+)$/))) {
+        if (m[1] === '42' && injectedAt) return [200, detail42()]
+        return [200, m[1] === '41' ? detail41 : { ...detail39, incident: { ...detail39.incident, id: Number(m[1]) } }]
+      }
       if ((m = p.match(/^\/incidents\/(\d+)\/proof$/))) return [200, proofFor(m[1])]
       if ((m = p.match(/^\/incidents\/(\d+)\/timeline$/))) return [200, fx('incidents_39_timeline')]
       if ((m = p.match(/^\/incidents\/(\d+)\/review$/))) return [200, fx('incidents_39_review')]
@@ -231,8 +295,21 @@ export function createMock(nowSec = Date.now() / 1000) {
       if (p.startsWith('/evidence/')) return [200, { id: decodeURIComponent(p.slice(10)), kind: 'metric', summary: 'orders-api error_rate 0.79 (baseline 0.05)' }]
     }
     if (method === 'POST' && p === '/copilot/ask') return [200, answer]
+    if (method === 'POST' && p === '/sandbox/author') return [200, sampleScenario]
+    if (method === 'POST' && p === '/faults') {
+      injectedAt = Date.now() / 1000
+      return [200, { scenario: 'memory_hog', target: 'orders-api', source: 'ai', http_status: 200 }]
+    }
+    if (method === 'POST' && p === '/faults/reset') return [200, { cleared: [], started: [], recreated: [], removed_replicas: [], reconnected: [] }]
     return null
   }
 
-  return { handle }
+  return {
+    handle,
+    /** 'busy' (a live problem is open) or 'clean'. Also forgets any injected sample fault. */
+    setMode(next) {
+      mode = next
+      injectedAt = null
+    },
+  }
 }

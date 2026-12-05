@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import type { DemoAutostartState } from '../components/TryIt'
+import QuickScenarios from '../components/QuickScenarios'
 import ComparisonBars from '../components/ComparisonBars'
 import PipelineStages from '../components/PipelineStages'
 import {
@@ -160,7 +161,25 @@ export default function Demo() {
     Object.values(results).find((r) => r.comparison?.baseline_seconds)?.comparison?.baseline_seconds ?? null
 
   const runOne = async (name: string): Promise<DemoResult | null> => {
-    const res = await api.demoRun(name)
+    let res: any
+    try {
+      res = await api.demoRun(name)
+    } catch (e) {
+      // The edge proxy cuts long requests (about 20 s) although the run continues on the server.
+      // Follow it through the status instead of reporting a failure.
+      if (!(e instanceof ApiError && (e.status === 0 || e.status === 502 || e.status === 504))) throw e
+      for (let i = 0; i < 900 && !cancel.current; i++) {
+        await new Promise((r) => setTimeout(r, 1000))
+        const st: DemoStatus = await api.demoStatus().catch(() => ({ running: true }) as DemoStatus)
+        if (!st.running) {
+          const found = st.results?.find((x) => x.scenario === name) ?? null
+          if (found) setLocal((l) => ({ ...l, [name]: found }))
+          void poll()
+          return found
+        }
+      }
+      return null
+    }
     const r = (res?.stages ?? null) as DemoResult | null
     if (r && typeof r === 'object' && 'scenario' in r) setLocal((l) => ({ ...l, [name]: r }))
     void poll()
@@ -267,6 +286,8 @@ export default function Demo() {
         </div>
       </div>
       {error && <p className="error-text demo-error">{error}</p>}
+
+      <QuickScenarios testId="demo-quick" pageBusy={busy || running} onRun={(id) => start([id])} />
 
       <ol className="flow-steps" aria-label="Demo steps" data-testid="flow-steps">
         {DEMO_FLOW.map((f) => (

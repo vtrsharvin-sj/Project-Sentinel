@@ -12,6 +12,7 @@ import {
   Server,
   Siren,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -58,6 +59,7 @@ export const navGroups: NavGroup[] = [
     title: 'Try it',
     items: [
       { to: '/demo', label: 'Demo', hint: 'Break something on purpose and watch it get fixed', icon: Play },
+      { to: '/create', label: 'Create a problem', hint: 'Describe a failure and let the AI design a test for the live demo', icon: Sparkles },
       { to: '/copilot', label: 'Ask Sentinel', hint: 'Ask questions in plain English', icon: Bot },
       { to: '/control', label: 'Control panel', hint: 'Settings and test faults', icon: SlidersHorizontal },
     ],
