@@ -3,12 +3,6 @@ import { api, ApiError } from '../api'
 import ChatMessage, { ChatEntry } from '../components/ChatMessage'
 import { Button, EmptyState, Icons, PageHeader } from '../components/ui'
 
-export const SUGGESTED_QUESTIONS = [
-  'Why is orders-api slow?',
-  'What changed in the last hour?',
-  'Which incidents were auto-resolved?',
-]
-
 export default function Copilot() {
   const [entries, setEntries] = useState<ChatEntry[]>([])
   const [input, setInput] = useState('')
@@ -67,7 +61,7 @@ export default function Copilot() {
             <EmptyState
               icon={Icons.Sparkles}
               title="Ask anything about your services"
-              description="Type a question below, or pick one of the examples. Sentinel can look things up but never changes anything."
+              description="Type a question below. Sentinel can look things up but never changes anything."
               compact
             />
           )}
@@ -76,13 +70,6 @@ export default function Copilot() {
           ))}
           {busy && <div className="muted chat-thinking" role="status">Thinking…</div>}
           <div ref={endRef} />
-        </div>
-        <div className="chat-suggestions">
-          {SUGGESTED_QUESTIONS.map((q) => (
-            <button key={q} type="button" className="chip suggestion" disabled={busy} onClick={() => void ask(q)}>
-              {q}
-            </button>
-          ))}
         </div>
         <form className="chat-form" onSubmit={onSubmit}>
           <input

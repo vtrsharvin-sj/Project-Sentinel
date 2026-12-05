@@ -35,6 +35,8 @@ const PAGES = [
   { name: 'home', path: '/', keep: true, ready: 'main' },
   { name: 'problems', path: '/incidents', keep: true },
   { name: 'problem-detail', path: '/incidents/41', keep: true, ready: 'text=Approve' },
+  { name: 'incident-proof', path: '/incidents/40/proof', keep: true, ready: '[data-testid="incident-proof"]' },
+  { name: 'incident-proof-in-progress', path: '/incidents/41/proof', ready: '[data-testid="proof-in-progress"]' },
   { name: 'demo', path: '/demo', keep: true },
   { name: 'reliability', path: '/reliability', keep: true },
   {
@@ -42,7 +44,8 @@ const PAGES = [
     path: '/copilot',
     keep: true,
     act: async (page) => {
-      await page.getByRole('button', { name: 'Why is orders-api slow?' }).click()
+      await page.getByLabel('Question').fill('Why is orders-api slow?')
+      await page.getByRole('button', { name: 'Ask', exact: true }).click()
       await page.getByText('faulty image tag').first().waitFor()
     },
   },

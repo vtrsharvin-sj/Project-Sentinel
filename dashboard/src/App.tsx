@@ -6,6 +6,7 @@ import { createAppRealtime, refreshAll } from './realtime'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import IncidentDetail from './pages/IncidentDetail'
+import IncidentProof from './pages/IncidentProof'
 import { routes } from './routes'
 
 function Authenticated() {
@@ -34,6 +35,7 @@ function Authenticated() {
           <Route key={r.path} path={r.path} element={<r.element />} />
         ))}
         <Route path="incidents/:id" element={<IncidentDetail />} />
+        <Route path="incidents/:id/proof" element={<IncidentProof />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

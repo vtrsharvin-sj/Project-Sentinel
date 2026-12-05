@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Badge, Card, LoadingBlock, StatusPill } from '../components/ui'
+import { Badge, Card, LoadingBlock, StatusPill, buttonClass } from '../components/ui'
 import { Link, useParams } from 'react-router-dom'
 import ApprovalCard from '../components/ApprovalCard'
 import { formatDuration, formatTime } from '../components/IncidentParts'
@@ -220,6 +220,18 @@ export default function IncidentDetail() {
 
       <StoryCard story={story} />
       <Stepper steps={steps} />
+
+      <Card inner className="proof-link-card" data-testid="proof-link-card">
+        <div className="row between wrap gap">
+          <span>
+            <strong>Incident proof</strong>
+            <span className="muted"> · evidence, decision, action and measured result on one page</span>
+          </span>
+          <Link to={`/incidents/${id}/proof`} className={buttonClass('secondary', 'sm')} data-testid="open-proof">
+            Open incident proof
+          </Link>
+        </div>
+      </Card>
 
       {pendingApprovals.length > 0 && (
         <Card title="Your decision is needed" className="primary-action">

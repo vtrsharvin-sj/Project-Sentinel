@@ -16,6 +16,7 @@ import { useOnboarding } from '../onboarding'
 import type { ChecklistId } from '../onboarding'
 import TryItButton from '../components/TryIt'
 import Term from '../components/Term'
+import LatestRecoveryCard from '../components/LatestRecoveryCard'
 import WelcomeChecklist from '../components/WelcomeChecklist'
 import WelcomeTour from '../components/WelcomeTour'
 import { Button, Card, EmptyState, Icons, PageHeader, SkeletonGrid, StatusPill, buttonClass } from '../components/ui'
@@ -122,6 +123,8 @@ export default function Home() {
           <p>{banner.detail}</p>
         </div>
       </section>
+
+      <LatestRecoveryCard incidents={incidents} loaded={loaded} />
 
       <section className="try-hero" data-testid="try-hero" aria-labelledby="try-title">
         <div>

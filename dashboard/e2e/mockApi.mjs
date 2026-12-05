@@ -22,7 +22,10 @@ export function createMock(nowSec = Date.now() / 1000) {
           : v
   const fx = (name) => shift(load(name))
 
-  const incidents = fx('incidents')
+  // The latest recovery is shown as a 38 s automatic fix (the headline used in the docs).
+  const incidents = fx('incidents').map((i, idx) =>
+    idx === 0 && i.state === 'resolved' ? { ...i, resolved_ts: i.created_ts + 38, ttr_seconds: 38 } : i,
+  )
   const detail39 = fx('incidents_39')
 
   // A live problem that needs approval: the "Problem detail" screen.
@@ -89,6 +92,103 @@ export function createMock(nowSec = Date.now() / 1000) {
     retrieved_ids: ['incident:40', 'audit:1198'],
   }
 
+  // GET /api/incidents/{id}/proof: same shape as backend/sentinel/proof.py, synthesised for the screenshots.
+  function proofFor(id) {
+    const inc = list.find((i) => String(i.id) === String(id)) ?? list[1]
+    const open = inc.state !== 'resolved'
+    const t0 = inc.created_ts
+    const onset = t0 - 14
+    const reportTs = t0 + 7
+    const actTs = t0 + 17
+    const recTs = t0 + 38
+    const series = (metric, f) => ({
+      metric,
+      samples: Array.from({ length: 90 }, (_, i) => {
+        const ts = t0 - 74 + i * 1.6
+        return { ts, value: Math.max(0, f(ts)) }
+      }),
+    })
+    const fault = (ts) => ts >= onset && ts < recTs
+    const chart = {
+      service: 'orders-api',
+      start: t0 - 74,
+      end: open ? t0 + 70 : t0 + 70,
+      series: [
+        series('error_rate', (ts) => (fault(ts) ? 0.78 + Math.sin(ts) * 0.04 : 0.01)),
+        series('p95_latency_ms', (ts) => (fault(ts) ? 1900 + Math.cos(ts) * 120 : 38 + Math.sin(ts) * 4)),
+        series('cpu_percent', (ts) => (fault(ts) ? 71 + Math.sin(ts / 2) * 5 : 9 + Math.sin(ts / 3))),
+      ].map((s) => (open ? { ...s, samples: s.samples.filter((p) => p.ts < t0 + 40) } : s)),
+      markers: { detected: t0, action_applied: open ? null : actTs, recovered: open ? null : recTs },
+      downtime: open ? null : { start: onset, end: recTs },
+    }
+    const checks = (done) => [
+      { id: 'label', label: 'Managed-label check', status: done ? 'pass' : 'pending', detail: done ? 'orders-api carries sentinel.managed=true' : 'not evaluated: no action reached the guard' },
+      { id: 'allowlist', label: 'Action allowlist', status: done ? 'pass' : 'pending', detail: done ? 'rollback is one of the four allowed actions' : 'not evaluated' },
+      { id: 'approval', label: 'Operator approval', status: done ? 'pass' : 'pending', detail: done ? 'rollback is sensitive; approved by on-call operator' : 'waiting for an operator to decide' },
+      { id: 'rate_limit', label: 'Rate limit', status: done ? 'pass' : 'pending', detail: done ? 'within the allowed actions per window' : 'not evaluated' },
+      { id: 'cool_down', label: 'Cool-down', status: done ? 'pass' : 'pending', detail: done ? 'no other recent action on this target' : 'not evaluated' },
+      { id: 'dry_run', label: 'Dry-run mode', status: 'pass', detail: done ? 'live mode: action applied' : 'live mode' },
+    ]
+    return {
+      incident_id: inc.id,
+      state: inc.state,
+      status: open ? 'in_progress' : 'resolved',
+      complete: !open,
+      headline: open ? 'orders-api is being fixed - in progress' : 'orders-api recovered in 38 s - fixed automatically',
+      service: 'orders-api',
+      trigger: {
+        kind: 'fault',
+        text: "Fault 'bad_deployment' was injected into orders-api; orders-api error_rate reached 0.79 against a normal of 0.01 (zscore detector).",
+        fault: { scenario: 'bad_deployment', target: 'orders-api', ts: onset },
+        alerts: [
+          { service: 'orders-api', metric: 'error_rate', observed: 0.79, baseline: 0.01, method: 'zscore', state: open ? 'active' : 'resolved', first_ts: onset + 1 },
+          { service: 'gateway', metric: 'p95_latency_ms', observed: 1840, baseline: 36, method: 'zscore', state: open ? 'active' : 'resolved', first_ts: onset + 4 },
+        ],
+        onset_ts: onset,
+        detected_ts: t0,
+      },
+      evidence: open
+        ? []
+        : [
+            { id: 'm:1201', kind: 'metric', found: true, ts: onset + 3, service: 'orders-api', text: 'orders-api error_rate = 0.79', highlight: '0.79' },
+            { id: 'l:884', kind: 'log', found: true, ts: onset + 2, service: 'orders-api', text: '[error] POST /orders failed: upstream returned 500 after 1850ms', highlight: '500' },
+            { id: 'e:77', kind: 'event', found: true, ts: onset - 1, service: 'orders-api', text: 'deployment - image tag orders-api:faulty', highlight: 'orders-api:faulty' },
+          ],
+      decision: open
+        ? { root_cause: null, category: null, affected_service: null, confidence: null, source: null, model: null, recommended_action_type: null, report_ts: null, planner: null, why_this_action: null, rejected_alternatives: [] }
+        : {
+            root_cause: 'orders-api started failing right after a deployment of a faulty image tag.',
+            category: 'bad_deployment',
+            affected_service: 'orders-api',
+            confidence: 0.92,
+            source: 'llm',
+            model: 'sentinel-llm',
+            recommended_action_type: 'rollback',
+            report_ts: reportTs,
+            planner: { ts: reportTs + 2, source: 'llm', action_type: 'rollback', target: 'orders-api', reason: 'Rolling back restores the last good image tag.', outcome: 'planned', notes: ['proposal rejected: scale is not allowed for orders-api'] },
+            why_this_action: 'Rolling back restores the last good image tag.',
+            rejected_alternatives: [{ text: 'proposal rejected: scale is not allowed for orders-api', why: "rejected by the planner's validation" }],
+          },
+      safeguards: checks(!open),
+      action: open
+        ? null
+        : { type: 'rollback', target: 'orders-api', reason: 'Rolling back restores the last good image tag.', status: 'executed', applied: true, ts: actTs, attempt: 1, attempts: 1, by: 'on-call operator', approval: { status: 'approved', operator: 'on-call operator', decided_ts: actTs - 3 }, detail: 'rolled back to the previous image tag' },
+      chart,
+      verification: open ? null : { ts: recTs - 1, passed: true, detail: 'error_rate and p95 latency are back to normal; health check passing', observed: { error_rate: 0.01, p95_latency_ms: 39 }, health_ok: true, remaining_alerts: 0 },
+      timings: open
+        ? { detect_s: 14, diagnose_s: null, act_s: null, recover_s: null, total_s: null, manual_baseline_s: 900, saved_s: null }
+        : { detect_s: 14, diagnose_s: 7, act_s: 10, recover_s: 21, total_s: 38, manual_baseline_s: 900, saved_s: 862 },
+      learned: open
+        ? { text: 'Nothing stored yet. Sentinel records a lesson when the incident resolves or escalates.', knowledge: null, runbook: null }
+        : {
+            text: 'Stored: rollback resolved bad_deployment on orders-api; Sentinel will recommend it for similar incidents.',
+            knowledge: { service: 'orders-api', category: 'bad_deployment', action: 'rollback', outcome: 'resolved', ttr_seconds: 38 },
+            runbook: { title: 'Runbook: bad deployment', category: 'bad_deployment', steps: [], times_used: 3, average_ttr_seconds: 41 },
+          },
+      generated_ts: nowSec,
+    }
+  }
+
   /** Returns [status, body] or null when the path is unknown. */
   function handle(method, url) {
     const p = url.pathname.replace(/^\/api/, '')
@@ -113,6 +213,7 @@ export function createMock(nowSec = Date.now() / 1000) {
       }
       let m
       if ((m = p.match(/^\/incidents\/(\d+)$/))) return [200, m[1] === '41' ? detail41 : { ...detail39, incident: { ...detail39.incident, id: Number(m[1]) } }]
+      if ((m = p.match(/^\/incidents\/(\d+)\/proof$/))) return [200, proofFor(m[1])]
       if ((m = p.match(/^\/incidents\/(\d+)\/timeline$/))) return [200, fx('incidents_39_timeline')]
       if ((m = p.match(/^\/incidents\/(\d+)\/review$/))) return [200, fx('incidents_39_review')]
       if ((m = p.match(/^\/incidents\/(\d+)\/similar$/))) return [200, fx('incidents_39_similar')]

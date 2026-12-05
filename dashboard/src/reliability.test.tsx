@@ -84,7 +84,9 @@ describe('Copilot page', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('note')).toHaveTextContent(/Read-only assistant/)
-    fireEvent.click(screen.getByText('Why is orders-api slow?'))
+    expect(screen.queryByText('Why is orders-api slow?')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Question'), { target: { value: 'Why is orders-api slow?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
     await waitFor(() => expect(screen.getByText(/Request declined/)).toBeInTheDocument())
   })
   it('shows an error bubble when the request fails', async () => {
@@ -94,7 +96,8 @@ describe('Copilot page', () => {
         <Copilot />
       </MemoryRouter>,
     )
-    fireEvent.click(screen.getByText('What changed in the last hour?'))
+    fireEvent.change(screen.getByLabelText('Question'), { target: { value: 'What changed in the last hour?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('boom'))
   })
 })
