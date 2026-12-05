@@ -207,12 +207,14 @@ textarea.input { min-height: 92px; resize: vertical; }
 .approval-card { border: 2px solid var(--color-warning); background: var(--color-warning-soft); border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-4); }
 .approval-card h3 { display: flex; align-items: center; gap: 8px; }
 .blast { background: var(--color-surface); border-radius: var(--radius-md); padding: 8px 10px; margin: 10px 0; font-size: var(--text-sm); border: 1px solid var(--color-border); }
-.ai-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.ai-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }
 @media (max-width: 720px) { .ai-compare { grid-template-columns: minmax(0, 1fr); } }
 .verdict { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface-2); min-width: 0; }
 .verdict.ai { border-color: color-mix(in srgb, var(--color-ai) 45%, var(--color-border)); }
 .verdict h4 { display: flex; align-items: center; gap: 6px; font-size: var(--text-sm); margin-bottom: 8px; }
 .kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 8px; font-size: var(--text-sm); }
+.verdict .kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.verdict .kv dt { margin-top: 8px; font-size: var(--text-xs, 0.75rem); text-transform: uppercase; letter-spacing: .04em; }
 .kv dt { color: var(--color-text-muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
 .conf { height: 8px; border-radius: 4px; background: var(--color-sunken); overflow: hidden; margin-top: 4px; }
 .conf > i { display: block; height: 100%; background: var(--color-primary); }

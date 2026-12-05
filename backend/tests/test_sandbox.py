@@ -492,12 +492,27 @@ def test_client_timeout_is_enforced_per_attempt():
     assert KEY not in str(ei.value) and ei.value.retryable
 
 
+def test_total_budget_stops_a_second_attempt_that_would_pass_the_edge_limit():
+    import asyncio
+    import time
+    calls = []
+    async def slow(request):
+        calls.append(1)
+        await asyncio.sleep(5)
+        return reply(SCENARIO)
+    # per-attempt timeout is longer than the whole budget: the first attempt is cut by the budget
+    client = sb.AdaptionClient(KEY, MODEL, transport=httpx.MockTransport(slow), timeout=10, retries=1,
+                               backoff=0, budget=0.3)
+    started = time.monotonic()
+    with pytest.raises(sb.AdaptionError):
+        asyncio.run(client.respond("sys", "hello", max_output_tokens=10))
+    assert time.monotonic() - started < 2 and len(calls) == 1
 def test_adaption_client_request_shape_and_configuration():
     import asyncio
 
     provider = Provider(lambda r: reply("hello there"))
     client = sb.AdaptionClient(KEY, MODEL, transport=httpx.MockTransport(provider))
-    assert client.configured and client.timeout == 25.0 and client.retries == 1
+    assert client.configured and client.timeout == 17.0 and client.retries == 1 and client.budget < 20.0
     assert asyncio.run(client.respond("sys", "Hello!!", max_output_tokens=50)) == "hello there"
     sent = json.loads(provider.requests[0].content)
     assert sent == {"model": MODEL, "input": "Hello!!", "instructions": "sys", "max_output_tokens": 50,

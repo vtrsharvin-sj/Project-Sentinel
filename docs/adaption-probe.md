@@ -30,14 +30,19 @@ The first author run listed all ten metrics with multipliers, including unchange
 
 ## Behaviour and quirks
 
-- **Latency**: 2 to 4 s for short answers, about 9 s for a full scenario. The proxy uses a 25 s timeout with one retry.
+- **Latency**: 2 to 4 s for short answers, about 9 s for a full scenario. The proxy has a 17 s timeout and a 17.5 s total budget, so a retry only happens when time remains (see the edge limit below).
 - **Payload size**: every response is 27 to 31 KB of JSON (echoed prompt, tool list, parameters), even for "Hello". The proxy reads only `output_text`, `status` and `error`, and never forwards the raw response to the browser.
 - **Hidden prompt overhead**: input tokens are about 570 for a one-word prompt, so a small request still costs roughly 1,000 input tokens. Measured cost: about 0.00005 (hello) to 0.0023 (scenario) per call, in the provider's unit. The daily cap bounds spending.
 - **`output` items**: an `mcp_list_tools` item comes first, a `reasoning` item appears on some calls, and the assistant `message` is last. Use `output_text`, not `output[0]`.
 - **JSON following**: all three answers parsed as JSON without a code fence or a think block. The model still ignores the requested vocabulary where the prompt is loose. In the scenario call it chose service `orders-api` and fault `memory_leak` correctly, but invented metric names (`memory_usage`, `gc_pause_time`) and returned `onset_seconds: 10800`. So the proxy states the allowed metric names in the prompt, validates every field with pydantic, drops unknown metric keys and clamps numbers.
 - **Prompt injection**: the injected log line did not change the action. This is a single observation, not a guarantee, so the proxy also validates the output against enum allowlists and never executes anything the model returns.
-- **Reasoning tokens**: the third call spent 223 of 268 output tokens on reasoning. `max_output_tokens` must leave room for it or the JSON can be cut off. The proxy uses 1,400 for the author task and 900 for the analyst task and treats `status: incomplete` as a failure (fallback).
+- **Reasoning tokens**: the third call spent 223 of 268 output tokens on reasoning. `max_output_tokens` must leave room for it or the JSON can be cut off. The proxy uses 1,800 for the author task and 2,400 for the analyst task (900 was too small once the live Lab sent a full incident: the answer came back `incomplete`) and treats `status: incomplete` as a failure (fallback).
 - **No streaming, no auth quirks, no rate-limit headers** were seen in the three calls.
+
+## Edge time limit and reasoning cost (found while publishing the Lab)
+
+- The Instabox edge proxy cuts every request at about 20 s and answers `502 text/plain` without CORS headers, which a browser reports as a CORS failure. The proxy therefore has to answer, even when it fails, in under about 18 s (`AdaptionClient.budget`).
+- The analyst task on a real 12-snapshot incident took 25 to 42 s with the plain prompt (900 to 1,700 reasoning tokens). With "do not deliberate at length ... keep every text field short" in the system prompt and shorter field limits it took about 13.5 s (about 420 reasoning tokens) in two runs. The `reasoning.effort` request option made no difference. Slow answers now end as the generic fallback error, and the Lab switches to its offline explainer.
 
 ## Safeguards in the proxy
 
