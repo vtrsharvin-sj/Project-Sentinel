@@ -33,7 +33,7 @@ function HeroVisual() {
           </g>
         ))}
         <text x="14" y="206" fontSize="11" fill="var(--color-text-muted)">
-          errors per second, simulated
+          errors per second, Lab data
         </text>
       </svg>
       <div className="row" style={{ justifyContent: 'space-between', marginTop: 4 }}>
@@ -63,7 +63,7 @@ export function LandingPage() {
               Break it. <span className="gradient-text">Watch it heal.</span>
             </h1>
             <p className="lead">
-              Sentinel Lab lets you break a simulated system, then watch Project Sentinel notice the problem, work out the cause, fix it with safe actions and prove the fix worked. Every graph and every decision is yours to inspect.
+              Sentinel Lab is an interactive in-browser playground: break a modelled system, then watch Project Sentinel notice the problem, work out the cause, fix it with safe actions and prove the fix worked. Every graph and every decision is yours to inspect.
             </p>
             <div className="hero-actions">
               <Link to="/playground" className="btn primary lg">
@@ -74,7 +74,7 @@ export function LandingPage() {
               </Link>
             </div>
             <p className="hero-note">
-              <ShieldCheck size={16} aria-hidden /> No sign-up. No real servers are touched: the services are <Term id="simulated">simulated</Term>.
+              <ShieldCheck size={16} aria-hidden /> No sign-up. No real servers are touched: all data is <Term id="simulated">Lab data (generated in your browser)</Term>.
             </p>
           </div>
           <HeroVisual />
@@ -93,7 +93,7 @@ export function LandingPage() {
             </span>
             <Zap className="ico" size={28} aria-hidden />
             <h3>Break something</h3>
-            <p className="muted">Pick one of ten ready-made problems, or describe your own in plain English and let the AI turn it into a simulated fault.</p>
+            <p className="muted">Pick one of ten ready-made problems, or describe your own in plain English and let the AI turn it into a Lab scenario.</p>
           </li>
           <li className="card step">
             <span className="num" aria-hidden>
@@ -136,7 +136,7 @@ export function LandingPage() {
             { icon: ShieldCheck, title: 'Safe by design', text: 'Allowlisted actions, approval for rollback and isolate, rate limit, cool-down and dry-run. Sentinel escalates to a person when it cannot fix a problem.' },
             { icon: History, title: 'History you own', text: 'Every run is stored in your browser. Compare runs, delete them, export and import them as JSON.' },
             { icon: FlaskConical, title: 'Reproducible', text: 'A seed fixes the noise. The same scenario and seed always produce the same run.' },
-            { icon: Eye, title: 'Honest about limits', text: 'The Lab is a model, not a benchmark. The docs say what is simulated and what the real system measured.' },
+            { icon: Eye, title: 'Honest about limits', text: 'The Lab is a model, not a benchmark. The docs say what is Lab data and what the real system measured.' },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="card feature">
               <div className="ico">

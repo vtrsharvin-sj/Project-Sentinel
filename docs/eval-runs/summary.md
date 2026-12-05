@@ -1,6 +1,6 @@
 ## Summary
 
-All numbers below are from real calls to a hosted large language model (a small instruction-tuned LLM on NVIDIA NIM) on synthetic incidents. The held-out figures are the ones to quote; the tuning-split figures are in-sample.
+All numbers below are from real calls to a hosted large language model (a small instruction-tuned LLM on NVIDIA NIM) on synthetic scenarios. The held-out figures are the ones to quote; the tuning-split figures are in-sample.
 
 **Held-out split, N = 10 per family (90 runs per path), after tuning**
 

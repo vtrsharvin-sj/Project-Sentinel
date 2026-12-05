@@ -69,7 +69,7 @@ export function Footer(): ReactNode {
     <footer className="footer">
       <div className="footer-inner">
         <div>
-          <strong>Sentinel Lab</strong> is a simulation that runs in your browser. No real servers are touched.
+          <strong>Sentinel Lab</strong> is an interactive in-browser playground. Lab data is generated in your browser and no real servers are touched.
           <div className="small">Part of Project Sentinel, built for HackHere TRIVORA 2026.</div>
         </div>
         <nav className="footer-links" aria-label="Footer">

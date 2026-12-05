@@ -75,7 +75,7 @@ export function nextStep(s: NextStepInput): NextStep {
       break
   }
   if (s.secondsToOnset > 0) {
-    return { title: 'Healthy baseline', body: `All four services are healthy. The problem is injected in about ${Math.ceil(s.secondsToOnset)} simulated seconds. Watch the charts or go faster.`, action: s.speed < 16 ? { id: 'faster', label: 'Go 16x' } : undefined }
+    return { title: 'Healthy baseline', body: `All four services are healthy. The problem is injected in about ${Math.ceil(s.secondsToOnset)} Lab seconds. Watch the charts or go faster.`, action: s.speed < 16 ? { id: 'faster', label: 'Go 16x' } : undefined }
   }
   return { title: 'Problem injected: watching', body: 'Sentinel needs a few readings before it is sure something is wrong, so there is nothing to click yet. Look at the charts: the numbers just moved.', action: s.speed < 16 ? { id: 'faster', label: 'Go 16x' } : undefined }
 }

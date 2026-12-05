@@ -94,20 +94,20 @@ export default function Control() {
     pending?.kind === 'fault' ? `${FAULT_LABELS[pending.scenario] ?? pending.scenario}?` : 'Put everything back to normal?'
   const dialogText =
     pending?.kind === 'fault'
-      ? `This will deliberately break part of the demo environment (${pending.scenario}) so you can watch Sentinel respond. Only managed demo services are affected.`
-      : 'This undoes any test faults and returns the demo environment to its starting state.'
+      ? `This injects a real fault (${pending.scenario}) into a live container of the demo application so you can watch Sentinel respond. Only managed demo containers are affected.`
+      : 'This undoes any injected faults and returns the demo application containers to their starting state.'
 
   return (
     <div>
       <PageHeader
         icon={Icons.SlidersHorizontal}
         title="Control panel"
-        description="Break the demo environment on purpose, switch safety settings, and check that Sentinel's own parts are healthy."
+        description="Inject real faults into the demo application, switch safety settings, and check that Sentinel's own parts are healthy."
       />
 
       <div className="grid-2">
-        <Card title="Test faults">
-          <p className="muted small">Pick a problem to cause in the demo environment. Only managed services are affected.</p>
+        <Card title="Fault injection">
+          <p className="muted small">Pick a fault to inject into a live container of the demo application. Only managed containers are affected.</p>
           <div className="btn-grid">
             {FAULT_SCENARIOS.map((s) => (
               <Button

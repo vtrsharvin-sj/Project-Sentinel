@@ -34,7 +34,7 @@ export const GLOSSARY = {
   seed: { term: 'Seed', definition: 'A number that fixes the random noise. The same seed always gives exactly the same run.' },
   p95: { term: 'p95 latency', definition: 'The time within which 95 out of 100 requests finish. It shows what slow requests feel like.' },
   heatmap: { term: 'Anomaly heat map', definition: 'Each cell shows how far one metric of one service is from its normal value. Darker means further.' },
-  simulated: { term: 'Simulated', definition: 'The services here are a model running in your browser. No real servers are touched.' },
+  simulated: { term: 'Lab data', definition: 'Lab data is generated in your browser by the Lab engine, a model of the four demo services. It is not measured from a real server, and no real servers are touched.' },
   'ai-offline': { term: 'Offline mode', definition: 'The AI service is not reachable, so the built-in keyword author and rule-based analyzer are used instead.' },
 } as const satisfies Record<string, GlossaryEntry>
 

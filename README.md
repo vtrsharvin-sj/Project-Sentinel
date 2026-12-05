@@ -28,17 +28,28 @@
 
 ---
 
-Project Sentinel is an autonomous operations system for containerized services. It watches metrics and logs, detects anomalies, groups related alerts into one incident using a service dependency graph, finds the root cause with an LLM (with a rule-based fallback), fixes the problem inside strict safeguards, **checks that the service really recovered**, and writes everything to an append-only audit log. Risky actions (rollback, isolate) wait for a human. A React dashboard shows the whole story, and a browser-only playground, **Sentinel Lab**, lets anyone break a simulated system and watch it heal.
+Project Sentinel is an autonomous operations system for containerized services. It watches metrics and logs, detects anomalies, groups related alerts into one incident using a service dependency graph, finds the root cause with an LLM (with a rule-based fallback), fixes the problem inside strict safeguards, **checks that the service really recovered**, and writes everything to an append-only audit log. Risky actions (rollback, isolate) wait for a human. A React dashboard shows the whole story, and an interactive in-browser playground, **Sentinel Lab**, lets anyone break a modelled system and watch it heal. The dashboard shows live data from a real containerised demo application with real fault injection. The Lab shows data generated in your browser. See [Data provenance](#data-provenance).
 
 Built for the HackHere **TRIVORA 2026: Project Sentinel** challenge. Stack: Python 3.11, FastAPI, SQLite (WAL), React (Vite), Docker Compose.
 
 | | |
 | --- | --- |
 | **Live recovery** | CPU-hog fault on a real container healed in a median of **37.7 s** (5/5 runs verified healthy by an independent check), against a **900 s** manual baseline. [Details](#proof-it-works) |
-| **AI vs rules** | On 90 hard held-out synthetic incidents the AI found the right root cause in **96%** of runs, a rules-only analyzer in **59%**. Injected log instructions were obeyed in **0** runs. [Honest caveats](#how-the-ai-is-used-and-kept-safe) |
+| **AI vs rules** | On 90 hard held-out synthetic scenarios the AI found the right root cause in **96%** of runs, a rules-only analyzer in **59%**. Injected log instructions were obeyed in **0** runs. [Honest caveats](#how-the-ai-is-used-and-kept-safe) |
 | **Safety** | Four-action allowlist, managed-label check, human approval for rollback and isolate, rate limit, cool-down, dry-run, evidence verification, append-only audit. [Security model](#security-model) |
 | **Works without AI** | Detection, correlation and rule-based recovery keep running if the LLM is down. Demonstrated live. |
 | **Tests** | 1,019 automated tests (719 backend, 27 demo services, 114 dashboard, 159 Lab). |
+
+## Data provenance
+
+What is real and what is generated, so nothing is mistaken for something it is not.
+
+| Data | Where you see it | Where it comes from | Real? |
+| --- | --- | --- | --- |
+| **Live server data** | [Live dashboard](https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech), [docs/recovery-proof.md](docs/recovery-proof.md), [docs/recovery-runs/](docs/recovery-runs), [docs/deployment-log.md](docs/deployment-log.md) | Real Docker containers (gateway, orders-api, postgres, redis) of a real containerised demo application on the Instabox server. Real Docker stats and logs, real faults injected into live containers, real incident timelines and measured recovery times | **Real** |
+| **Browser Lab data** | [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) (interactive in-browser playground) | Generated in your browser by the Lab engine, a model of the same four services. No server is contacted for it. The Lab labels it "Lab data (generated in your browser)". Its figures are labelled real, simulated or mixed one by one | **Generated** |
+| **Synthetic evaluation data** | [docs/evaluation-report.md](docs/evaluation-report.md), [docs/eval-runs/](docs/eval-runs), the 96% vs 59% result | Synthetic scenarios written by the authors, scored with real calls to a hosted LLM | **Synthetic** |
+| **Sample data in screenshots** | [Screenshots](#screenshots) | Most of each dashboard shot comes from API responses captured from the live server. A few items are sample data and are named in the screenshot caption | **Mixed, named** |
 
 ## See it in 60 seconds
 
@@ -46,19 +57,19 @@ Built for the HackHere **TRIVORA 2026: Project Sentinel** challenge. Stack: Pyth
 
 > **https://vtrsharvin-sj.github.io/Project-Sentinel/**
 >
-> Click **Try it now**, press **Start**. A simulated service breaks, Sentinel notices, explains why, fixes it through the safeguards and proves the fix worked. Everything runs in your browser. Optional: **Ask AI to diagnose** for a second opinion, or describe your own failure in a sentence and let the AI author a scenario.
+> Click **Try it now**, press **Start**. A modelled service breaks, Sentinel notices, explains why, fixes it through the safeguards and proves the fix worked. All Lab data is generated in your browser, so no real server is involved. Optional: **Ask AI to diagnose** for a second opinion, or describe your own failure in a sentence and let the AI author a scenario.
 
-**Option 2: the real system, running on a real server.**
+**Option 2: the real system, running on a real server (live data).**
 
 1. Open **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech** (read-only until you sign in).
 2. Sign in with Clerk.
-3. On **Home**, click **Try it now** and confirm. A harmless fault is injected into the demo app only (never real systems). About a minute later the page shows how fast Sentinel fixed it. Open **See the proof** for the evidence, decision, safeguards, action, before/after charts and verification on one page.
+3. On **Home**, click **Try it now** and confirm. A real fault is injected into a live container of the demo application (a real containerised app with real fault injection, and nothing else is touched). About a minute later the page shows how fast Sentinel fixed it. Open **See the proof** for the evidence, decision, safeguards, action, before/after charts and verification on one page.
 
 > **The server may be asleep.** The Instabox sandbox suspends after about 30 idle minutes. If the dashboard does not answer, use the Lab (it falls back to offline mode and still works) and see the [pre-demo checklist](docs/demo-walkthrough.md#pre-demo-checklist) for waking the box. Judges who cannot reach it can follow [docs/demo-walkthrough.md](docs/demo-walkthrough.md) and the recorded [recovery proof](docs/recovery-proof.md).
 
 ## Screenshots
 
-Dashboard shots were taken with headless Chromium against the built dashboard using fixtures captured from the live API (regenerate with `dashboard/e2e/shots.mjs`). Lab shots are from the deployed GitHub Pages site (`dashboard/e2e/lab-shots.mjs`). Every dashboard page also exists in dark theme and at phone width in [docs/screenshots](docs/screenshots).
+Dashboard shots were rendered by the real dashboard build in headless Chromium from API responses captured from the live server (timestamps shifted so they look recent; regenerate with `dashboard/e2e/shots.mjs`). Sign-in is stubbed for the shots. **Sample data, not captured:** the pending approval for incident 41, the incident proof pages, the metric chart curves, the Ask Sentinel answer and the "38 s" figure on the latest recovery card. The list is in the header of [`dashboard/e2e/mockApi.mjs`](dashboard/e2e/mockApi.mjs). Real measured recovery times are in [docs/recovery-proof.md](docs/recovery-proof.md). Lab shots are from the deployed GitHub Pages site (`dashboard/e2e/lab-shots.mjs`). Every dashboard page also exists in dark theme and at phone width in [docs/screenshots](docs/screenshots).
 
 <table>
   <tr>
@@ -299,7 +310,7 @@ The LLM is a **reasoning aid inside a deterministic fence**. It never executes a
 
 **What the numbers do not say**
 
-- **The incidents are synthetic** and written by the same authors as the prompt. The split is held out in seeds, not in author knowledge. A real incident stream would likely score lower.
+- **The scenarios are synthetic** and written by the same authors as the prompt. The split is held out in seeds, not in author knowledge. A real incident stream would likely score lower.
 - **One small model, one provider, one run per scenario.** With 10 runs per family, differences of one or two runs are noise. Held-out accuracy before and after tuning (89% to 96%) have overlapping confidence intervals.
 - **The AI is not better everywhere.** Rules tie it on clean and downstream-first incidents, instantly and for free. The AI still misses the red-herring postgres CPU blip, and on a disk-full scenario it names the right cause but picks `isolate` instead of `restart` in 3 of 3 runs.
 - **Hybrid equals AI-only** here, because the model cited no invalid ids. The evidence check did not get to matter in this run.
@@ -333,12 +344,13 @@ Earlier end-to-end runs with `scripts/e2e_live.sh` (best of two runs; fewer runs
 | bad_deployment | 44.2 s (other run 48.8 s) | AI: rollback to the previous image, approved in-process after 5 s |
 | rule_based (AI switched off) | 38.0 s (other run 37.5 s) | rules: restart orders-api |
 | bad_deployment, AI off | 40.9 s | rules: rollback, approved in-process |
+| crash (single run, latest check) | 45.8 s | AI diagnosis, automatic restart |
 
-The 30 s verify stage is the stabilization floor for every scenario. `memory_hog`, `latency` and `crash` are covered by tests and the synthetic evaluation, not by a recorded live run. Every bug found along the way is written up in [docs/deployment-log.md](docs/deployment-log.md), including three that could have hurt the stack: orders-api disappearing after a scale-out, incidents orphaned by a backend restart, and a rollback of a rollback that redeployed the bad image. All three are fixed with regression tests.
+The 30 s verify stage is the stabilization floor for every scenario. `crash` has one recorded live run (above). `memory_hog` and `latency` are covered by tests and the synthetic scenarios, not by a recorded live run. Every bug found along the way is written up in [docs/deployment-log.md](docs/deployment-log.md), including three that could have hurt the stack: orders-api disappearing after a scale-out, incidents orphaned by a backend restart, and a rollback of a rollback that redeployed the bad image. All three are fixed with regression tests.
 
 ### In the browser
 
-Run [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) to see the same lifecycle on a simulator with eleven scenarios, or open an **incident proof** page on the live dashboard (`/incidents/:id/proof`, also `GET /api/incidents/{id}/proof?format=md`).
+Run [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) to see the same lifecycle in an in-browser playground with eleven scenarios, or open an **incident proof** page on the live dashboard (`/incidents/:id/proof`, also `GET /api/incidents/{id}/proof?format=md`).
 
 ## Feature tour
 
@@ -541,7 +553,7 @@ Details: [docs/architecture.md](docs/architecture.md#security).
 **Known limitations**
 
 - **Evaluation is synthetic.** Hard held-out scenarios written by the same authors as the prompt, one small model, 10 runs per family. Treat 96% vs 59% as indicative. A live-mode evaluation exists in the harness but the reported run is synthetic.
-- **Live proof is narrow.** The repeatable batch covers one fault (CPU hog, 5 runs). Database failure, bad deployment and rule-based runs were recorded twice each, before the latest planner fixes. `memory_hog`, `latency` and `crash` have no recorded live run.
+- **Live proof is narrow.** The repeatable batch covers one fault (CPU hog, 5 runs). Database failure, bad deployment and rule-based runs were recorded twice each, before the latest planner fixes. `memory_hog` and `latency` have no recorded live run, and `crash` has one.
 - **LLM variance.** Plan quality varies between runs. In one earlier live `bad_deployment` run the model diagnosed `unknown` and acted on the gateway (escalated). The rule-based path chose correctly in every live run.
 - **The z-score is two-sided** (absolute value, as the requirement says). After a long CPU spike the baseline adapts and normal CPU can read as a downward anomaly that keeps an alert active. A one-sided check would be a spec change.
 - **Docker-socket trust boundary.** Anyone who can make the backend run arbitrary Docker calls controls the host. Mitigations are the label check, allowlist, approvals and the Clerk gate, not a socket proxy.
@@ -593,7 +605,7 @@ Hosted LLM APIs: NVIDIA NIM for the dashboard backend and the Adaption API for t
 <details>
 <summary><b>Does the Lab touch real servers?</b></summary>
 
-No. The services in the Lab are simulated in your browser. The only network calls are the optional AI author and AI second opinion, which send the text you typed or the simulated metrics and log lines.
+No. The Lab data is generated in your browser. The only network calls are the optional AI author and AI second opinion, which send the text you typed or the metrics and log lines the Lab generated.
 
 </details>
 
@@ -620,7 +632,7 @@ One backend process on one host with a 24 h retention window. SQLite in WAL mode
 | Containers show unknown status right after `up` | Services need up to about 3 minutes to pass health checks. Run `docker compose ps` |
 | Metrics gap after idle | Expected while the sandbox was suspended. It is not an outage |
 | `deploy.sh` exits 1 from PowerShell via WSL although every step worked | PowerShell wraps WSL stderr as an error. Judge success by the printed `docker compose ps` |
-| Lab shows "Offline mode" | The sandbox server is asleep or the rate limit was hit. The simulator and offline author still work |
+| Lab shows "Offline mode" | The sandbox server is asleep or the rate limit was hit. The Lab engine and offline author still work |
 
 </details>
 
@@ -725,7 +737,7 @@ Section 7 of the problem statement, rule by rule:
 | AI development tools permitted per event guidelines | Kiro is disclosed above; output was reviewed and tested |
 | Explain the implementation and demonstrate the prototype | [docs/ai-techniques.md](docs/ai-techniques.md), [docs/architecture.md](docs/architecture.md), [docs/demo-walkthrough.md](docs/demo-walkthrough.md) (with a pitch script and judge Q&A), live URLs |
 | Comply with the Code of Conduct | Original work, open license, respectful content |
-| Recovery only on authorized infrastructure | Sentinel acts only on containers labelled `sentinel.managed=true`, which in this project is the demo environment on the team's own server. The Lab is a simulation |
+| Recovery only on authorized infrastructure | Sentinel acts only on containers labelled `sentinel.managed=true`, which in this project is the demo environment on the team's own server. The Lab uses only Lab data generated in your browser and acts on no server |
 | Safeguards and approval for destructive operations | Allowlist, label check, human approval for rollback and isolate, rate limit, cool-down, retry limit, dry-run, append-only audit |
 
 ## Documentation

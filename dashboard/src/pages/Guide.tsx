@@ -28,7 +28,7 @@ export const HOW_TOS: { id: string; title: string; steps: string[]; to: string; 
     title: 'Run a demo',
     steps: [
       'Press "Try it now" on Home, or "Try a demo" at the top of any page.',
-      'Confirm the short explanation. A harmless problem is added to the demo app only.',
+      'Confirm the short explanation. A real fault is injected into a live container of the demo application only.',
       'Watch the steps. After about a minute you see how fast Sentinel fixed it.',
     ],
     to: '/demo',
@@ -60,7 +60,7 @@ const COLOURS: { tone: string; name: string; meaning: string }[] = [
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'Is it safe?',
-    a: 'Yes. Sentinel only uses a short list of fixes (such as restarting a service), checks the result, and records every step in the audit log. Demos only touch the demo app.',
+    a: 'Yes. Sentinel only uses a short list of fixes (such as restarting a service), checks the result, and records every step in the audit log. Demos only inject faults into the demo application.',
   },
   {
     q: 'What does Sentinel never do without asking?',

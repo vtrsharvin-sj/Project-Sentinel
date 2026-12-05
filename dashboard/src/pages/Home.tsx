@@ -129,7 +129,7 @@ export default function Home() {
       <section className="try-hero" data-testid="try-hero" aria-labelledby="try-title">
         <div>
           <h2 id="try-title">Try it: break something and watch Sentinel fix it</h2>
-          <p>A harmless test problem is added to a demo app. You see Sentinel find and fix it in about a minute.</p>
+          <p>A real fault is injected into a live container of the demo application. You see Sentinel find and fix it in about a minute.</p>
         </div>
         <TryItButton variant="primary" size="lg" testId="home-try">Try it now</TryItButton>
       </section>

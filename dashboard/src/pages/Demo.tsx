@@ -240,7 +240,7 @@ export default function Demo() {
   return (
     <section className="demo">
       <div className="demo-head">
-        <PageHeader icon={Icons.Play} title="Demo" description="Sentinel breaks a service on purpose, then diagnoses and fixes it while you watch. Press Run full demo to start." />
+        <PageHeader icon={Icons.Play} title="Demo" description="A real fault is injected into a live container of the demo application, then Sentinel diagnoses and fixes it while you watch. Press Run full demo to start." />
         <div className="demo-controls">
           <select
             className="demo-select"

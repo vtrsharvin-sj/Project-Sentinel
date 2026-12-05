@@ -65,7 +65,7 @@ Best live results (task 16.2). TTR is the time from injection to a verified reco
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | cpu_hog | Burner processes in orders-api | orders-api, cpu_saturation | `scale` or `restart` (the LLM picked scale first) | 3.0 s | 10.8 s | 0.5 s | 0.1 s | 90.3 s | **104.8 s** |
 | database_failure | postgres container stopped | postgres, dependency_failure | `restart postgres` | 2.8 s | 10.5 s | 0.4 s | 0.1 s | 30.0 s | **43.9 s** |
-| bad_deployment | orders-api recreated from the `faulty` image | orders-api, bad_deployment | `rollback` faulty to latest, needs approval | 0.0 s | 7.3 s | 0.5 s | 6.4 s (5 s scripted approval) | 30.0 s | **44.2 s** |
+| bad_deployment | orders-api recreated from the `faulty` image | orders-api, bad_deployment | `rollback` faulty to latest, needs approval | 0.0 s | 7.3 s | 0.5 s | 6.4 s (approved automatically after 5 s) | 30.0 s | **44.2 s** |
 | rule_based | CPU hog with the LLM disabled | orders-api, cpu_saturation (rule table) | `restart orders-api` | 2.5 s | 5.1 s | 0.0 s | 0.4 s | 30.0 s | **38.0 s** |
 
 Manual-response baseline: 900 s (`MANUAL_BASELINE_SECONDS`, a configured assumption, not a measurement). Repeat runs: cpu_hog 101.7 s and 104.8 s; database_failure 40.2 s and 43.9 s; bad_deployment 48.8 s and 44.2 s; rule_based 37.5 s and 38.0 s.
@@ -77,7 +77,7 @@ Notes on each scenario:
 - **cpu_hog**: expect a CPU alert on orders-api, an incident with root candidate orders-api, a `scale` or `restart` without approval, then resolved. Scale-out replicas (`orders-api-2`) are removed by the reset.
 - **memory_hog** (sequence step 2): expect a memory alert on orders-api and an automatic restart or scale. No live timing was recorded for this scenario; it is covered by unit tests and the synthetic evaluation. Expect the same 30 s verify floor.
 - **latency**: p95 latency alert on orders-api, restart or scale. No live timing recorded.
-- **crash**: container-not-running alert, restart. No live timing recorded. The demo containers use `restart: "no"` so Docker does not heal the crash before Sentinel does.
+- **crash**: container-not-running alert, restart. One live run recorded with `scripts/e2e_live.sh crash`: 45.8 s to recovery (see [deployment-log.md](deployment-log.md)). The demo containers use `restart: "no"` so Docker does not heal the crash before Sentinel does.
 - **database_failure**: postgres stops, orders-api errors rise, the gateway degrades. The correlator groups all alerts in one incident and picks postgres, the deepest service, as the root-cause candidate.
 - **bad_deployment**: needs your approval. The card shows what depends on orders-api and the expected disruption. Reject it to see the escalation banner instead.
 - **rule_based**: the source of the report shows `rule_based`. Same fault as cpu_hog, handled without the LLM.

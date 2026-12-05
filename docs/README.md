@@ -15,7 +15,7 @@ Back to the [project README](../README.md). Documents are grouped by what you wa
 | Document | What it covers |
 | --- | --- |
 | [recovery-proof.md](recovery-proof.md) | Generated report of repeated live recoveries, verified by an independent health check. Raw data in [recovery-runs/](recovery-runs) |
-| [evaluation-report.md](evaluation-report.md) | Generated evaluation of rules vs AI vs hybrid on tuning and held-out synthetic incidents, with calibration, injection and miss tables. Raw runs in [eval-runs/](eval-runs), summary in [eval-runs/summary.md](eval-runs/summary.md) |
+| [evaluation-report.md](evaluation-report.md) | Generated evaluation of rules vs AI vs hybrid on tuning and held-out synthetic scenarios, with calibration, injection and miss tables. Raw runs in [eval-runs/](eval-runs), summary in [eval-runs/summary.md](eval-runs/summary.md) |
 | [deployment-log.md](deployment-log.md) | Chronological record of the live deployment: bugs found on the real stack, fixes, tests, live results, the Lab and sandbox deployment |
 
 ## Run and demonstrate it

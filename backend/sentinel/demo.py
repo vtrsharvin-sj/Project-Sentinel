@@ -1,4 +1,4 @@
-"""Judge demo mode: a scripted sequence of Fault_Scenarios with per-stage timings.
+"""Judge demo mode: a fixed sequence of real fault injections into the live demo containers, with per-stage timings.
 
 ``DemoRunner.run(scenario)`` resets the Demo_Environment, injects the fault, follows the
 resulting incident through the audit log and returns a ``DemoResult`` (as a dict) with the
@@ -422,7 +422,7 @@ def format_summary(results: Sequence[dict[str, Any]]) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sentinel.demo",
-                                 description="Run the scripted Sentinel demo and print stage timings.")
+                                 description="Inject real faults into the live demo containers, follow Sentinel's response and print stage timings.")
     ap.add_argument("--scenario", default="all", help=f"all or one of {', '.join(SEQUENCE)} (default all)")
     ap.add_argument("--auto-approve", action="store_true",
                     help="approve the pending approval of the bad_deployment scenario automatically")

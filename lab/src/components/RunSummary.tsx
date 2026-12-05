@@ -74,7 +74,7 @@ export function RunSummary({ agent, saved }: { agent: SentinelAgent; saved: RunR
         {run.outcome === 'recovered' &&
           (run.faultStillPresent
             ? 'Sentinel verified health and metrics, and the problem was contained by cutting the service off. The fault itself is still there.'
-            : 'Sentinel verified health and metrics, and the injected fault is really gone (the simulator knows the ground truth).')}
+            : 'Sentinel verified health and metrics, and the injected fault is really gone (the Lab knows the ground truth).')}
         {run.outcome === 'escalated' && 'Sentinel stopped on purpose: it never keeps trying risky things. A person has to take over.'}
       </p>
       <div className="row" style={{ marginTop: 8 }}>

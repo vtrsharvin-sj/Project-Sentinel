@@ -5,7 +5,7 @@
 //
 // Signed-in pages: builds the dashboard with `--mode e2e` (Clerk replaced by a stub, see
 // ../vite.config.ts), serves it with `vite preview` and answers every /api call from
-// ./mockApi.mjs (fixtures captured from the live API). Screenshots: desktop 1440x900 and
+// ./mockApi.mjs (most fixtures captured from the live API, the rest labelled sample data there). Screenshots: desktop 1440x900 and
 // mobile 375x812, light and dark. Console errors, failed requests and horizontal overflow
 // are listed per page; the process exits 1 when any are found.
 // --public also screenshots the real Clerk sign-in page of the deployed dashboard.

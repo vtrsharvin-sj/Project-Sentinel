@@ -87,9 +87,9 @@ export function PlaygroundPage() {
       <div className="page-head">
         <div>
           <h1>Playground</h1>
-          <p>Break a simulated system and watch Sentinel detect, diagnose, act and verify. Everything runs in your browser.</p>
+          <p>Break a modelled system and watch Sentinel detect, diagnose, act and verify. Everything runs in your browser.</p>
         </div>
-        <span className="badge info">Simulated services: gateway, orders-api, postgres, redis</span>
+        <span className="badge info">Lab data (generated in your browser): gateway, orders-api, postgres, redis</span>
       </div>
 
       <div className="next-step" role="region" aria-label="What to do next" aria-live="polite">

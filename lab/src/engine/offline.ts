@@ -84,8 +84,8 @@ export function authorOffline(description: string): OfflineAuthor {
   const shortDesc = cleanText(description, 80) || def.label
   const name = guessed ? 'Unclassified slowdown' : `${def.label} on ${chosen}`
   const narrative = guessed
-    ? `The offline author could not match your description to a known failure, so it simulates a generic slowdown of ${chosen}. Your words: "${shortDesc}".`
-    : `${def.summary} Simulated on ${chosen}, from your description: "${shortDesc}".`
+    ? `The offline author could not match your description to a known failure, so it generates a generic slowdown of ${chosen}. Your words: "${shortDesc}".`
+    : `${def.summary} Lab data generated for ${chosen}, from your description: "${shortDesc}".`
   const fixes = (Object.keys(def.remedies) as ActionType[]).filter((a) => (ACTIONS as readonly string[]).includes(a))
 
   const v = validateScenarioSpec({

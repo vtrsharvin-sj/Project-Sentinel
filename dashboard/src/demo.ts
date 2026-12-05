@@ -76,19 +76,19 @@ export const SCENARIO_CARDS: ScenarioCard[] = [
   {
     id: 'cpu_hog',
     title: 'A service gets overloaded',
-    see: 'A demo service starts using too much CPU. Sentinel spots it, finds the cause and restarts it.',
+    see: 'A live demo container starts using too much CPU. Sentinel spots it, finds the cause and restarts it.',
     duration: 'About 1 minute',
   },
   {
     id: 'database_failure',
     title: 'The database goes down',
-    see: 'The demo database stops. Sentinel traces the damage back to it and brings it back up.',
+    see: 'The demo database container is stopped. Sentinel traces the damage back to it and brings it back up.',
     duration: 'About 1 minute',
   },
   {
     id: 'bad_deployment',
     title: 'A bad update is released (needs your OK)',
-    see: 'A faulty release breaks the demo app. Sentinel proposes a rollback and waits for you to approve it.',
+    see: 'A faulty release is deployed to the demo application. Sentinel proposes a rollback and waits for you to approve it.',
     duration: 'About 1-2 minutes, depends on you',
     needsApproval: true,
   },
@@ -101,7 +101,7 @@ export const SCENARIO_CARDS: ScenarioCard[] = [
 ]
 
 export const DEMO_FLOW = [
-  { n: 1, title: 'Break something', body: 'A harmless fault is added to the demo app.' },
+  { n: 1, title: 'Break something', body: 'A real fault is injected into a live demo container.' },
   { n: 2, title: 'Sentinel fixes it', body: 'It detects, diagnoses, acts and checks the result.' },
   { n: 3, title: 'See the result', body: 'Compare its time with a person doing it by hand.' },
 ] as const

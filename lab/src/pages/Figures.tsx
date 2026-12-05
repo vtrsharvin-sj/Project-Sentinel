@@ -72,7 +72,7 @@ export function FiguresPage() {
         <div>
           <h1>Matplotlib view</h1>
           <p>
-            Pre-rendered figures made with Matplotlib by <code>lab/scripts/make_figures.py</code>. Each one says whether its numbers are real measurements from the Sentinel project or come from the Lab's own simulator.
+            Pre-rendered figures made with Matplotlib by <code>lab/scripts/make_figures.py</code>. Each one says whether its numbers are real measurements from the Sentinel project or come from the Lab's own simulator, so they are labelled simulated.
           </p>
         </div>
         <Link className="btn" to="/playground">

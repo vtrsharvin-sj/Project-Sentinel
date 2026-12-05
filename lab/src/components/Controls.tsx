@@ -10,7 +10,7 @@ export function Controls({ s }: { s: LabSession }) {
     <section className="card" aria-labelledby="ctl-h">
       <div className="card-head">
         <h2 id="ctl-h">2. Run it</h2>
-        <span className="sim-clock badge" aria-live="off" title="Simulated seconds since the start of the run">
+        <span className="sim-clock badge" aria-live="off" title="Lab seconds since the start of the run (the Lab clock runs in your browser)">
           t = {s.agent.t}s
         </span>
       </div>
@@ -25,7 +25,7 @@ export function Controls({ s }: { s: LabSession }) {
               <Pause size={16} aria-hidden /> Pause
             </button>
           )}
-          <button type="button" className="btn" onClick={s.step} disabled={finished} title="Advance exactly one simulated second">
+          <button type="button" className="btn" onClick={s.step} disabled={finished} title="Advance exactly one Lab second">
             <StepForward size={16} aria-hidden /> Step
           </button>
           <button type="button" className="btn" onClick={s.reset}>
@@ -39,7 +39,7 @@ export function Controls({ s }: { s: LabSession }) {
           <span className="small muted">Speed</span>
           <div className="seg">
             {SPEEDS.map((v) => (
-              <button key={v} type="button" aria-pressed={s.speed === v} onClick={() => s.setSpeed(v)} title={`${v * 2} simulated seconds per real second`}>
+              <button key={v} type="button" aria-pressed={s.speed === v} onClick={() => s.setSpeed(v)} title={`${v * 2} Lab seconds per real second`}>
                 {v}x
               </button>
             ))}

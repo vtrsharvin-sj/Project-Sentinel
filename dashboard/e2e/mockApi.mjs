@@ -1,6 +1,16 @@
-// Mock of the Sentinel backend for the browser checks. The fixtures in ./fixtures were
-// captured from the live API (GET, public read-only) and have the exact backend shapes.
-// Timestamps are shifted so the data looks recent; the pending approval is synthesised.
+// Offline stand-in for the Sentinel backend, used only by the browser checks and screenshots.
+//
+// DATA PROVENANCE (keep captions in README.md and docs in line with this list):
+//  - CAPTURED FROM THE LIVE API (GET, public read-only, real Instabox stack): every JSON file in
+//    ./fixtures (services, incidents, incident 39 detail/timeline/review/similar, audit, knowledge,
+//    runbooks, resilience, value, slo, graph, config, summary, predictions, health, demo status).
+//    Timestamps are shifted by a constant so the data looks recent.
+//  - SAMPLE DATA (generated in this file, not captured): the pending approval and detail of
+//    incident 41, the incident proof pages (/incidents/:id/proof), the metric chart series
+//    (/metrics), the Ask Sentinel answer, and the "38 s" headline on the latest recovery card
+//    (the captured incident #40 took 376 s; measured recovery times are in docs/recovery-proof.md).
+//
+
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 

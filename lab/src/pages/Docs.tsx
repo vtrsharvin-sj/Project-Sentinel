@@ -21,7 +21,7 @@ function Architecture() {
     </g>
   )
   return (
-    <svg className="arch" viewBox="0 0 760 330" role="img" aria-label="Architecture: in the browser the simulator feeds the detector, correlator, analyzer and planner; actions pass the safeguards and return to the simulator; the verifier checks the result. Optional AI calls go through a proxy that holds the key.">
+    <svg className="arch" viewBox="0 0 760 330" role="img" aria-label="Architecture: in the browser the Lab engine feeds the detector, correlator, analyzer and planner; actions pass the safeguards and return to the Lab engine; the verifier checks the result. Optional AI calls go through a proxy that holds the key.">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" />
@@ -31,13 +31,13 @@ function Architecture() {
       <text x="20" y="26" className="sub">
         Your browser (static site on GitHub Pages, no backend needed)
       </text>
-      <Box x={20} y={50} t="Simulator" s="4 services, faults, load" cls="hl" />
+      <Box x={20} y={50} t="Lab engine" s="Lab data: 4 services, faults, load" cls="hl" />
       <Box x={200} y={50} t="Detector" s="z-score, moving avg, rules" />
       <Box x={380} y={50} t="Correlator" s="groups alerts, root candidate" />
       <Box x={560} y={50} t="Analyzer" s="rule-based diagnosis" />
       <Box x={560} y={140} t="Planner" s="next allowed action" />
       <Box x={380} y={140} t="Safeguards" s="allowlist, approval, limits" cls="hl" />
-      <Box x={200} y={140} t="Executor" s="acts on the simulator" />
+      <Box x={200} y={140} t="Executor" s="acts on the Lab engine" />
       <Box x={20} y={140} t="Verifier" s="waits, then checks health" />
       <path d="M170 73H198" />
       <path d="M350 73H378" />
@@ -97,7 +97,7 @@ export function DocsPage() {
             Project Sentinel is an autonomous operations agent. It watches a set of services, notices when something goes wrong, works out the cause, takes a small set of safe actions to fix it, and then checks that the fix worked. When it cannot fix the problem, it stops and hands it to a person.
           </p>
           <p>
-            The Lab lets anyone see that loop without a server. The services (<code>gateway</code>, <code>orders-api</code>, <code>postgres</code>, <code>redis</code>) are <Term id="simulated">simulated</Term> with the same <Term id="dependency-graph">dependency graph</Term> as the real demo: the gateway needs orders-api, which needs postgres and redis. A failure in postgres therefore raises errors in orders-api and slows the gateway, just like in the real stack.
+            The Lab lets anyone see that loop without a server. The services (<code>gateway</code>, <code>orders-api</code>, <code>postgres</code>, <code>redis</code>) are modelled as <Term id="simulated">Lab data (generated in your browser)</Term> with the same <Term id="dependency-graph">dependency graph</Term> as the real demo: the gateway needs orders-api, which needs postgres and redis. A failure in postgres therefore raises errors in orders-api and slows the gateway, just like in the real stack.
           </p>
 
           <h2 id="architecture">Architecture</h2>
@@ -121,7 +121,7 @@ export function DocsPage() {
               <strong>Act.</strong> The <Term id="planner">planner</Term> picks the gentlest action for the diagnosis and escalates in a fixed order if it does not work (for example restart, then scale). Every action goes through the safeguards.
             </li>
             <li>
-              <strong>Verify.</strong> After a <Term id="stabilization">stabilization wait</Term> of 30 simulated seconds, the <Term id="verifier">verifier</Term> requires a passing health check and every alert of the incident to be cleared or back in range. After 3 failed attempts, or when no untried action is left, Sentinel <Term id="escalation">escalates</Term>.
+              <strong>Verify.</strong> After a <Term id="stabilization">stabilization wait</Term> of 30 Lab seconds, the <Term id="verifier">verifier</Term> requires a passing health check and every alert of the incident to be cleared or back in range. After 3 failed attempts, or when no untried action is left, Sentinel <Term id="escalation">escalates</Term>.
             </li>
           </ol>
 
@@ -151,7 +151,7 @@ export function DocsPage() {
                   <th scope="row">
                     <Term id="approval">Approval</Term>
                   </th>
-                  <td style={{ whiteSpace: 'normal' }}>Rollback and isolate wait for a yes. The card shows the <Term id="blast-radius">blast radius</Term>. No answer within 10 simulated minutes counts as a no.</td>
+                  <td style={{ whiteSpace: 'normal' }}>Rollback and isolate wait for a yes. The card shows the <Term id="blast-radius">blast radius</Term>. No answer within 10 Lab minutes counts as a no.</td>
                 </tr>
                 <tr>
                   <th scope="row">
@@ -207,7 +207,7 @@ export function DocsPage() {
           <h2 id="ai">The AI parts</h2>
           <ul>
             <li>
-              <strong>Create your own problem.</strong> Your description goes to a small proxy server. It asks an AI to write a scenario, checks the answer and sends it back. The Lab then checks it again: unknown services, faults or actions are rejected, numbers are clamped, markup and secrets are stripped. A scenario is only ever data for the simulator; nothing from the AI is executed.
+              <strong>Create your own problem.</strong> Your description goes to a small proxy server. It asks an AI to write a scenario, checks the answer and sends it back. The Lab then checks it again: unknown services, faults or actions are rejected, numbers are clamped, markup and secrets are stripped. A scenario is only ever data for the Lab engine; nothing from the AI is executed.
             </li>
             <li>
               <strong>Ask AI to diagnose.</strong> The Lab sends a few metric snapshots and log lines (never the rules' own verdict). The AI answers with a root cause, a confidence, evidence ids (<code>s3</code> is a snapshot, <code>l1</code> a log line, click one to see it on the chart) and why it rejected other actions. You can execute its suggestion, and it still passes every safeguard.
@@ -235,7 +235,7 @@ export function DocsPage() {
               <strong>Lab refinements to the ported logic.</strong> Request rate also needs a 20% swing to count; CPU and memory count as saturated when far above their own baseline; the deepest slow service wins a latency diagnosis; demand drops are never blamed as a root candidate; alerts within 15 seconds of an incident joining it even without a graph link.
             </li>
             <li>
-              <strong>"Recovered" means verified, not proven.</strong> Sentinel checks health and metrics. The simulator also knows the truth, and the result card says when a service was only contained (cut off) and the fault is still there.
+              <strong>"Recovered" means verified, not proven.</strong> Sentinel checks health and metrics. The Lab also knows the truth, and the result card says when a service was only contained (cut off) and the fault is still there.
             </li>
             <li>
               <strong>AI answers can be wrong.</strong> They are checked for shape and safety, not for truth. The rule-based verdict is always shown next to them.
@@ -244,7 +244,7 @@ export function DocsPage() {
               <strong>Storage.</strong> History lives in this browser only (up to 25 runs). Clearing site data deletes it. Export first if you care.
             </li>
             <li>
-              <strong>Time.</strong> At 1x, two simulated seconds pass per real second. 16x is 32.
+              <strong>Time.</strong> At 1x, two Lab seconds pass per real second. 16x is 32.
             </li>
           </ul>
 

@@ -26,7 +26,7 @@ describe('Try it confirmation flow', () => {
   it('explains what will happen and does not navigate until confirmed', () => {
     setup()
     fireEvent.click(screen.getByTestId('t'))
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('never your real systems')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('demo application only')
     expect(screen.getByRole('alertdialog')).toHaveTextContent('about 1 minute')
     expect(screen.getByTestId('where')).toHaveTextContent('/|')
   })

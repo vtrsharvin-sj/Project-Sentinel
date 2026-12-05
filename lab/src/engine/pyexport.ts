@@ -98,7 +98,7 @@ def plot_metrics():
         if x is not None:
             axes[0].text(x, axes[0].get_ylim()[1], " " + name, color=color, fontsize=8, va="top")
     axes[0].legend(ncol=4, loc="upper left", fontsize=8)
-    axes[-1].set_xlabel("simulated seconds")
+    axes[-1].set_xlabel("Lab seconds")
     ttr = RUN["ttr"]
     fig.suptitle(
         f"{RUN['scenario']} | outcome: {RUN['outcome']} | time to recover: "
@@ -159,7 +159,7 @@ def plot_timeline():
         ax.text(e["t"], y + 0.05, e["kind"], fontsize=8, ha="left")
     ax.set_ylim(0, 3.2)
     ax.set_yticks([])
-    ax.set_xlabel("simulated seconds")
+    ax.set_xlabel("Lab seconds")
     ax.set_title("Detect, diagnose, act, verify")
     ax.grid(axis="x", alpha=0.25)
     fig.tight_layout()

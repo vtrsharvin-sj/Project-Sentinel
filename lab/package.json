@@ -2,7 +2,7 @@
   "name": "sentinel-lab",
   "private": true,
   "version": "0.1.0",
-  "description": "Sentinel Lab: a browser-only playground for Project Sentinel (simulated infrastructure, no backend required).",
+  "description": "Sentinel Lab: an interactive in-browser playground for Project Sentinel (Lab data generated in your browser, no backend required).",
   "type": "module",
   "scripts": {
     "dev": "vite",

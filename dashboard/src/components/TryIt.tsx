@@ -21,12 +21,12 @@ export function TryItDialog({ onConfirm, onCancel }: { onConfirm: () => void; on
         <>
           <p>Here is what will happen:</p>
           <ol>
-            <li>Sentinel adds a harmless test problem to a demo app.</li>
+            <li>Sentinel injects a real fault into a live container of the demo application.</li>
             <li>It notices the problem, works out the cause and fixes it while you watch.</li>
             <li>You see how long it took compared with a person.</li>
           </ol>
           <p>
-            This only touches the demo app, never your real systems. It takes about 1 minute.
+            The fault goes into the demo application only, never into other systems. It takes about 1 minute.
           </p>
         </>
       }

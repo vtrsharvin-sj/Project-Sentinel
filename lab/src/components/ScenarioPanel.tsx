@@ -74,7 +74,7 @@ export function ScenarioPanel({ scenario, custom, onSelect, onCustom }: Props) {
         )}
       </div>
       <p className="small muted" style={{ marginTop: 8 }}>
-        <span className="badge ok">real</span> mirrors a fault of the real Sentinel demo. <span className="badge">novel</span> is an extra the Lab adds. All services here are <Term id="simulated">simulated</Term>.
+        <span className="badge ok">real</span> mirrors a fault of the real Sentinel demo. <span className="badge">novel</span> is an extra the Lab adds. All data here is <Term id="simulated">Lab data (generated in your browser)</Term>.
       </p>
 
       <div className="stack" style={{ marginTop: 'var(--space-4)', borderTop: '1px solid var(--color-border)', paddingTop: 'var(--space-4)' }}>

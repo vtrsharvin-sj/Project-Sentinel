@@ -106,7 +106,7 @@ export function ApprovalCard({ agent, onDecide }: { agent: SentinelAgent; onDeci
         </div>
       </div>
       <p className="small">Why: {ap.reason}</p>
-      <p className="small muted">The simulation keeps running while you decide, and users keep seeing errors. The request expires in {left}s.</p>
+      <p className="small muted">The Lab keeps running while you decide, and users keep seeing errors. The request expires in {left}s.</p>
       <div className="row">
         <button type="button" className="btn ok" onClick={() => (agent.approve(ap.id), onDecide())}>
           <CheckCircle2 size={16} aria-hidden /> Approve

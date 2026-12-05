@@ -188,7 +188,7 @@ export function nextSteps(state: HomeState): NextStep[] {
   }
   if (steps.length === 0) {
     if (!state.demoed) {
-      steps.push({ id: 'demo', title: 'Try it: break something and watch Sentinel fix it', body: 'The demo injects a safe, fake problem and shows each step Sentinel takes. It takes about a minute.', to: '/demo', cta: 'Run demo', tone: 'info' })
+      steps.push({ id: 'demo', title: 'Try it: break something and watch Sentinel fix it', body: 'The demo injects a real fault into a live container of the demo application and shows each step Sentinel takes. It takes about a minute.', to: '/demo', cta: 'Run demo', tone: 'info' })
       steps.push({ id: 'guide', title: 'Take the 2-minute tour', body: 'Learn what each page is for.', to: '/guide', cta: 'Open guide', tone: 'neutral' })
     } else {
       steps.push({ id: 'reliability', title: 'Check how reliable your services are', body: 'See uptime against your targets and how much failure you can still afford.', to: '/reliability', cta: 'Open reliability', tone: 'info' })
@@ -308,7 +308,7 @@ export function activitySentence(e: AuditLike, incidents: Incident[] = []): { te
     case 'config_change':
       return { text: 'A setting was changed', tone: 'neutral' }
     case 'fault_injected':
-      return { text: `Demo: a problem was created on ${str(p.target) ?? str(p.service) ?? target}`, tone: 'info' }
+      return { text: `Fault injected into a live container: ${str(p.target) ?? str(p.service) ?? target}`, tone: 'info' }
     default:
       return null
   }
