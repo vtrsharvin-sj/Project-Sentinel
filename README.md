@@ -27,6 +27,10 @@ Captured with a headless browser (Chromium via Playwright) against the built das
 | ![Demo, dark, desktop](docs/screenshots/demo-desktop-dark.png) | ![Sign-in on the public URL, light, desktop](docs/screenshots/sign-in-desktop-light.png) |
 | **Demo:** break something and watch Sentinel fix it. | **Sign-in** on the live public URL. |
 
+**Incident proof** (`/incidents/:id/proof`, linked from the "Latest recovery" card on Home): trigger, cited evidence, decision, safeguards, action, before/after chart, verification and time versus a manual fix on one page. Export with "Download incident proof" (Markdown, also `GET /api/incidents/{id}/proof?format=md`) or print it.
+
+![Incident proof, light, desktop](docs/screenshots/incident-proof-desktop-light.png)
+
 To regenerate them: `cd dashboard/e2e && npm install && npx playwright install chromium && node shots.mjs` (add `--public` for the sign-in page of the deployed site). The script lists console errors, failed requests and horizontal overflow per page and exits 1 if it finds any. The signed-in pages use a build with Clerk replaced by a stub (`vite build --mode e2e`) and fixtures captured from the live API in `dashboard/e2e/fixtures`. Both are dev-only and not part of the dashboard image.
 ## Technical overview
 
@@ -98,19 +102,18 @@ bash scripts/smoke_test.sh http://127.0.0.1:8080
 
 ## Configuration reference
 
-All settings are environment variables read from the git-ignored `.env`. [`.env.example`](.env.example) lists every variable with a comment and its default; it is the reference. Groups:
+All settings are environment variables read from the git-ignored `.env`. [`.env.example`](.env.example) lists every variable with a one-line comment, marked required or optional, and fake placeholder values. Copy it to .env and never commit .env. Sections:
 
-| Group | Variables |
+| Section in `.env.example` | Variables |
 | --- | --- |
-| LLM (secrets) | `NEXUS_API_KEY`, `NEXUS_API_URL`, `NEXUS_MODEL` (empty means auto-discover). Missing key or URL means rule-based mode |
-| Authentication | `VITE_CLERK_PUBLISHABLE_KEY` (public, baked into the dashboard build), `CLERK_ISSUER_DOMAIN`, `ALLOWED_OPERATORS`, `PUBLIC_READ_ONLY` |
-| Collection and detection | `COLLECT_INTERVAL`, `RETENTION_HOURS`, `ZSCORE_THRESHOLD`, `EWMA_BAND` |
-| Recovery | `STABILIZATION_SECONDS`, `RETRY_LIMIT`, `APPROVAL_TIMEOUT_SECONDS`, `RATE_LIMIT_ACTIONS`, `RATE_LIMIT_WINDOW`, `COOL_DOWN_SECONDS`, `DRY_RUN`, `DRY_RUN_TOGGLE_ENABLED` |
-| Prediction, scaling, cost, SLO | `PREDICT_*`, `SCALE_*`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OVERPROVISION_PEAK_FRACTION`, `SLO_*`, `BURN_RATE_ALERT` |
-| Business value | `COST_PER_MINUTE`, `MANUAL_BASELINE_SECONDS` |
-| Notifications | `WEBHOOK_URL` (secret, optional) |
-| Demo | `LOAD_RATE_RPS` |
-| Deployment | `DASHBOARD_PORT`, `DOCKER_GID`, `INSTABOX_SSH_*` (used by the deploy scripts only; never uploaded to the server) |
+| 1. LLM provider (optional, secret) | `NEXUS_API_KEY`, `NEXUS_API_URL`, `NEXUS_MODEL` (empty means auto-discover). Missing key or URL means rule-based mode |
+| 2. Authentication (Clerk) | `VITE_CLERK_PUBLISHABLE_KEY` (public, baked into the dashboard build), `CLERK_ISSUER_DOMAIN` |
+| 3. Operators | `ALLOWED_OPERATORS`, `PUBLIC_READ_ONLY` |
+| 4. Detection thresholds, prediction, scaling, SLO | `COLLECT_INTERVAL`, `RETENTION_HOURS`, `ZSCORE_THRESHOLD`, `EWMA_BAND`, `PREDICT_*`, `SCALE_*`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OVERPROVISION_PEAK_FRACTION`, `SLO_*`, `BURN_RATE_ALERT` |
+| 5. Safeguards | `STABILIZATION_SECONDS`, `RETRY_LIMIT`, `APPROVAL_TIMEOUT_SECONDS`, `RATE_LIMIT_ACTIONS`, `RATE_LIMIT_WINDOW`, `COOL_DOWN_SECONDS`, `DRY_RUN`, `DRY_RUN_TOGGLE_ENABLED` |
+| 6. Notifications | `WEBHOOK_URL` (secret, optional) |
+| 7. Business value | `COST_PER_MINUTE`, `MANUAL_BASELINE_SECONDS` |
+| 8. Deployment helpers | `DASHBOARD_PORT`, `DOCKER_GID`, `LOAD_RATE_RPS`, `INSTABOX_SSH_*` (used by the deploy scripts only; never uploaded to the server) |
 
 `NEXUS_API_URL` may be given with or without a trailing `/v1`. The dashboard shows settings with secrets masked.
 
@@ -170,7 +173,7 @@ Details: [docs/architecture.md](docs/architecture.md#security).
 - **LLM variance.** Plan quality differs between runs. For cpu_hog the model often picks `scale` before `restart`, which added about 60 s in the best live run. In one live bad_deployment run it diagnosed `unknown` and acted on the gateway (escalated). The rule-based path chose correctly in every run.
 - **Docker-socket trust boundary.** Anyone who can make the backend run arbitrary Docker calls controls the host. Mitigations are the label check, the allowlist, approvals and the Clerk gate, not a socket proxy.
 - **Synthetic evaluation.** The 100% scores in the evaluation report come from synthetic datasets that follow the signatures the rules encode. They do not show the LLM beating the rules.
-- **Live bad-deployment detection by the rule-based path** depends on a `deployment` event in the event store. At the time of the evaluation report the Fault_Injector wrote only the `deployments` table. The live rule-based bad_deployment run was not part of the final results; the live `rule_based` run used a CPU hog.
+- **Out-of-band deploys are inferred.** A `deployment` event (kind `deploy`, `rollback` or `restore`) is written for every deployment Sentinel makes. For an image change made outside Sentinel, the Collector writes a `deploy` event once it sees the new tag on two consecutive cycles, so the rule-based analyzer learns of it up to one collection cycle late. Live rule-based `bad_deployment` is verified (incident #51, resolved in 40.9 s, see [docs/deployment-log.md](docs/deployment-log.md)).
 - **Single host, SQLite.** No high availability, one backend process. See [docs/cloud-notes.md](docs/cloud-notes.md).
 - **Redeploys open transient incidents** (Compose recreates gateway and orders-api). A sensitive action proposed for such an incident waits up to 10 minutes for approval and can block a demo run.
 - **Live timings** exist only for cpu_hog, database_failure, bad_deployment and rule_based. memory_hog, latency and crash are covered by tests and the synthetic evaluation, not by a recorded live run.
