@@ -19,7 +19,7 @@ import re
 import time
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass, field
-from typing import Any, Callable, Optional, Protocol
+from typing import Any, Callable, Literal, Optional, Protocol
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
@@ -206,6 +206,10 @@ class FaultBody(_Body):
     scenario: str = Field(min_length=1, max_length=64)
     target: Optional[str] = Field(default=None, max_length=128)
     params: dict[str, Any] = Field(default_factory=dict)
+    # Audit provenance: "ai" marks a fault that came from an AI-authored scenario. ``note`` is a
+    # short summary of that scenario (at most 200 characters), never the operator's full prompt.
+    source: Literal["manual", "ai"] = "manual"
+    note: Optional[str] = Field(default=None, max_length=200)
 
 
 class RejectBody(_Body):
@@ -696,8 +700,16 @@ def create_app(container: AppContainer) -> FastAPI:
     @api.post("/faults")
     async def faults_inject(body: FaultBody, operator: Operator = Depends(get_operator)) -> dict[str, Any]:
         injector = _need(c, "faults")
+        if body.source == "ai":
+            # A guided demo resets and measures the environment itself; do not inject underneath it.
+            runner = c.demo_runner
+            status = getattr(runner, "status", None)
+            data = await _maybe_await(status()) if callable(status) else {}
+            if isinstance(data, dict) and data.get("running"):
+                raise HTTPException(status_code=409, detail="a demo scenario is already running")
         try:
-            return await injector.inject(body.scenario, body.target, body.params, operator=operator.sub)
+            return await injector.inject(body.scenario, body.target, body.params, operator=operator.sub,
+                                         source=body.source, note=body.note)
         except FaultRefused as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from None
         except FaultError as exc:

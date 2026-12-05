@@ -461,6 +461,45 @@ def test_fault_injection_and_reset_via_api(env):
     assert env.audit.query(type=A.FAULT_INJECTED)[-1]["operator"] == "user_bob"
 
 
+def test_ai_authored_fault_is_audited_with_operator_source_and_short_note(env):
+    long_note = "Memory leak in checkout after a release. " + "y" * 300
+    r = env.client.post("/api/faults", json={"scenario": "memory_hog", "source": "ai", "note": long_note[:200]},
+                        headers=ALICE)
+    assert r.status_code == 200 and r.json()["source"] == "ai"
+    payload = env.audit.query(type=A.FAULT_INJECTED)[-1]["payload"]
+    assert env.audit.query(type=A.FAULT_INJECTED)[-1]["operator"] == "user_alice"
+    assert payload["source"] == "ai" and payload["note"] == long_note[:200]
+    # the full prompt never travels: a note over 200 characters is refused, unknown sources too
+    too_long = env.client.post("/api/faults", json={"scenario": "crash", "source": "ai", "note": "z" * 201}, headers=ALICE)
+    assert too_long.status_code == 422
+    assert env.client.post("/api/faults", json={"scenario": "crash", "source": "robot"}, headers=ALICE).status_code == 422
+    # plain faults are recorded as manual
+    env.client.post("/api/faults", json={"scenario": "latency"}, headers=BOB)
+    last = env.audit.query(type=A.FAULT_INJECTED)[-1]
+    assert last["operator"] == "user_bob" and last["payload"]["source"] == "manual" and "note" not in last["payload"]
+
+
+def test_ai_authored_fault_needs_auth_and_is_blocked_while_a_demo_runs(env):
+    body = {"scenario": "cpu_hog", "source": "ai", "note": "Overloaded orders"}
+    assert env.client.post("/api/faults", json=body).status_code == 401
+    env.demo.status = lambda: {"running": True}
+    busy = env.client.post("/api/faults", json=body, headers=ALICE)
+    assert busy.status_code == 409 and env.http.posts == []
+    assert env.audit.count(type=A.FAULT_INJECTED) == 0
+    # a plain test fault from the control panel is not blocked by this guard
+    assert env.client.post("/api/faults", json={"scenario": "cpu_hog"}, headers=ALICE).status_code == 200
+
+
+def test_ai_authored_fault_cannot_touch_unmanaged_containers(env):
+    env.docker.containers.get("postgres").labels["sentinel.managed"] = "false"
+    r = env.client.post("/api/faults", json={"scenario": "database_failure", "source": "ai", "note": "DB down"},
+                        headers=ALICE)
+    assert r.status_code == 403
+    assert env.docker.containers.get("postgres").status == "running"
+    refused = env.audit.query(type=A.FAULT_REFUSED)[-1]
+    assert refused["operator"] == "user_alice" and refused["payload"]["source"] == "ai"
+
+
 def test_copilot_ask_uses_read_only_copilot(env):
     add_incident(env.db, "investigating")
     before = env.db.query("SELECT * FROM actions")

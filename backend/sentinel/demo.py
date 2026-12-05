@@ -51,8 +51,11 @@ SCENARIO_SPECS: dict[str, dict[str, Any]] = {
     # Not part of the guided sequence: runnable by name (smoke test, deployment checks).
     "crash": {"fault": "crash", "llm": None, "approval": False,
               "title": "Container crash (automatic restart)"},
+    "latency": {"fault": "latency", "llm": None, "approval": False,
+                "title": "Slow responses (automatic restart)"},
 }
-SEQUENCE = tuple(n for n in SCENARIO_SPECS if n != "crash")
+GUIDED_EXTRAS = ("crash", "latency")  # runnable by name, not part of the guided sequence
+SEQUENCE = tuple(n for n in SCENARIO_SPECS if n not in GUIDED_EXTRAS)
 
 OUTCOME_RESOLVED = "resolved"
 OUTCOME_ESCALATED = "escalated"

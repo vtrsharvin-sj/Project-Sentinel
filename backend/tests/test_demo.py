@@ -384,6 +384,15 @@ def test_crash_is_runnable_by_name_but_not_in_the_guided_sequence():
     assert D.SCENARIO_SPECS["crash"]["fault"] == "crash"
 
 
+def test_latency_is_runnable_by_name_for_the_dashboard_quick_scenarios():
+    assert "latency" in D.SCENARIO_SPECS and "latency" not in D.SEQUENCE
+    assert D.SCENARIO_SPECS["latency"]["fault"] == "latency" and not D.SCENARIO_SPECS["latency"]["approval"]
+    sim = Sim()
+    runner, faults = make_runner(sim, happy_script())
+    assert asyncio.run(runner.run("latency"))["scenario"] == "latency"
+    assert [c for c in faults.calls if c.startswith("inject")] == ["inject:latency"]
+
+
 def test_in_process_mode_rejects_rule_based_and_builds_a_runner(monkeypatch, tmp_path):
     sim = Sim()
     runner, _ = make_runner(sim, happy_script())

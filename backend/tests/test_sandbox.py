@@ -433,6 +433,25 @@ def test_cors_origins_follow_settings_and_leave_other_routes_alone():
     assert other.status_code == 200 and "access-control-allow-origin" not in other.headers
 
 
+def test_same_site_origin_is_allowed_for_the_dashboard_behind_nginx():
+    """The live dashboard calls /api/sandbox through its own nginx: Origin equals the Host it sent to."""
+    tc, _, provider = make()
+    ok = tc.post("/api/sandbox/author", content=json.dumps({"description": "leak"}),
+                 headers={**JSON_HEADERS, "Origin": "https://dash.example.test", "Host": "dash.example.test"})
+    assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "https://dash.example.test"
+    assert len(provider.requests) == 1
+    # nginx forwards Host without the port, the browser Origin may carry one
+    assert tc.get("/api/sandbox/status", headers={"Origin": "http://dash.example.test:8080",
+                                                  "Host": "dash.example.test"}).status_code == 200
+    # another site is still refused, whatever Host says about us
+    other = tc.post("/api/sandbox/author", content=json.dumps({"description": "leak"}),
+                    headers={**JSON_HEADERS, "Origin": "https://evil.example", "Host": "dash.example.test"})
+    assert other.status_code == 403 and len(provider.requests) == 1
+    lookalike = tc.get("/api/sandbox/status", headers={"Origin": "https://dash.example.test.evil.example",
+                                                       "Host": "dash.example.test"})
+    assert lookalike.status_code == 403
+
+
 def test_wildcard_origin_setting_is_refused_and_blank_means_default():
     with pytest.raises(Exception):
         parse_config({"SANDBOX_ALLOWED_ORIGINS": "*"})

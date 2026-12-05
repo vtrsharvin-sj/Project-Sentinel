@@ -11,14 +11,35 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from typing import Any, Optional
 
 from . import audit as audit_events
 from .audit import AuditLog
 from .db import Database
+from .llm import redact
 
 log = logging.getLogger(__name__)
+
+# Where a fault request came from. "ai" means the operator injected a scenario that the AI
+# authored from a free-text description (dashboard "Create your own problem").
+SOURCES = ("manual", "ai")
+NOTE_MAX_CHARS = 200
+_NOTE_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+")
+
+
+def clean_note(note: Any) -> Optional[str]:
+    """Audit note: control characters removed, secrets redacted, at most 200 characters.
+
+    Only a short summary of the scenario is kept, never the operator's full prompt text.
+    """
+    if note is None:
+        return None
+    text = _NOTE_CONTROL_RE.sub(" ", str(note))
+    text = " ".join(redact(text).split())[:NOTE_MAX_CHARS].strip()
+    return text or None
+
 
 MANAGED_LABEL = "sentinel.managed"
 REPLICA_LABEL = "sentinel.replica_of"   # set by the Executor on scale-out replicas
@@ -128,17 +149,22 @@ class FaultInjector:
         target: Optional[str] = None,
         params: Optional[dict[str, Any]] = None,
         operator: Optional[str] = None,
+        source: str = "manual",
+        note: Optional[str] = None,
     ) -> dict[str, Any]:
         params = dict(params or {})
         if scenario not in SCENARIOS:
             raise FaultError(f"unknown scenario {scenario!r}; expected one of {list(SCENARIOS)}")
+        if source not in SOURCES:
+            raise FaultError(f"unknown source {source!r}; expected one of {list(SOURCES)}")
+        note = clean_note(note)
         target = target or DEFAULT_TARGETS[scenario]
         if scenario == "bad_deployment" and target != DEPLOY_SERVICE:
             raise FaultError("bad_deployment only applies to orders-api")
         if scenario in HTTP_SCENARIOS and target not in HTTP_FAULT_TARGETS:
             raise FaultError(f"{target} has no fault endpoint; use one of {list(HTTP_FAULT_TARGETS)}")
 
-        container = await asyncio.to_thread(self._require_managed, target, scenario, operator)
+        container = await asyncio.to_thread(self._require_managed, target, scenario, operator, source, note)
 
         if scenario in HTTP_SCENARIOS:
             result = await self._post_fault(target, scenario, params)
@@ -148,11 +174,12 @@ class FaultInjector:
         else:
             result = await asyncio.to_thread(self._bad_deployment, container)
 
-        self.audit.append(
-            audit_events.FAULT_INJECTED, operator=operator,
-            payload={"scenario": scenario, "target": target, "params": params, "result": result},
-        )
-        return {"scenario": scenario, "target": target, **result}
+        payload: dict[str, Any] = {"scenario": scenario, "target": target, "params": params,
+                                   "result": result, "source": source}
+        if note:
+            payload["note"] = note
+        self.audit.append(audit_events.FAULT_INJECTED, operator=operator, payload=payload)
+        return {"scenario": scenario, "target": target, "source": source, **result}
 
     async def reset(self, operator: Optional[str] = None) -> dict[str, Any]:
         """Remove active faults and restore every managed container to baseline."""
@@ -171,7 +198,8 @@ class FaultInjector:
         return result
 
     # -- internals -------------------------------------------------------
-    def _require_managed(self, name: str, scenario: str, operator: Optional[str]) -> Any:
+    def _require_managed(self, name: str, scenario: str, operator: Optional[str],
+                         source: str = "manual", note: Optional[str] = None) -> Any:
         """Return the container or audit and raise FaultRefused."""
         reason = None
         container = None
@@ -184,10 +212,11 @@ class FaultInjector:
         if container is not None and not _is_managed(container):
             reason = f"container is not labelled {MANAGED_LABEL}=true"
         if reason:
-            self.audit.append(
-                audit_events.FAULT_REFUSED, operator=operator,
-                payload={"scenario": scenario, "target": name, "reason": reason},
-            )
+            payload: dict[str, Any] = {"scenario": scenario, "target": name, "reason": reason,
+                                       "source": source}
+            if note:
+                payload["note"] = note
+            self.audit.append(audit_events.FAULT_REFUSED, operator=operator, payload=payload)
             raise FaultRefused(f"{name}: {reason}")
         return container
 

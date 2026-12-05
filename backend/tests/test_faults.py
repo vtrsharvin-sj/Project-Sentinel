@@ -157,3 +157,50 @@ async def test_reset_tolerates_unreachable_services(env):
     http.raise_urls.add("http://gateway:8000/_fault")
     res = await inj.reset()
     assert res["cleared"] == ["orders-api"]
+
+
+# ----------------------------------------------------------------- AI-authored provenance (task 21.1)
+async def test_ai_source_and_short_note_are_audited_with_the_operator(env):
+    _, http, _, audit, inj = env
+    note = "Checkout slowdown: orders-api becomes slow. " + "x" * 400
+    res = await inj.inject("latency", operator="user_alice", source="ai", note=note)
+    assert res["source"] == "ai" and http.posts[0][0] == "http://orders-api:8000/_fault"
+    entry = audit.query(type="fault_injected")[-1]
+    assert entry["operator"] == "user_alice"
+    assert entry["payload"]["source"] == "ai" and entry["payload"]["scenario"] == "latency"
+    assert entry["payload"]["note"].startswith("Checkout slowdown") and len(entry["payload"]["note"]) <= 200
+
+
+async def test_manual_faults_default_to_manual_source_without_a_note(env):
+    _, _, _, audit, inj = env
+    await inj.inject("crash", operator="alice")
+    payload = audit.query(type="fault_injected")[-1]["payload"]
+    assert payload["source"] == "manual" and "note" not in payload
+
+
+async def test_note_is_cleaned_and_secrets_redacted(env):
+    _, _, _, audit, inj = env
+    await inj.inject("crash", operator="alice", source="ai",
+                     note="line one\n\x00line two api_key=sk-abcdef1234567890abcdef token=hunter2hunter2")
+    note = audit.query(type="fault_injected")[-1]["payload"]["note"]
+    assert "\n" not in note and "\x00" not in note
+    assert "sk-abcdef1234567890abcdef" not in note and "hunter2hunter2" not in note
+
+
+async def test_unknown_source_is_rejected_before_anything_is_touched(env):
+    docker, http, _, audit, inj = env
+    with pytest.raises(FaultError):
+        await inj.inject("database_failure", source="robot")
+    assert http.posts == [] and docker.containers.get("postgres").status == "running"
+    assert audit.count(type="fault_injected") == 0
+
+
+async def test_refused_ai_fault_is_audited_with_its_source(env):
+    docker, _, _, audit, inj = env
+    docker.containers.get("postgres").labels.pop("sentinel.managed")
+    with pytest.raises(FaultRefused):
+        await inj.inject("database_failure", operator="user_alice", source="ai", note="Database outage")
+    refused = audit.query(type="fault_refused")[-1]
+    assert refused["operator"] == "user_alice"
+    assert refused["payload"]["source"] == "ai" and refused["payload"]["note"] == "Database outage"
+    assert docker.containers.get("postgres").status == "running"

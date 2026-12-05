@@ -34,6 +34,7 @@ import secrets
 import time
 from collections import deque
 from typing import Annotated, Any, Callable, Literal, Optional
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, FastAPI, Request
@@ -653,6 +654,25 @@ class DailyCap:
 
 
 # ======================================================================= CORS (sandbox only)
+def _same_host(origin: str, host: Optional[str]) -> bool:
+    """True when the Origin names the host the request was sent to.
+
+    The live dashboard calls ``/api/sandbox`` through its own nginx, so the browser sends an
+    Origin equal to the site's own address. A page on another site always carries its own host in
+    Origin, so this does not open the AI budget to other sites. nginx forwards ``Host`` without the
+    port, hence only host names are compared.
+    """
+    if not origin or not host:
+        return False
+    try:
+        origin_host = (urlsplit(origin).hostname or "").lower()
+    except ValueError:
+        return False
+    request_host = host.strip().lower().rsplit("@", 1)[-1]
+    request_host = request_host[1:].split("]", 1)[0] if request_host.startswith("[") else request_host.split(":", 1)[0]
+    return bool(origin_host) and origin_host == request_host
+
+
 class SandboxCORSMiddleware:
     """CORS for ``/api/sandbox`` with its own origin allowlist, applied outside the app-wide CORS.
 
@@ -675,7 +695,8 @@ class SandboxCORSMiddleware:
             return
         headers = Headers(scope=scope)
         origin = headers.get("origin")
-        allowed = origin is not None and origin.rstrip("/").lower() in self.allowed
+        allowed = origin is not None and (origin.rstrip("/").lower() in self.allowed
+                                          or _same_host(origin, headers.get("host")))
         if scope["method"] == "OPTIONS" and origin is not None and "access-control-request-method" in headers:
             if allowed:
                 response: Response = Response(status_code=204, headers=self._cors_headers(origin, preflight=True))
