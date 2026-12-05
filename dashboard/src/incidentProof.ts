@@ -83,7 +83,6 @@ export interface ProofDoc {
     affected_service: string | null
     confidence: number | null
     source: 'llm' | 'rule_based' | null
-    model?: string | null
     recommended_action_type: string | null
     report_ts: number | null
     planner: { ts: number; source?: string; action_type?: string; target?: string; reason?: string; outcome?: string; notes: string[] } | null

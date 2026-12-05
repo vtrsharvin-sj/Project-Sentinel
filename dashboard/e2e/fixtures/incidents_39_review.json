@@ -1,7 +1,6 @@
 {
  "incident_id": 39,
  "source": "llm",
- "model": "nvidia/nemotron-3.5-bolt-e4b",
  "generated_ts": 1796486118.9949088,
  "what_happened": "A high error rate of 502 Bad Gateway was observed on the gateway service coinciding with a deployment to orders-api using a faulty image tag.",
  "impact": "The incident affected the orders-api service leading to high error rates on the gateway service.",

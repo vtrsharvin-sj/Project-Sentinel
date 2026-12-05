@@ -27,7 +27,7 @@ const act = (over: Partial<ActionOutcome> = {}): ActionOutcome => ({
 
 describe('buildIncidentStory', () => {
   it('auto-fixed: nothing to do', () => {
-    const s = buildIncidentStory(inc('resolved'), report, [act()], [], { ts: TS + 60, passed: true }, { source: 'llm', model: 'm' })
+    const s = buildIncidentStory(inc('resolved'), report, [act()], [], { ts: TS + 60, passed: true }, { source: 'llm' })
     expect(s.what).toBe('orders-api became slow and started failing requests at 14:02 (1 other service affected too).')
     expect(s.why.text).toBe('A bad deploy raised latency.')
     expect(s.why.confidence).toEqual({ level: 'High', percent: 82 })

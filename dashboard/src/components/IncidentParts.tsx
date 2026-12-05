@@ -50,12 +50,10 @@ export function ConfidenceMeter({ value }: { value: number }) {
   )
 }
 
-/** 'AI (model)' when the root cause came from the LLM, otherwise 'Rule-based'. */
-export function SourceChip({ source, model }: { source?: string | null; model?: string | null }) {
+/** 'AI-analysed' when the root cause came from the LLM, otherwise 'Rule-based'. The model id is never shown. */
+export function SourceChip({ source }: { source?: string | null }) {
   const ai = source === 'llm'
-  return (
-    <span className={`chip ${ai ? 'src-ai' : 'src-rules'}`}>{ai ? `AI (${model || 'model'})` : 'Rule-based'}</span>
-  )
+  return <span className={`chip ${ai ? 'src-ai' : 'src-rules'}`}>{ai ? 'AI-analysed' : 'Rule-based'}</span>
 }
 
 export function formatDuration(seconds: number): string {

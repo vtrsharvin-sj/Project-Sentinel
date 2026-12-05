@@ -22,7 +22,7 @@ describe('IncidentProofView', () => {
     expect(within(evidence).getByText('no longer stored')).toBeInTheDocument()
     const decision = screen.getByTestId('proof-decision')
     expect(decision).toHaveTextContent('90% confident')
-    expect(decision).toHaveTextContent('AI (m1)')
+    expect(decision).toHaveTextContent('AI-analysed')
     expect(decision).toHaveTextContent('Rolling back removes the faulty image tag.')
     expect(decision).toHaveTextContent('proposal rejected: scale not allowed')
     for (const id of ['label', 'allowlist', 'approval', 'rate_limit', 'cool_down']) {

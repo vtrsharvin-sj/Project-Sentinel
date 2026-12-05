@@ -839,8 +839,11 @@ def _disagreement_section(results: Sequence[RunResult]) -> list[str]:
 def render_runset(label: str, meta: dict[str, Any], results: Sequence[RunResult], level: str = "##") -> list[str]:
     h2, h3 = level, level + "#"
     out = [f"{h2} {label}", ""]
+    model = str(meta.get("model"))
+    if not model.startswith("scripted"):
+        model = "small hosted instruction-tuned LLM"  # the real model id stays in the raw JSON only
     out.append(f"Split `{meta.get('split')}`, seeds {meta.get('seeds')}, N per family {meta.get('per_family')}, "
-               f"difficulty {meta.get('difficulty')}, model `{meta.get('model')}`, {meta.get('generated', '')}. "
+               f"difficulty {meta.get('difficulty')}, model `{model}`, {meta.get('generated', '')}. "
                f"{meta.get('note', '')}".strip())
     out.append("")
     if meta.get("llm") == "scripted mock":

@@ -13,9 +13,9 @@ The LLM is used in four places. Everything else (detection, correlation, severit
 | Operator Copilot | `copilot.py` | Plain-language answer over read-only tool results | Citations must refer to retrieved records; no write tools exist |
 | Post-incident review draft | `postmortem.py` | Review text | Facts overwritten from stored data by a fact-checker |
 
-Provider and model: an OpenAI-compatible endpoint through the `openai` Python SDK. The deployed configuration uses NVIDIA NIM (`https://integrate.api.nvidia.com`) with model `nvidia/nemotron-3.5-bolt-e4b`. The specification named a Nexus API (`https://apidev.navigatelabsai.com`); it returned HTTP 522 from the workstation and from the server, so it could not be used (see [llm-probe.md](llm-probe.md)). The environment variable names `NEXUS_API_KEY`, `NEXUS_API_URL` and `NEXUS_MODEL` were kept and accept any OpenAI-compatible endpoint.
+Provider and model: an OpenAI-compatible endpoint through the `openai` Python SDK. The deployed configuration uses NVIDIA NIM (`https://integrate.api.nvidia.com`) with a small hosted instruction-tuned LLM. The model name is not shown in the product or on public endpoints; it is stored internally with each report and audit entry for traceability. The specification named a Nexus API (`https://apidev.navigatelabsai.com`); it returned HTTP 522 from the workstation and from the server, so it could not be used (see [llm-probe.md](llm-probe.md)). The environment variable names `NEXUS_API_KEY`, `NEXUS_API_URL` and `NEXUS_MODEL` were kept and accept any OpenAI-compatible endpoint.
 
-Model choice: the probe tested several chat models. `nvidia/nemotron-3.5-bolt-e4b` was fastest (0.3 to 0.5 s for short JSON, 1.5 to 3 s for a realistic incident prompt) and returned valid JSON with and without `response_format=json_object`. Larger reasoning models returned empty or truncated content at the token budget used, or timed out. Fallback model: `minimaxai/minimax-m3.1-flash`.
+Model choice: the probe tested several hosted chat models. The chosen small instruction-tuned model was fastest (0.3 to 0.5 s for short JSON, 1.5 to 3 s for a realistic incident prompt) and returned valid JSON with and without `response_format=json_object`. Larger reasoning models returned empty or truncated content at the token budget used, or timed out. A second small hosted model is configured as a fallback.
 
 ## LLM client behavior
 
@@ -108,7 +108,7 @@ Each run writes a seeded dataset (metric samples, logs, events with ids, alerts)
 
 ### Results
 
-Run of 2026-12-05 12:27 UTC: 5 runs per scenario (30 per path), seed 1, noise 0.15, real LLM (`nvidia/nemotron-3.5-bolt-e4b`). Source: [evaluation-report.md](evaluation-report.md).
+Run of 2026-12-05 12:27 UTC: 5 runs per scenario (30 per path), seed 1, noise 0.15, real LLM (a small hosted instruction-tuned LLM). Source: [evaluation-report.md](evaluation-report.md).
 
 | Path | Runs | Root-cause accuracy | Action correctness | Evidence validity | Report from LLM | Mean latency |
 | --- | --- | --- | --- | --- | --- | --- |

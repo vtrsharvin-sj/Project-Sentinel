@@ -67,7 +67,6 @@
  },
  "report_source": {
   "source": "llm",
-  "model": "nvidia/nemotron-3.5-bolt-e4b",
   "created_ts": 1796486078.4645765
  },
  "summary": "Incident 39 is resolved (state: resolved). Root cause: High error rate (502 Bad Gateway) observed on the gateway service, coinciding with a recent deployment to orders-api using a 'faulty' image tag. (category bad_deployment, service orders-api). Actions: rollback on orders-api -> executed. Detected in 0s. Recovered in 45.5733s.",

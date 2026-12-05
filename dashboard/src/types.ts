@@ -38,7 +38,6 @@ export interface SentinelConfig {
   dry_run_toggle_enabled?: boolean
   llm_available?: boolean
   llm_enabled?: boolean
-  llm_model?: string | null
   [key: string]: unknown
 }
 
@@ -46,7 +45,6 @@ export interface Health {
   database?: string
   docker?: string
   llm?: string
-  llm_model?: string | null
   [key: string]: unknown
 }
 

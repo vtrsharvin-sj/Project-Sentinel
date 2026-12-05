@@ -254,7 +254,7 @@ The demo services (`demo/`) are small FastAPI apps and use their own pinned requ
 | Service or model | Purpose | License / terms |
 | --- | --- | --- |
 | NVIDIA NIM hosted API (`https://integrate.api.nvidia.com`) | OpenAI-compatible LLM endpoint used for root cause analysis, planning, Copilot and review drafting | Service terms of NVIDIA's API catalogue and an API key under the account of the person who runs Sentinel. Hosted trial tier is rate limited |
-| Model `nvidia/nemotron-3.5-bolt-e4b` | The model chosen after probing (fastest valid JSON, see [docs/llm-probe.md](docs/llm-probe.md)). Fallback: `minimaxai/minimax-m3.1-flash` | Model license not verified here; see the model card in the NVIDIA catalogue |
+| Hosted large language model (small, instruction-tuned) | The model chosen after probing (fastest valid JSON, see [docs/llm-probe.md](docs/llm-probe.md)). The model name is not shown in the product; it is kept internally for traceability | Model license not verified here; see the model card in the provider catalogue |
 | Nexus API (`https://apidev.navigatelabsai.com`) | The endpoint named in the specification. We tried it, but it returned HTTP 522 from the workstation and the server, so it is not used | Not applicable: no successful calls were made |
 | Clerk (hosted service) | Operator authentication and session tokens; the backend only verifies tokens against the public JWKS (no Clerk secret key) | Commercial service under Clerk's terms; free tier used |
 | Instabox (sandbox hosting) | The Linux server we deploy to | Account terms of the provider |

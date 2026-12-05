@@ -88,7 +88,6 @@
    "event": "report_accepted",
    "report_id": 69,
    "source": "llm",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "category": "bad_deployment",
    "confidence": 0.95,
    "evidence": [
@@ -155,7 +154,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 16,
     "depth": 0
    }
@@ -205,7 +203,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 16,
     "depth": 0
    }

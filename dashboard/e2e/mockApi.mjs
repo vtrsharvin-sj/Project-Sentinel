@@ -155,14 +155,13 @@ export function createMock(nowSec = Date.now() / 1000) {
             { id: 'e:77', kind: 'event', found: true, ts: onset - 1, service: 'orders-api', text: 'deployment - image tag orders-api:faulty', highlight: 'orders-api:faulty' },
           ],
       decision: open
-        ? { root_cause: null, category: null, affected_service: null, confidence: null, source: null, model: null, recommended_action_type: null, report_ts: null, planner: null, why_this_action: null, rejected_alternatives: [] }
+        ? { root_cause: null, category: null, affected_service: null, confidence: null, source: null, recommended_action_type: null, report_ts: null, planner: null, why_this_action: null, rejected_alternatives: [] }
         : {
             root_cause: 'orders-api started failing right after a deployment of a faulty image tag.',
             category: 'bad_deployment',
             affected_service: 'orders-api',
             confidence: 0.92,
             source: 'llm',
-            model: 'sentinel-llm',
             recommended_action_type: 'rollback',
             report_ts: reportTs,
             planner: { ts: reportTs + 2, source: 'llm', action_type: 'rollback', target: 'orders-api', reason: 'Rolling back restores the last good image tag.', outcome: 'planned', notes: ['proposal rejected: scale is not allowed for orders-api'] },

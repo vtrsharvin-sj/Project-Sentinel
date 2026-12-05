@@ -8,10 +8,9 @@ export default function LlmStatusChip() {
   const available = config.llm_available ?? health.llm === 'ok'
   const state = !enabled ? 'off' : available ? 'on' : 'rules'
   const label = state === 'on' ? 'AI on' : state === 'off' ? 'AI off' : 'Basic mode'
-  const model = config.llm_model ?? health.llm_model
   const explain =
     state === 'on'
-      ? `The AI language model (LLM) is helping explain problems${model ? `. Model: ${model}` : ''}.`
+      ? 'The AI language model (LLM) is helping explain problems.'
       : state === 'off'
         ? 'The AI language model (LLM) is turned off. Sentinel uses fixed rules only.'
         : 'The AI language model (LLM) is unreachable, so Sentinel is using built-in rules (rule-based mode).'

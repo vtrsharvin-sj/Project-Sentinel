@@ -39,13 +39,13 @@
   "ts": 1796486082.0816097,
   "kind": "audit",
   "title": "llm_call",
-  "detail": "prompt_hash=58808110c68830004914f1e589c220b41a0f864d061dbf4dc4a809a34c01855c, model=nvidia/nemotron-3.5-bolt-e4b, latency_ms=3477.4, outcome=valid, purpose=inve"
+  "detail": "prompt_hash=58808110c68830004914f1e589c220b41a0f864d061dbf4dc4a809a34c01855c, latency_ms=3477.4, outcome=valid, purpose=inve"
  },
  {
   "ts": 1796486082.082511,
   "kind": "audit",
   "title": "agent_message",
-  "detail": "agent=investigator, event=report_accepted, report_id=69, source=llm, model=nvidia/nemotron-3.5-bolt-e4b, category=bad_deployment, confidence=0.95, evidence=['m:"
+  "detail": "agent=investigator, event=report_accepted, report_id=69, source=llm, category=bad_deployment, confidence=0.95, evidence=['m:"
  },
  {
   "ts": 1796486082.0827148,
@@ -69,7 +69,7 @@
   "ts": 1796486082.5403233,
   "kind": "audit",
   "title": "llm_call",
-  "detail": "prompt_hash=7ca4baa93c320d60f988bdc75af90df6ed1a57c0a73b38083bf58e3c35ce41e4, model=nvidia/nemotron-3.5-bolt-e4b, latency_ms=456.5, outcome=valid, purpose=plann"
+  "detail": "prompt_hash=7ca4baa93c320d60f988bdc75af90df6ed1a57c0a73b38083bf58e3c35ce41e4, latency_ms=456.5, outcome=valid, purpose=plann"
  },
  {
   "ts": 1796486082.5407052,

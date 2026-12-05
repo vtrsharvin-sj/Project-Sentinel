@@ -26,7 +26,7 @@ interface ConfigView {
   settings?: Record<string, string>
   dry_run?: boolean
   dry_run_toggle_enabled?: boolean
-  llm?: { available?: boolean; llm_enabled?: boolean; rule_based_mode?: boolean; model?: string | null } | null
+  llm?: { available?: boolean; llm_enabled?: boolean; rule_based_mode?: boolean } | null
   rule_based_mode?: boolean
   public_read_only?: boolean
 }
@@ -35,7 +35,7 @@ interface HealthView {
   status?: string
   database?: { status?: string }
   docker?: { status?: string }
-  llm?: { status?: string; mode?: string; model?: string | null }
+  llm?: { status?: string; mode?: string }
 }
 
 type Pending = { kind: 'fault'; scenario: string } | { kind: 'reset' } | null
@@ -146,7 +146,7 @@ export default function Control() {
                 {c.dry_run_toggle_enabled === false && <p className="muted small">Practice mode can't be changed here because of how Sentinel is configured.</p>}
                 <label className="toggle-row">
                   <span>
-                    AI explanations (LLM) <span className="muted small">Uses an AI model to explain problems</span>
+                    AI explanations (LLM) <span className="muted small">Uses AI to explain problems</span>
                   </span>
                   <input
                     type="checkbox"
@@ -160,10 +160,8 @@ export default function Control() {
                 <div className="kv">
                   <span className="muted">Reachable</span>
                   <Status value={c.llm?.available ? 'ok' : 'unavailable'} />
-                  <span className="muted">Model</span>
-                  <span>{c.llm?.model ?? '—'}</span>
                   <span className="muted">Answers come from</span>
-                  <span>{c.llm?.available && c.llm?.llm_enabled && !c.rule_based_mode ? 'AI model' : 'Built-in rules'}</span>
+                  <span>{c.llm?.available && c.llm?.llm_enabled && !c.rule_based_mode ? 'AI-analysed' : 'Built-in rules'}</span>
                 </div>
               </div>
             )}

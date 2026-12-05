@@ -91,7 +91,8 @@ def _payload_text(payload: Any) -> str:
     if payload is None:
         return ""
     if isinstance(payload, dict):
-        return ", ".join(f"{k}={_fmt(v)}" for k, v in payload.items())
+        # the LLM model id stays in the Audit_Log only; reports and timelines never print it
+        return ", ".join(f"{k}={_fmt(v)}" for k, v in payload.items() if k != "model")
     return _fmt(payload)
 
 

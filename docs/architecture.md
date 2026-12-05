@@ -29,7 +29,7 @@ flowchart LR
     BE -->|scrape app metrics, health| App
     BE -.->|Docker socket: Collector, Executor, Fault_Injector| App
   end
-  BE -->|HTTPS, OpenAI-compatible API| LLM[NVIDIA NIM<br/>nvidia/nemotron-3.5-bolt-e4b]
+  BE -->|HTTPS, OpenAI-compatible API| LLM[Hosted LLM<br/>NVIDIA NIM]
   BE -->|JWKS fetch| CLERK[Clerk]
   BE -.->|optional webhook| HOOK[Slack-style receiver]
 ```

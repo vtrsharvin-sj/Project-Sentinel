@@ -2,7 +2,6 @@
  "settings": {
   "nexus_api_key": "****",
   "nexus_api_url": "****",
-  "nexus_model": "nvidia/nemotron-3.5-bolt-e4b",
   "vite_clerk_publishable_key": "****",
   "clerk_issuer_domain": "",
   "allowed_operators": "0 configured",
@@ -40,8 +39,7 @@
  "llm": {
   "available": true,
   "llm_enabled": true,
-  "rule_based_mode": false,
-  "model": "nvidia/nemotron-3.5-bolt-e4b"
+  "rule_based_mode": false
  },
  "rule_based_mode": false,
  "public_read_only": true

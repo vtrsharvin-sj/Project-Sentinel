@@ -419,7 +419,7 @@ def render_proof_markdown(p: dict[str, Any]) -> str:
     d = p["decision"]
     L += ["", "## 3. Decision", ""]
     if d["root_cause"]:
-        src = {"llm": "AI" + (f" ({d['model']})" if d["model"] else ""), "rule_based": "rule-based"}.get(d["source"], "unknown")
+        src = {"llm": "AI", "rule_based": "rule-based"}.get(d["source"], "unknown")  # model id stays internal
         L += [f"- **Root cause:** {_md(d['root_cause'])}",
               f"- **Confidence:** {round((d['confidence'] or 0) * 100)}% - diagnosed by {src}",
               f"- **Why this action:** {_md(d['why_this_action'] or 'n/a')}"]

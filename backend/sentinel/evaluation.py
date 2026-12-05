@@ -704,7 +704,10 @@ def render_report(results: Sequence[RunResult], meta: dict[str, Any], history: s
     out.append("| Setting | Value |\n|---|---|")
     for k in ("mode", "runs_per_scenario", "seed", "noise", "llm", "model"):
         if k in meta:
-            out.append(f"| {k} | {meta[k]} |")
+            value = meta[k]
+            if k == "model" and not str(value).startswith("scripted"):
+                value = "small hosted instruction-tuned LLM"  # the real model id stays in the raw JSON only
+            out.append(f"| {k} | {value} |")
     out.append("")
     if meta.get("llm") == "scripted mock":
         out.append("> The LLM path used a scripted stand-in (`--mock-llm`). Its numbers show the harness "

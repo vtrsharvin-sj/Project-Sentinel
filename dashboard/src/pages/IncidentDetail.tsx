@@ -84,7 +84,7 @@ function payloadText(p: Record<string, unknown> | undefined): string {
   const src = body ?? p
   const parts: string[] = []
   for (const [k, v] of Object.entries(src)) {
-    if (['incident_id', 'sender', 'recipient', 'message_type', 'agent', 'body'].includes(k)) continue
+    if (['incident_id', 'sender', 'recipient', 'message_type', 'agent', 'body', 'model'].includes(k)) continue
     if (v === null || v === undefined || v === '' || typeof v === 'object') continue
     parts.push(`${k}: ${String(v)}`)
   }
@@ -451,7 +451,7 @@ export default function IncidentDetail() {
         <Collapsible title="Show the raw report and downloads">
           {detail.summary && <p className="muted summary">{detail.summary}</p>}
           {rc && (
-            <pre className="raw-report">{JSON.stringify({ report: rc, source: detail.report_source, status: detail.status }, null, 2)}</pre>
+            <pre className="raw-report">{JSON.stringify({ report: rc, source: detail.report_source ? { source: detail.report_source.source, created_ts: detail.report_source.created_ts } : null, status: detail.status }, null, 2)}</pre>
           )}
           <div className="row gap">
             <button className="btn" onClick={() => void download('md')}>

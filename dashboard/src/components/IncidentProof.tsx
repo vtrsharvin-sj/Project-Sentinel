@@ -208,7 +208,7 @@ export default function IncidentProofView({ proof }: { proof: ProofDoc }) {
             <div className="row gap wrap">
               {conf != null && <Badge tone={conf >= 75 ? 'healthy' : conf >= 40 ? 'warning' : 'critical'}>{conf}% confident</Badge>}
               <Badge tone={d.source === 'llm' ? 'info' : 'neutral'}>
-                {d.source === 'llm' ? `AI${d.model ? ` (${d.model})` : ''}` : 'Rule-based'}
+                {d.source === 'llm' ? 'AI-analysed' : 'Rule-based'}
               </Badge>
               {d.category && <span className="chip">{d.category.replace(/_/g, ' ')}</span>}
             </div>

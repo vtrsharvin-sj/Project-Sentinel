@@ -29,7 +29,6 @@ export function resolvedProof(over: Partial<ProofDoc> = {}): ProofDoc {
       affected_service: 'orders-api',
       confidence: 0.9,
       source: 'llm',
-      model: 'm1',
       recommended_action_type: 'rollback',
       report_ts: 1008,
       planner: { ts: 1010, source: 'llm', action_type: 'rollback', target: 'orders-api', reason: 'bad deploy', outcome: 'planned', notes: [] },

@@ -12,7 +12,7 @@ Generated 2026-12-05 18:54 UTC by `python -m sentinel.evaluation_hard render`. R
 
 ## Summary
 
-All numbers below are from real calls to NVIDIA NIM (`nvidia/nemotron-3.5-bolt-e4b`) on synthetic incidents. The held-out figures are the ones to quote; the tuning-split figures are in-sample.
+All numbers below are from real calls to a hosted large language model (a small instruction-tuned LLM on NVIDIA NIM) on synthetic incidents. The held-out figures are the ones to quote; the tuning-split figures are in-sample.
 
 **Held-out split, N = 10 per family (90 runs per path), after tuning**
 
@@ -44,7 +44,7 @@ All numbers below are from real calls to NVIDIA NIM (`nvidia/nemotron-3.5-bolt-e
 
 ## Held-out, after tuning (final result)
 
-Split `heldout`, seeds [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110], N per family 10, difficulty 0.5, model `nvidia/nemotron-3.5-bolt-e4b`, 2026-12-05 18:44 UTC. After the final 19.3 prompt and context changes (held-out run once, no tuning against it).
+Split `heldout`, seeds [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110], N per family 10, difficulty 0.5, a small hosted instruction-tuned LLM, 2026-12-05 18:44 UTC. After the final 19.3 prompt and context changes (held-out run once, no tuning against it).
 
 ### Paths compared
 
@@ -125,7 +125,7 @@ Multi-fault runs where the LLM report text named both faulty services: 90% (10 r
 
 ## Held-out, before tuning (baseline)
 
-Split `heldout`, seeds [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110], N per family 10, difficulty 0.5, model `nvidia/nemotron-3.5-bolt-e4b`, 2026-12-05 18:17 UTC. Baseline: investigator prompt before 19.3 tuning (run once, before any change).
+Split `heldout`, seeds [9101, 9102, 9103, 9104, 9105, 9106, 9107, 9108, 9109, 9110], N per family 10, difficulty 0.5, a small hosted instruction-tuned LLM, 2026-12-05 18:17 UTC. Baseline: investigator prompt before 19.3 tuning (run once, before any change).
 
 ### Paths compared
 
@@ -210,7 +210,7 @@ Multi-fault runs where the LLM report text named both faulty services: 0% (10 ru
 
 ## Tuning split, after tuning (in-sample)
 
-Split `tuning`, seeds [101, 102, 103, 104, 105, 106, 107, 108, 109, 110], N per family 6, difficulty 0.5, model `nvidia/nemotron-3.5-bolt-e4b`, 2026-12-05 18:31 UTC. After the final 19.3 prompt and context changes (tuned on this split).
+Split `tuning`, seeds [101, 102, 103, 104, 105, 106, 107, 108, 109, 110], N per family 6, difficulty 0.5, a small hosted instruction-tuned LLM, 2026-12-05 18:31 UTC. After the final 19.3 prompt and context changes (tuned on this split).
 
 ### Paths compared
 
@@ -288,7 +288,7 @@ Multi-fault runs where the LLM report text named both faulty services: 100% (6 r
 
 ## Tuning split, before tuning
 
-Split `tuning`, seeds [101, 102, 103, 104, 105, 106, 107, 108, 109, 110], N per family 6, difficulty 0.5, model `nvidia/nemotron-3.5-bolt-e4b`, 2026-12-05 18:12 UTC. Baseline: investigator prompt before 19.3 tuning.
+Split `tuning`, seeds [101, 102, 103, 104, 105, 106, 107, 108, 109, 110], N per family 6, difficulty 0.5, a small hosted instruction-tuned LLM, 2026-12-05 18:12 UTC. Baseline: investigator prompt before 19.3 tuning.
 
 ### Paths compared
 
@@ -368,7 +368,7 @@ Multi-fault runs where the LLM report text named both faulty services: 17% (6 ru
 <!-- history:start -->
 ## Investigator prompt tuning
 
-**Before (first run, seed 1, N=5, `nvidia/nemotron-3.5-bolt-e4b`).** LLM path root-cause accuracy 83% (25/30), rule-based 100%. Every miss was `database_failure`: the model named the right service (`postgres`) and chose the right action (`restart postgres`) but labelled the category `crash` instead of `dependency_failure` in 5/5 runs. All other scenarios scored 100%. Mean LLM latency 2.70 s.
+**Before (first run, seed 1, N=5, small hosted instruction-tuned LLM).** LLM path root-cause accuracy 83% (25/30), rule-based 100%. Every miss was `database_failure`: the model named the right service (`postgres`) and chose the right action (`restart postgres`) but labelled the category `crash` instead of `dependency_failure` in 5/5 runs. All other scenarios scored 100%. Mean LLM latency 2.70 s.
 
 **Change.** `investigator.py` `SYSTEM` prompt: added a short category guide (dependency_failure with the failing dependency as `affected_service` when a down service has dependents reporting errors; crash only when nothing it depends on is failing; bad_deployment when errors follow a deployment event). No other prompt or code change.
 **After (same seed and data).** LLM path root-cause accuracy 100% (30/30), `database_failure` 0% to 100%, other scenarios unchanged. Action correctness 100%, evidence validity 100%, mean latency 3.03 s. One of the 30 LLM-path runs (29/30 = 97%) used the rule-based fallback because the model output did not pass validation, so that run is scored on the fallback result.

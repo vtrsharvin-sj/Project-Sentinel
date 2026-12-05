@@ -22,7 +22,6 @@ export interface IncidentStory {
     text: string
     confidence: { level: ConfidenceLevel; percent: number } | null
     source: 'ai' | 'rule' | null
-    model?: string | null
   }
   did: string
   todo: { kind: TodoKind; label: string; detail: string }
@@ -100,7 +99,7 @@ export function buildIncidentStory(
   actions: ActionOutcome[],
   approvals: ApprovalItem[],
   verification: VerificationOutcome | null,
-  source?: { source?: string | null; model?: string | null } | null,
+  source?: { source?: string | null } | null,
 ): IncidentStory {
   const svc = primaryService(incident, report)
   const others = (incident.services ?? []).filter((s) => s !== svc).length
@@ -126,7 +125,6 @@ export function buildIncidentStory(
           percent: Math.round(Math.max(0, Math.min(1, report.confidence)) * 100),
         },
         source: source?.source === 'llm' ? 'ai' : 'rule',
-        model: source?.model ?? null,
       }
     : { text: 'Sentinel is still working out the cause.', confidence: null, source: null }
 

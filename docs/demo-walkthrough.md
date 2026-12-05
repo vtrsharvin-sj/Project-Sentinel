@@ -13,7 +13,7 @@ Do this 10 minutes before presenting.
    bash scripts/remote.sh 'docker compose ps; sleep 2'
    ```
    All seven containers (`gateway`, `load-generator`, `orders-api`, `postgres`, `redis`, `sentinel-backend`, `sentinel-dashboard`) should be `healthy`. Metric gaps from the suspended period are expected and are not an outage.
-2. **Check health.** Open `<public URL>/api/health`. Expect `status: ok`, database ok, docker ok, and `llm.mode: llm` with model `nvidia/nemotron-3.5-bolt-e4b`. If the LLM shows `rule_based`, the demo still works; say so.
+2. **Check health.** Open `<public URL>/api/health`. Expect `status: ok`, database ok, docker ok, and `llm.mode: llm` (the public health response shows only the mode, never the model name). If the LLM shows `rule_based`, the demo still works; say so.
 3. **Clear pending approvals and open incidents.** Redeploys and restarts open transient incidents, and a sensitive action waiting for approval blocks the next run for up to 10 minutes. In the dashboard open Incidents and approve or reject anything pending (`GET /api/approvals` lists them). Wait until no incident is open and no alert is active; the demo runner also waits for this for up to 150 s.
 4. **Clerk allowed origin.** In the Clerk dashboard the public URL must be an allowed origin / redirect URL, or sign-in fails. Sign in with an account that is on `ALLOWED_OPERATORS` (if the list is set). The public URL is read-only without sign-in (`PUBLIC_READ_ONLY=true`): judges can look but cannot inject faults.
 5. **Confirm the baseline.** Dry-run is off (Control page), orders-api runs image `latest`, no `orders-api-2` or `orders-api-3` replica exists (`docker ps`), and the dependency map shows four green nodes.

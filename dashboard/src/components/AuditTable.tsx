@@ -25,6 +25,19 @@ export function filterAudit(
   })
 }
 
+/** Drops the internal model identifier from a payload before it is shown. */
+export function withoutModel(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutModel)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([k]) => k !== 'model')
+        .map(([k, v]) => [k, withoutModel(v)]),
+    )
+  }
+  return value
+}
+
 function fmtTs(ts?: number): string {
   if (typeof ts !== 'number') return '—'
   return new Date(ts * 1000).toLocaleString()
@@ -62,7 +75,7 @@ function Row({ e }: { e: AuditEntry }) {
       {open && hasPayload && (
         <tr className="audit-payload">
           <td colSpan={5}>
-            <pre className="mono">{JSON.stringify(e.payload, null, 2)}</pre>
+            <pre className="mono">{JSON.stringify(withoutModel(e.payload), null, 2)}</pre>
           </td>
         </tr>
       )}

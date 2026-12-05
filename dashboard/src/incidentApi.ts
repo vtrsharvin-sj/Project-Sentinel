@@ -81,7 +81,7 @@ export interface IncidentDetailData {
   }
   alerts: IncidentAlert[]
   report: RootCause | null
-  report_source: { source?: string | null; model?: string | null; created_ts?: number } | null
+  report_source: { source?: string | null; created_ts?: number } | null
   summary: string
   status: string
   actions: ActionOutcome[]
@@ -123,7 +123,6 @@ export interface AgentMessageItem {
 export interface ReviewData {
   incident_id: number
   source: string
-  model?: string | null
   what_happened?: string
   impact?: string
   root_cause?: string

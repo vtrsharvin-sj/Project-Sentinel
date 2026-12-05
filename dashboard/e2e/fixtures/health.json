@@ -9,8 +9,7 @@
  "llm": {
   "status": "ok",
   "mode": "llm",
-  "llm_enabled": true,
-  "model": "nvidia/nemotron-3.5-bolt-e4b"
+  "llm_enabled": true
  },
  "ts": 1796491367.4835584
 }

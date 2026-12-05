@@ -115,8 +115,7 @@ def test_app_starts_degraded_and_health_reports_it(tmp_path):
         assert body["status"] == "degraded"
         assert body["docker"]["status"] == "error"
         assert body["database"]["status"] == "ok"
-        assert body["llm"] == {"status": "unavailable", "mode": "rule_based",
-                               "llm_enabled": True, "model": None}
+        assert body["llm"] == {"status": "unavailable", "mode": "rule_based", "llm_enabled": True}
         assert client.get("/api/services").status_code == 200  # the API keeps serving reads
 
 

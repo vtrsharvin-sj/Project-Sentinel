@@ -184,6 +184,44 @@ def test_health_reports_status_without_secrets(env):
     assert SECRET not in r.text and WEBHOOK not in r.text
 
 
+MODEL_ID = "vendor/secret-model-1b"
+
+
+def test_health_never_exposes_model_name(env):
+    env.llm.model = MODEL_ID
+    for headers in (ALICE, None):
+        e = env if headers else build(Settings(public_read_only=True))
+        if headers is None:
+            e.llm.model = MODEL_ID
+        r = e.client.get("/api/health", headers=headers)
+        assert r.status_code == 200
+        assert MODEL_ID not in r.text and "model" not in r.json()["llm"]
+        assert set(r.json()["llm"]) >= {"status", "mode"}
+
+
+def test_model_id_hidden_from_anonymous_reads_but_kept_for_operators():
+    e = build(Settings(public_read_only=True, nexus_model=MODEL_ID))
+    e.llm.model = MODEL_ID
+    iid = add_incident(e.db)
+    e.db.insert("reports", {"incident_id": iid, "source": "llm", "model": MODEL_ID,
+                            "json": RC.model_dump_json(), "created_ts": time.time()})
+    e.audit.append(A.CONFIG_CHANGE, incident_id=iid, payload={"model": MODEL_ID, "note": f"using {MODEL_ID}"})
+    paths = [f"/api/incidents/{iid}", f"/api/incidents/{iid}/proof", f"/api/incidents/{iid}/proof?format=md",
+             "/api/audit", "/api/config", "/api/health"]
+    for p in paths:
+        anon = e.client.get(p)
+        assert anon.status_code == 200, p
+        assert MODEL_ID not in anon.text, p
+    assert e.client.get(f"/api/incidents/{iid}").json()["report_source"]["source"] == "llm"
+    # an authenticated operator still gets the id for traceability
+    assert e.client.get("/api/config", headers=ALICE).json()["llm"]["model"] == MODEL_ID
+    assert e.client.get(f"/api/incidents/{iid}", headers=ALICE).json()["report_source"]["model"] == MODEL_ID
+    assert MODEL_ID in e.client.get("/api/audit", headers=ALICE).text
+    # the proof document and the stored row keep it too
+    assert e.db.query_one("SELECT model FROM reports WHERE source='llm'")["model"] == MODEL_ID
+    e.db.close()
+
+
 def test_health_is_degraded_when_docker_is_down(env):
     def down():
         raise ConnectionError("no docker")

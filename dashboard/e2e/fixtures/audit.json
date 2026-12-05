@@ -18,7 +18,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "adf3329486a082a80144b617fe28dc8cdc5e92bb809a0fdf51ccc8234aa91692",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 2472.9,
    "outcome": "valid",
    "purpose": "postmortem"
@@ -43,7 +42,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "adf3329486a082a80144b617fe28dc8cdc5e92bb809a0fdf51ccc8234aa91692",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 2433.8,
    "outcome": "valid",
    "purpose": "postmortem"
@@ -228,7 +226,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "13dbef494ec3229bcaefd96aa5e0e0f9a121dda85b3ff85922c3a621db6c03bc",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 1206.9,
    "outcome": "ok",
    "purpose": "copilot"
@@ -242,7 +239,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "32de5fa751c910916e3973854f6c0ffa314ca06cf4c4ec92f0677f03b9fe517e",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 353,
    "outcome": "ok",
    "purpose": "copilot"
@@ -317,7 +313,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "9c79255c81c450b5ea1b1a8c3b01027e264fd926e28ff204366588e229360e14",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 561.7,
    "outcome": "valid",
    "purpose": "planning"
@@ -346,7 +341,6 @@
    "event": "report_accepted",
    "report_id": 72,
    "source": "llm",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "category": "bad_deployment",
    "confidence": 0.95,
    "evidence": [
@@ -404,7 +398,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 12,
     "depth": 0
    }
@@ -444,7 +437,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 5,
     "depth": 1
    },
@@ -491,7 +483,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 12,
     "depth": 0
    }
@@ -508,7 +499,6 @@
    "event": "report_accepted",
    "report_id": 71,
    "source": "llm",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "category": "bad_deployment",
    "confidence": 0.95,
    "evidence": [
@@ -535,7 +525,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "7e70a67012aa23c1dba314684864424e62c6c41dc40e6f8974ed62cd1a315b9f",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 2725.4,
    "outcome": "valid",
    "purpose": "investigation"
@@ -573,7 +562,6 @@
      "recommended_action_type": "rollback"
     },
     "source": "llm",
-    "model": "nvidia/nemotron-3.5-bolt-e4b",
     "evidence_count": 5,
     "depth": 1
    }
@@ -590,7 +578,6 @@
    "event": "report_accepted",
    "report_id": 70,
    "source": "llm",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "category": "bad_deployment",
    "confidence": 0.95,
    "evidence": [
@@ -610,7 +597,6 @@
   "operator": null,
   "payload": {
    "prompt_hash": "29e1fc369ddc85ecbc3be14a39cccc6c1d9d272387d7b13684b56acf9d26377c",
-   "model": "nvidia/nemotron-3.5-bolt-e4b",
    "latency_ms": 1928.3,
    "outcome": "valid",
    "purpose": "investigation"

@@ -30,6 +30,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import audit as audit_events
 from . import proof as proof_module
+from . import public_redact
 from . import reports as reports_module
 from .approvals import ApprovalNotFound, ApprovalStateError
 from .auth import AuthDependencies, Operator, make_dependencies, websocket_token
@@ -101,6 +102,14 @@ class AppContainer:
     demo_runner: Optional[DemoRunner] = None
     cors_origins: list[str] = field(default_factory=lambda: list(DEFAULT_CORS_ORIGINS))
     clock: Callable[[], float] = time.time
+
+
+def public_redact_ids(container: AppContainer) -> list[str]:
+    """Model ids that must not appear in anonymous responses."""
+    from .llm import DEFAULT_MODEL, FALLBACK_MODEL
+    ids = [DEFAULT_MODEL, FALLBACK_MODEL, container.settings.nexus_model,
+           getattr(container.llm, "model", None)]
+    return [i for i in ids if isinstance(i, str) and i]
 
 
 def _need(container: AppContainer, name: str) -> Any:
@@ -312,6 +321,9 @@ def create_app(container: AppContainer) -> FastAPI:
     app.state.broadcaster = broadcaster
     wire()  # also subscribe when the app is used without running the lifespan (tests)
 
+    # Anonymous reads never carry the LLM model id (authenticated callers still get it).
+    public_redact.install(app, lambda: public_redact_ids(c))
+
     app.add_middleware(
         CORSMiddleware, allow_origins=list(c.cors_origins), allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "OPTIONS"], allow_headers=["*"],
@@ -389,7 +401,6 @@ def create_app(container: AppContainer) -> FastAPI:
                 "status": "ok" if st.get("available") else "unavailable",
                 "mode": "rule_based" if not st.get("available") else "llm",
                 "llm_enabled": st.get("llm_enabled"),
-                "model": st.get("model"),
             }
         overall = "ok" if database["status"] == "ok" and docker_state["status"] != "error" else "degraded"
         return {"status": overall, "database": database, "docker": docker_state, "llm": llm_state,
