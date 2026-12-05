@@ -54,6 +54,7 @@ from .planner import Planner
 from .postmortem import PostmortemService
 from .predictor import Predictor
 from .safeguards import Safeguards
+from .sandbox import install_sandbox
 from .slo import SloEngine
 from .value import ValueCalculator
 from .verifier import Verifier
@@ -386,6 +387,7 @@ class Runtime:
 def create_main_app(container: AppContainer, **runtime_kwargs: Any):
     """``api.create_app`` plus the lifespan that runs the background tasks."""
     app = create_app(container)
+    install_sandbox(app, container)  # public /api/sandbox proxy, own CORS and limits
     runtime = Runtime(container, **runtime_kwargs)
     inner = app.router.lifespan_context
 

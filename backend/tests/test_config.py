@@ -62,3 +62,42 @@ def test_round_trip():
     text = print_config(s, masked=False)
     assert parse_config(parse_env_file(text)) == s
     assert parse_config(parse_env_file(print_config(Settings(), masked=False))) == Settings()
+
+
+def test_sandbox_defaults_are_off_and_safe():
+    s = parse_config({})
+    assert s.sandbox_enabled is False and s.adaption_api_key is None and s.adaption_model is None
+    assert s.sandbox_rate_per_minute == 6 and s.sandbox_daily_cap == 500
+    assert s.sandbox_allowed_origins == ["https://vtrsharvin-sj.github.io", "http://localhost:5173"]
+
+
+def test_sandbox_variables_are_parsed():
+    s = parse_config({
+        "ADAPTION_API_KEY": " fake-key ", "ADAPTION_MODEL": "m/x", "SANDBOX_ENABLED": "true",
+        "SANDBOX_ALLOWED_ORIGINS": "https://a.example/, http://b.example:8080 ,", "SANDBOX_RATE_PER_MINUTE": "12",
+        "SANDBOX_DAILY_CAP": "40",
+    })
+    assert (s.adaption_api_key, s.adaption_model, s.sandbox_enabled) == ("fake-key", "m/x", True)
+    assert s.sandbox_allowed_origins == ["https://a.example", "http://b.example:8080"]
+    assert (s.sandbox_rate_per_minute, s.sandbox_daily_cap) == (12, 40)
+    assert parse_config({"ADAPTION_API_KEY": "  ", "SANDBOX_RATE_PER_MINUTE": ""}).adaption_api_key is None
+
+
+@pytest.mark.parametrize("var,val", [
+    ("SANDBOX_RATE_PER_MINUTE", "0"), ("SANDBOX_RATE_PER_MINUTE", "601"), ("SANDBOX_RATE_PER_MINUTE", "x"),
+    ("SANDBOX_DAILY_CAP", "0"), ("SANDBOX_ENABLED", "maybe"), ("SANDBOX_ALLOWED_ORIGINS", "https://a.example,*"),
+])
+def test_invalid_sandbox_variable_named_in_error(var, val):
+    with pytest.raises(ConfigError) as ei:
+        parse_config({var: val})
+    assert var in ei.value.errors
+
+
+def test_printer_masks_adaption_key_and_model_and_round_trips():
+    s = parse_config({"ADAPTION_API_KEY": "fake-adaption-key", "ADAPTION_MODEL": "vendor/model-1",
+                      "SANDBOX_ENABLED": "true", "SANDBOX_ALLOWED_ORIGINS": "https://a.example,http://b.example"})
+    out = print_config(s)
+    assert "fake-adaption-key" not in out and "vendor/model-1" not in out
+    assert "ADAPTION_API_KEY=****" in out and "ADAPTION_MODEL=****" in out
+    assert "SANDBOX_ALLOWED_ORIGINS=https://a.example,http://b.example" in out
+    assert parse_config(parse_env_file(print_config(s, masked=False))) == s

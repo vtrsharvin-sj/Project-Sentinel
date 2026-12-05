@@ -18,7 +18,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator
 
 MASK = "****"
-SECRET_KEYS = frozenset({"NEXUS_API_KEY", "NEXUS_API_URL", "WEBHOOK_URL"})
+SECRET_KEYS = frozenset({"NEXUS_API_KEY", "NEXUS_API_URL", "WEBHOOK_URL", "ADAPTION_API_KEY", "ADAPTION_MODEL"})
+DEFAULT_SANDBOX_ORIGINS = ("https://vtrsharvin-sj.github.io", "http://localhost:5173")
 
 
 class ConfigError(ValueError):
@@ -60,6 +61,14 @@ class Settings(BaseModel):
     nexus_api_key: str | None = None
     nexus_api_url: str | None = None
     nexus_model: str | None = None
+
+    # Public Sentinel Lab sandbox proxy (Adaption API). Off by default; the key stays server-side.
+    adaption_api_key: str | None = None
+    adaption_model: str | None = None
+    sandbox_enabled: bool = False
+    sandbox_allowed_origins: list[str] = Field(default_factory=lambda: list(DEFAULT_SANDBOX_ORIGINS))
+    sandbox_rate_per_minute: int = Field(6, ge=1, le=600)
+    sandbox_daily_cap: int = Field(500, ge=1)
 
     # Authentication
     vite_clerk_publishable_key: str | None = None
@@ -114,7 +123,7 @@ class Settings(BaseModel):
 
     @field_validator(
         "nexus_api_key", "nexus_api_url", "nexus_model", "vite_clerk_publishable_key",
-        "clerk_issuer_domain", "webhook_url", mode="before",
+        "clerk_issuer_domain", "webhook_url", "adaption_api_key", "adaption_model", mode="before",
     )
     @classmethod
     def _blank_is_none(cls, v: Any) -> Any:
@@ -131,6 +140,21 @@ class Settings(BaseModel):
         if isinstance(v, str):
             return [p.strip() for p in v.split(",") if p.strip()]
         return v
+
+    @field_validator("sandbox_allowed_origins", mode="before")
+    @classmethod
+    def _sandbox_origins(cls, v: Any) -> Any:
+        """Comma list of exact origins; blank means the defaults, ``*`` is refused."""
+        if v is None:
+            return list(DEFAULT_SANDBOX_ORIGINS)
+        if isinstance(v, str):
+            v = [p for p in v.split(",")]
+        if not isinstance(v, (list, tuple)):
+            return v
+        origins = [str(p).strip().rstrip("/") for p in v if str(p).strip()]
+        if any("*" in o for o in origins):
+            raise ValueError("wildcard origins are not allowed")
+        return origins or list(DEFAULT_SANDBOX_ORIGINS)
 
     @field_validator("max_replicas")
     @classmethod
