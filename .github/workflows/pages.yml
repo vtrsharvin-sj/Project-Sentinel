@@ -1,0 +1,64 @@
+# Builds Sentinel Lab (lab/, Vite) and publishes it to GitHub Pages:
+# https://vtrsharvin-sj.github.io/Project-Sentinel/
+#
+# No secrets are used. The Lab only needs two public values, set below as build-time variables:
+# the Pages base path and the URL of the AI sandbox proxy (the key stays on the server).
+name: Deploy Sentinel Lab to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lab/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a queued older one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE: /Project-Sentinel/
+          VITE_SANDBOX_API: https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: lab/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
