@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import logging
 import re
 import time
@@ -35,6 +36,11 @@ _SEVERITY_MAP = {
     "critical": "error", "fatal": "error", "error": "error",
     "warning": "warn", "warn": "warn", "info": "info", "debug": "info",
 }
+
+
+def _image_tag(ref: str) -> str:
+    last = ref.rsplit("/", 1)[-1]
+    return last.rsplit(":", 1)[1] if ":" in last else "latest"
 
 
 def parse_severity(message: str) -> str:
@@ -97,6 +103,8 @@ class Collector:
         self._known: dict[str, dict[str, Any]] = {}   # service -> {status, restart_count}
         self._log_cursor: dict[str, float] = {}       # service -> last stored log ts
         self._req_counts: dict[str, tuple[float, float]] = {}  # service -> (requests, errors)
+        self._image_tags: dict[str, str] = {}          # service -> last seen image tag
+        self._pending_deploys: dict[str, tuple[float, str, str]] = {}  # service -> (ts, previous, tag)
         self._stop = asyncio.Event()
 
     def subscribe(self, callback: Callable[[list[MetricSample]], Any]) -> None:
@@ -201,6 +209,7 @@ class Collector:
         status, restarts, health = info["status"], info["restart_count"], info["health"]
         running = status == "running"
         self._track_state(now, name, status, restarts)
+        self._track_image(now, name, info.get("image"))
         add("container_up", 1.0 if running else 0.0)
         add("restart_count", restarts)
 
@@ -262,6 +271,7 @@ class Collector:
             "status": state.get("Status") or getattr(container, "status", "unknown"),
             "restart_count": int(attrs.get("RestartCount", 0) or 0),
             "health": (state.get("Health") or {}).get("Status"),
+            "image": (attrs.get("Config") or {}).get("Image"),
         }
 
     def _app_metrics(self, name: str, body: dict[str, Any]) -> dict[str, float]:
@@ -319,6 +329,44 @@ class Collector:
                 self._record_event(now, name, "container_restart",
                                    {"restart_count": restarts, "previous": prev["restart_count"]})
         self._known[name] = {"status": status, "restart_count": restarts}
+
+    def _track_image(self, now: float, name: str, ref: Optional[str]) -> None:
+        """Record a 'deployment' event (kind 'deploy') when a service's image tag changes unseen.
+
+        Changes made by Sentinel itself (fault injection, rollback, baseline restore) already write
+        their own event, so a detected change is confirmed one cycle later and dropped when an
+        event for that tag exists. That keeps it to exactly one event per deployment.
+        """
+        if not ref:
+            return
+        tag = _image_tag(ref)
+        pend = self._pending_deploys.pop(name, None)
+        if pend is not None and pend[0] < now:
+            self._confirm_deploy(name, *pend)
+        elif pend is not None:
+            self._pending_deploys[name] = pend
+        prev = self._image_tags.get(name)
+        self._image_tags[name] = tag
+        if prev is not None and prev != tag:
+            old = self._pending_deploys.get(name)
+            if old is not None:  # two changes within one cycle: keep the first start tag
+                self._pending_deploys[name] = (old[0], old[1], tag)
+            else:
+                self._pending_deploys[name] = (now, prev, tag)
+
+    def _confirm_deploy(self, name: str, ts: float, previous: str, tag: str) -> None:
+        try:
+            rows = self.db.query(
+                "SELECT detail FROM events WHERE type='deployment' AND service=? AND ts>=?", (name, ts - 120))
+            for r in rows:
+                try:
+                    if (json.loads(r["detail"] or "{}") or {}).get("image_tag") == tag:
+                        return
+                except ValueError:
+                    continue
+            self.db.record_deployment_event(name, tag, previous, "deploy", ts)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("deployment event write failed: %s", exc)
 
     def _record_event(self, ts: float, service: str, type_: str, detail: Any) -> None:
         try:

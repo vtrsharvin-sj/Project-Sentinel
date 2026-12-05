@@ -234,3 +234,31 @@ async def test_replica_does_not_shadow_primary_container():
     s = await col.collect_once()
     assert _latest(s, "orders-api", "container_up") == 1.0
     assert {x.service for x in s} == {"gateway", "orders-api", "postgres", "redis"}
+
+
+def _deploy_events(db):
+    return [json.loads(e["detail"]) for e in db.query("SELECT * FROM events WHERE type='deployment' ORDER BY id")]
+
+
+async def test_out_of_band_image_change_records_one_deploy_event():
+    docker, _, db, col, clock = _setup()
+    await col.collect_once()
+    docker.containers.get("orders-api").image_ref = "orders-api:v2"
+    for _ in range(4):
+        clock["t"] += 5
+        await col.collect_once()
+    evs = _deploy_events(db)
+    assert len(evs) == 1
+    assert (evs[0]["kind"], evs[0]["image_tag"], evs[0]["previous_tag"]) == ("deploy", "v2", "latest")
+
+
+async def test_image_change_already_recorded_by_sentinel_is_not_duplicated():
+    docker, _, db, col, clock = _setup()
+    await col.collect_once()
+    docker.containers.get("orders-api").image_ref = "orders-api:faulty"
+    db.insert("deployments", {"service": "orders-api", "image_tag": "faulty", "previous_tag": "latest",
+                              "ts": clock["t"], "kind": "deploy"})
+    for _ in range(3):
+        clock["t"] += 5
+        await col.collect_once()
+    assert len(_deploy_events(db)) == 1

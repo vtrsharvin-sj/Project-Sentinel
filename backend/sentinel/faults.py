@@ -214,15 +214,17 @@ class FaultInjector:
             self.docker.networks.get(net).connect(new)
         return new
 
-    def _record_deployment(self, tag: str, previous: str) -> None:
+    def _record_deployment(self, tag: str, previous: str, ts: float) -> None:
         self.db.insert("deployments", {
-            "service": DEPLOY_SERVICE, "image_tag": tag, "previous_tag": previous, "ts": time.time(),
+            "service": DEPLOY_SERVICE, "image_tag": tag, "previous_tag": previous, "ts": ts,
+            "kind": "deploy",
         })
 
     def _bad_deployment(self, container: Any) -> dict[str, Any]:
         previous = _tag_of(_image_ref(container))
+        started = time.time()  # the rollout begins here: dependents can fail while it is replaced
         self._recreate(container, self.faulty_tag)
-        self._record_deployment(self.faulty_tag, previous)
+        self._record_deployment(self.faulty_tag, previous, started)
         return {"image_tag": self.faulty_tag, "previous_tag": previous}
 
     def _restore_containers(self) -> tuple[list[str], list[str], list[str], list[str]]:
@@ -259,10 +261,12 @@ class FaultInjector:
                 env = {i.partition("=")[0]: i.partition("=")[2]
                        for i in (c.attrs.get("Config") or {}).get("Env") or []}
                 if tag != self.baseline_tag or env.get("FAULTY") == "1":
-                    # Not recorded as a deployment: restoring the demo baseline is a fault reset
-                    # (audited below). As a "deployment" event right before the next scenario
-                    # it misled the Investigator into bad_deployment diagnoses on the live server.
+                    # Restoring the demo baseline is a fault reset, not a release. It is recorded
+                    # as a 'deployment' event of kind 'restore' (never as a deployments row, so it
+                    # is no rollback target) and the analyzer ignores it as a bad-deployment signal.
+                    # Unlabelled it misled the Investigator into bad_deployment diagnoses live.
                     self._recreate(c, self.baseline_tag)
+                    self.db.record_deployment_event(DEPLOY_SERVICE, self.baseline_tag, tag, "restore")
                     recreated.append(c.name)
                     continue
             c.reload()

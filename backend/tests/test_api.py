@@ -648,7 +648,8 @@ def test_deployments_rows_are_mirrored_into_events():
     [ev] = db.query("SELECT * FROM events")
     assert (ev["ts"], ev["service"], ev["type"]) == (123.0, "orders-api", "deployment")
     import json
-    assert json.loads(ev["detail"]) == {"deployment_id": dep, "image_tag": "faulty", "previous_tag": "latest"}
+    assert json.loads(ev["detail"]) == {"deployment_id": dep, "image_tag": "faulty",
+                                        "previous_tag": "latest", "kind": "deploy"}
     db.insert("incidents", {"state": "open", "created_ts": 1.0})  # other tables are not mirrored
     assert len(db.query("SELECT * FROM events")) == 1
 
@@ -675,6 +676,22 @@ async def test_fault_injector_and_executor_deployments_reach_events():
     ApprovalService(db, audit, settings).approve(ap.id, "alice")
     res = await ex.apply(act)
     assert res.status == "executed", res.detail
-    assert len(db.query("SELECT * FROM events WHERE type='deployment'")) == 2
+    import json
+    evs = db.query("SELECT * FROM events WHERE type='deployment' ORDER BY id")
+    assert len(evs) == 2
+    d0, d1 = (json.loads(e["detail"]) for e in evs)
+    assert (d0["kind"], d0["image_tag"], d0["previous_tag"]) == ("deploy", "faulty", "latest")
+    assert (d1["kind"], d1["image_tag"], d1["previous_tag"]) == ("rollback", "latest", "faulty")
+    assert len(db.query("SELECT * FROM deployments")) == 2
+
+    # a reset restores the baseline: one 'restore' event, no deployments row
+    await inj.inject("bad_deployment")
+    n_rows = len(db.query("SELECT * FROM deployments"))
+    await inj.reset()
+    restores = [json.loads(e["detail"]) for e in db.query("SELECT * FROM events WHERE type='deployment'")
+                if json.loads(e["detail"])["kind"] == "restore"]
+    assert len(restores) == 1
+    assert (restores[0]["image_tag"], restores[0]["previous_tag"]) == ("latest", "faulty")
+    assert len(db.query("SELECT * FROM deployments")) == n_rows
 
 

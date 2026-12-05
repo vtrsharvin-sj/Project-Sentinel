@@ -29,6 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import audit as audit_events
+from . import proof as proof_module
 from . import reports as reports_module
 from .approvals import ApprovalNotFound, ApprovalStateError
 from .auth import AuthDependencies, Operator, make_dependencies, websocket_token
@@ -538,6 +539,27 @@ def create_app(container: AppContainer) -> FastAPI:
             return PlainTextResponse(reports_module.render_markdown(report),
                                      media_type="text/markdown; charset=utf-8")
         return Response(reports_module.to_json(report), media_type="application/json")
+
+    def proof_document(incident_id: int) -> dict[str, Any]:
+        incident_row(incident_id)
+        pm = getattr(c, "postmortem", None)
+        try:
+            return proof_module.build_proof(
+                c.db, c.audit, incident_id,
+                manual_baseline_seconds=float(c.settings.manual_baseline_seconds),
+                runbooks=pm.list_runbooks if pm is not None else None, now=c.clock())
+        except reports_module.IncidentNotFound:
+            raise HTTPException(status_code=404, detail=f"incident {incident_id} not found") from None
+
+    @api.get("/incidents/{incident_id}/proof")
+    def incident_proof(incident_id: int, format: str = Query("json", pattern="^(md|json)$"),
+                       _: Optional[Operator] = Depends(optional_operator)) -> Response:
+        """The whole story of one incident: evidence, decision, safeguards, action, metrics, result."""
+        doc = proof_document(incident_id)
+        if format == "md":
+            return PlainTextResponse(proof_module.render_proof_markdown(doc),
+                                     media_type="text/markdown; charset=utf-8")
+        return JSONResponse(doc)
 
     @api.get("/incidents/{incident_id}/review")
     async def incident_review(incident_id: int, _: Optional[Operator] = Depends(optional_operator)

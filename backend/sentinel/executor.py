@@ -337,7 +337,8 @@ class Executor:
         for extra in old_nets[1:]:
             self._docker.networks.get(extra).connect(self._docker.containers.get(service))
         self._db.insert("deployments", {"service": service, "image_tag": previous,
-                                        "previous_tag": current_tag, "ts": time.time()})
+                                        "previous_tag": current_tag, "ts": time.time(),
+                                        "kind": "rollback"})
         return f"rolled back '{service}' from {current_ref} to {new_ref}"
 
     def _isolate(self, action: RecoveryAction) -> str:

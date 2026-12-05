@@ -14,6 +14,10 @@ import time
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
+DEPLOY_KIND_DEPLOY = "deploy"
+DEPLOY_KIND_ROLLBACK = "rollback"
+DEPLOY_KIND_RESTORE = "restore"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS metric_samples (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -180,22 +184,39 @@ class Database:
 
     def insert(self, table: str, row: dict[str, Any]) -> int:
         _check_ident(table)
+        kind = None
+        if table == "deployments" and "kind" in row:
+            # 'kind' is not a column: it only labels the mirrored event (deploy|rollback|restore)
+            row = dict(row)
+            kind = row.pop("kind")
         cols = list(row)
         for c in cols:
             _check_ident(c)
         sql = f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})"
         row_id = self.execute(sql, [row[c] for c in cols])
         if table == "deployments":
-            self._mirror_deployment(row_id, row)
+            self._mirror_deployment(row_id, row, kind or DEPLOY_KIND_DEPLOY)
         return row_id
 
-    def _mirror_deployment(self, deployment_id: int, row: dict[str, Any]) -> None:
+    def _mirror_deployment(self, deployment_id: int, row: dict[str, Any], kind: str) -> None:
         """Mirror a deployments row into events (type 'deployment') for the rule-based analyzer."""
         self.insert_event(
             row.get("ts") if row.get("ts") is not None else time.time(),
             row.get("service", ""), "deployment",
             {"deployment_id": deployment_id, "image_tag": row.get("image_tag"),
-             "previous_tag": row.get("previous_tag")},
+             "previous_tag": row.get("previous_tag"), "kind": kind},
+        )
+
+    def record_deployment_event(self, service: str, image_tag: Optional[str], previous_tag: Optional[str],
+                                kind: str, ts: Optional[float] = None) -> int:
+        """Record a 'deployment' event only (no deployments row, so it never becomes a rollback target).
+
+        Used for a baseline restore (kind 'restore') and out-of-band image changes seen by the
+        Collector (kind 'deploy').
+        """
+        return self.insert_event(
+            ts if ts is not None else time.time(), service, "deployment",
+            {"image_tag": image_tag, "previous_tag": previous_tag, "kind": kind},
         )
 
     def update(self, table: str, row_id: int, values: dict[str, Any]) -> None:
