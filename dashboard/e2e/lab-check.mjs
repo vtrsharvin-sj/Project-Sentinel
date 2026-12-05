@@ -63,6 +63,8 @@ await page.getByRole('button', { name: 'Start', exact: true }).click()
 const t0 = Date.now()
 await page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /Finish/.test(x.textContent || '')); return b && b.disabled }, null, { timeout: 180000 })
 console.log(`built-in scenario finished in ${Math.round((Date.now() - t0) / 1000)} s`)
+await page.locator('.chart-box').first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
+await page.waitForTimeout(400)
 await shot('run-finished')
 
 // 2. AI second opinion (rerun to the detection point so the button is available again)
