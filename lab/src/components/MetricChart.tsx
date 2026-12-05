@@ -69,7 +69,7 @@ function MetricChartBase({ series, metric, markers, downtime, highlight, compact
         <LineChart data={rows} margin={{ top: 14, right: 12, bottom: 0, left: compact ? -14 : -6 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
           <XAxis dataKey="t" type="number" domain={[0, Math.max(maxT, 60)]} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} tickFormatter={(v: number) => `${v}s`} allowDecimals={false} />
-          <YAxis domain={domainFor(metric)} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} width={compact ? 44 : 52} tickFormatter={(v: number) => (metric === 'error_rate' ? `${(v * 100).toFixed(0)}%` : metric === 'cache_hit_ratio' ? `${(v * 100).toFixed(0)}%` : String(Math.round(v)))} />
+          <YAxis domain={domainFor(metric)} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} width={compact ? 44 : 52} tickFormatter={(v: number) => (metric === 'error_rate' || metric === 'cache_hit_ratio' ? `${+(v * 100).toFixed(1)}%` : String(Math.round(v)))} />
           <Tooltip
             contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }}
             labelFormatter={(v) => `second ${v}`}
@@ -78,11 +78,12 @@ function MetricChartBase({ series, metric, markers, downtime, highlight, compact
           {downtime.map(([a, b], i) => (
             <ReferenceArea key={`d${i}`} x1={a} x2={b + 1} fill="var(--color-critical)" fillOpacity={0.14} strokeOpacity={0} ifOverflow="hidden" />
           ))}
-          {MARKER_STYLE.map(({ key, label, color }) => {
+          {MARKER_STYLE.map(({ key, label, color }, idx) => {
             const x = markers[key as keyof ChartMarkers]
             if (x === null || x === undefined || x > maxT) return null
+            // Each marker label sits one row lower than the previous one, so close-by markers never overprint.
             return (
-              <ReferenceLine key={key} x={x} stroke={color} strokeDasharray="4 3" strokeWidth={1.5} label={compact ? undefined : { value: label, position: key === 'onsetT' ? 'insideTopLeft' : 'insideTopRight', fill: color, fontSize: 10 }} />
+              <ReferenceLine key={key} x={x} stroke={color} strokeDasharray="4 3" strokeWidth={1.5} label={compact ? undefined : { value: label, position: key === 'onsetT' ? 'insideTopLeft' : 'insideTopRight', fill: color, fontSize: 10, dy: idx * 12 }} />
             )
           })}
           {services.map((s) => (

@@ -14,7 +14,7 @@ export function RecoveryChart({ stats }: { stats: ScenarioStats[] }) {
           <ComposedChart data={data} margin={{ top: 10, right: 8, bottom: 6, left: -8 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }} interval={0} angle={-25} textAnchor="end" height={64} />
-            <YAxis yAxisId="l" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} width={44} label={{ value: 'seconds', angle: -90, position: 'insideLeft', fontSize: 11, fill: 'var(--color-text-muted)' }} />
+            <YAxis yAxisId="l" tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} width={44} unit=" s" />
             <YAxis yAxisId="r" orientation="right" domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} width={40} unit="%" />
             <Tooltip contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }} />
             <Legend wrapperStyle={{ fontSize: 12 }} />

@@ -194,7 +194,7 @@ export function DocsPage() {
                     <tr key={t}>
                       <th scope="row">{d.label}</th>
                       <td style={{ whiteSpace: 'normal', minWidth: 240 }}>{d.summary}</td>
-                      <td>{Object.entries(d.remedies).map(([a, r]) => `${a}${r === 'mitigates' ? ' (softens)' : ''}`).join(', ')}</td>
+                      <td style={{ whiteSpace: 'normal', minWidth: 130 }}>{Object.entries(d.remedies).map(([a, r]) => `${a}${r === 'mitigates' ? ' (softens)' : ''}`).join(', ')}</td>
                       <td>{d.mirrorsReal ? 'yes' : 'no, Lab only'}</td>
                     </tr>
                   )

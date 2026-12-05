@@ -9,7 +9,7 @@ Internal engineering note for the public Sentinel Lab sandbox proxy (`backend/se
 - Auth: `Authorization: Bearer <key>`.
 - Request body: `model`, `input` (string), optional `instructions` (system prompt), `max_output_tokens`, `temperature`, `store`. The proxy sends `store: false`.
 - Response: JSON with `status` (`completed`, `failed`, `incomplete`, ...), `output_text` (the assistant text, already joined by the server), `output` (items), `usage` and `error`.
-- Probe model: `stack/glm-5-3-flash-1` (a reasoning-capable flash model).
+- Probe model: set through `ADAPTION_MODEL` in the git-ignored `.env` (a reasoning-capable model; the id is not kept in the repository).
 
 ## Probe results (one run, three calls, local machine)
 

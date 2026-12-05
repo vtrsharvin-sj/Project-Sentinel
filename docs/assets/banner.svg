@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-labelledby="t d">
+  <title id="t">Project Sentinel: Don't just monitor systems. Make them resilient.</title>
+  <desc id="d">Project Sentinel logo and wordmark on a dark background, with a pulse line that spikes at a fault and returns to normal after Sentinel detects, fixes and verifies.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.6" stop-color="#111a38"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93c5fd"/>
+      <stop offset="1" stop-color="#c4b5fd"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset="0.12" stop-color="#60a5fa" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="340" rx="18" fill="url(#bg)"/>
+  <!-- faint grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04">
+    <path d="M0 85H1280M0 170H1280M0 255H1280"/>
+    <path d="M160 0V340M320 0V340M480 0V340M640 0V340M800 0V340M960 0V340M1120 0V340"/>
+  </g>
+
+  <!-- pulse line: normal, fault spike, detect, fix, verified -->
+  <g transform="translate(0,0)">
+    <path d="M760 292 H830 L852 292 L880 150 L906 312 L930 262 L952 292 H1000 L1020 292 L1030 292 C1060 292 1070 282 1100 282 H1240" fill="none" stroke="url(#fade)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">
+      <line x1="880" y1="150" x2="880" y2="300" stroke="#f87171" stroke-dasharray="4 4" opacity="0.8"/>
+      <line x1="940" y1="205" x2="940" y2="300" stroke="#fbbf24" stroke-dasharray="4 4" opacity="0.8"/>
+      <line x1="1000" y1="240" x2="1000" y2="300" stroke="#60a5fa" stroke-dasharray="4 4" opacity="0.8"/>
+      <line x1="1090" y1="240" x2="1090" y2="300" stroke="#34d399" stroke-dasharray="4 4" opacity="0.8"/>
+      <text x="880" y="138" fill="#fca5a5" text-anchor="middle">fault</text>
+      <text x="940" y="196" fill="#fcd34d" text-anchor="middle">detected</text>
+      <text x="1000" y="232" fill="#93c5fd" text-anchor="middle">fixed</text>
+      <text x="1090" y="232" fill="#6ee7b7" text-anchor="middle">verified</text>
+    </g>
+  </g>
+
+  <!-- logo mark -->
+  <g transform="translate(64,62) scale(1.55)">
+    <path d="M48 5 L86 18 V46 C86 68 70 83 48 91 C26 83 10 68 10 46 V18 Z" fill="url(#g)"/>
+    <path d="M48 11 L80 22 V46 C80 64 67 77 48 84.5 C29 77 16 64 16 46 V22 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M22 50 H35 L41 33 L50 67 L57 46 L60 50 H74" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="74" cy="50" r="4.5" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <!-- wordmark -->
+  <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="236" y="120" font-size="64" font-weight="800" fill="url(#word)" letter-spacing="-1">Project Sentinel</text>
+    <text x="238" y="165" font-size="25" font-weight="500" fill="#e2e8f0">Don't just monitor systems. Make them resilient.</text>
+    <text x="238" y="205" font-size="17" fill="#94a3b8">AI-powered autonomous operations for containerized services.</text>
+  </g>
+
+  <!-- stage chips -->
+  <g font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600">
+    <rect x="238" y="232" width="78" height="30" rx="15" fill="#1d4ed8" fill-opacity="0.35" stroke="#60a5fa" stroke-opacity="0.6"/>
+    <text x="277" y="252" text-anchor="middle" fill="#bfdbfe">Detect</text>
+    <rect x="326" y="232" width="92" height="30" rx="15" fill="#6d28d9" fill-opacity="0.35" stroke="#a78bfa" stroke-opacity="0.6"/>
+    <text x="372" y="252" text-anchor="middle" fill="#ddd6fe">Diagnose</text>
+    <rect x="428" y="232" width="104" height="30" rx="15" fill="#b45309" fill-opacity="0.3" stroke="#fbbf24" stroke-opacity="0.6"/>
+    <text x="480" y="252" text-anchor="middle" fill="#fde68a">Act safely</text>
+    <rect x="542" y="232" width="78" height="30" rx="15" fill="#047857" fill-opacity="0.35" stroke="#34d399" stroke-opacity="0.6"/>
+    <text x="581" y="252" text-anchor="middle" fill="#a7f3d0">Verify</text>
+    <rect x="630" y="232" width="78" height="30" rx="15" fill="#334155" fill-opacity="0.6" stroke="#94a3b8" stroke-opacity="0.6"/>
+    <text x="669" y="252" text-anchor="middle" fill="#e2e8f0">Learn</text>
+  </g>
+</svg>
