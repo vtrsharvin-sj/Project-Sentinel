@@ -57,7 +57,8 @@ for line in open(f, encoding="utf-8"):
     if not line:
         continue
     r = json.loads(line)
-    if r.get("label") == label and r.get("scenario") == scen and r.get("path") == path and r.get("outcome") != "setup_failed":
+    if (r.get("label") == label and r.get("scenario") == scen and r.get("path") == path
+            and r.get("outcome") != "setup_failed" and not r.get("interference")):
         n += 1
 print(n)
 PY

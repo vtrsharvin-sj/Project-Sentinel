@@ -58,9 +58,43 @@ def pct(n: int, d: int) -> str:
     return "-" if d == 0 else f"{100.0 * n / d:.0f} %"
 
 
+def valid(r: dict[str, Any]) -> bool:
+    """A run that measured Sentinel: the setup succeeded and nobody else injected or reset meanwhile."""
+    return r.get("outcome") != "setup_failed" and not r.get("interference")
+
+
 def select(rows: Sequence[dict[str, Any]], label: str, scenario: str, path: str) -> list[dict[str, Any]]:
     return [r for r in rows if r.get("label") == label and r.get("scenario") == scenario
-            and r.get("path") == path and r.get("outcome") != "setup_failed"]
+            and r.get("path") == path and valid(r)]
+
+
+def excluded_table(rows: Sequence[dict[str, Any]], label: str) -> list[str]:
+    out = ["| Run | Why it is not counted |", "| --- | --- |"]
+    n = 0
+    for r in rows:
+        if r.get("label") != label or valid(r):
+            continue
+        n += 1
+        why = (r.get("error") if r.get("outcome") == "setup_failed"
+               else "interference: " + ", ".join(r.get("interference") or []))
+        out.append(f"| {r['scenario']}/{r['path']} #{r['run']} | {str(why)[:200]} |")
+    return out if n else []
+
+
+CSV_FIELDS = ("label", "scenario", "path", "run", "started_at", "incident_id", "outcome", "source",
+              "detect_s", "diagnose_s", "decide_s", "act_s", "verify_s", "record_s", "ttr_s", "wall_s",
+              "setup_s", "settle_s", "action", "independent_healthy", "independent_failed",
+              "escalation_reason", "interference", "error")
+
+
+def write_csv(rows: Sequence[dict[str, Any]], path: Path) -> None:
+    import csv
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(CSV_FIELDS)
+        for r in rows:
+            w.writerow(["; ".join(map(str, r.get(k) or [])) if isinstance(r.get(k), list) else r.get(k)
+                        for k in CSV_FIELDS])
 
 
 def summary_table(rows: Sequence[dict[str, Any]], label: str, path: str) -> list[str]:
@@ -134,7 +168,7 @@ def exceptions(rows: Sequence[dict[str, Any]], label: str) -> list[str]:
            "| --- | ---: | --- | --- | ---: | --- | --- |"]
     n = 0
     for r in rows:
-        if r.get("label") != label:
+        if r.get("label") != label or not valid(r):
             continue
         slow = r.get("outcome") == "resolved" and (r.get("ttr_s") or 0) > SLOW_SECONDS
         if is_success(r) and not slow:
@@ -150,7 +184,7 @@ def exceptions(rows: Sequence[dict[str, Any]], label: str) -> list[str]:
 
 
 def counts(rows: Sequence[dict[str, Any]], label: str) -> tuple[int, int]:
-    rs = [r for r in rows if r.get("label") == label and r.get("outcome") != "setup_failed"]
+    rs = [r for r in rows if r.get("label") == label and valid(r)]
     return len([r for r in rs if is_success(r)]), len(rs)
 
 
@@ -182,7 +216,7 @@ def build(rows: Sequence[dict[str, Any]], label: str, before: Optional[str]) -> 
              "HTTP requests through the gateway) found the stack healthy at the end. "
              f"Manual response baseline: {BASELINE:.0f} s.", "",
              f"**Overall: {ok}/{total} runs recovered and verified healthy ({pct(ok, total)}).**", ""]
-    lines += ["## LLM path (Nemotron on NVIDIA NIM), automatic approval only for bad_deployment", ""]
+    lines += ["## LLM path (hosted large language model), automatic approval only for bad_deployment", ""]
     lines += summary_table(rows, label, "llm") + ["", "Median seconds per stage (successful runs):", ""]
     lines += stage_table(rows, label, "llm") + [""]
     if any(select(rows, label, sc, "rule") for sc in SCENARIOS):
@@ -201,6 +235,11 @@ def build(rows: Sequence[dict[str, Any]], label: str, before: Optional[str]) -> 
             bexc = exceptions(rows, before)
             if bexc:
                 lines += [f"Failures, escalations and slow runs in the `{before}` batch:", ""] + bexc + [""]
+    for lab in [label] + ([before] if before else []):
+        ex = excluded_table(rows, lab)
+        if ex:
+            lines += [f"Records of batch `{lab}` not counted above (setup failed or another demo ran "
+                      "at the same time; the batch script repeats such runs):", ""] + ex + [""]
     if FINDINGS.exists():
         lines += [FINDINGS.read_text(encoding="utf-8").strip(), ""]
     return "\n".join(lines)
@@ -217,6 +256,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     before = args.before if any(r.get("label") == args.before for r in rows) and args.before != args.label else None
     text = build(rows, args.label, before)
     Path(args.out).write_text(text + "\n", encoding="utf-8")
+    write_csv(rows, Path(args.data).with_suffix(".csv"))
     ok, total = counts(rows, args.label)
     print(f"wrote {args.out}: {ok}/{total} successful runs in batch '{args.label}'")
     return 0

@@ -87,6 +87,28 @@ def validate_proposal(proposal: Any, known_services: Collection[str], scalable: 
     return None
 
 
+def scale_before_restart(proposal: Any, category: str, attempted: Iterable[Any]) -> Optional[str]:
+    """Reject ``scale`` as a first response when the category's escalation order starts with restart.
+
+    A CPU or memory hog lives inside the container, so a replica does not remove it, and the
+    follow-up restart then waits out the cool-down (about 60 s lost). Scale stays available once a
+    restart of the same target has been tried. Returns a rejection reason or None.
+    """
+    if isinstance(proposal, Mapping):
+        atype, target = proposal.get("action_type", proposal.get("type")), proposal.get("target")
+    else:
+        atype, target = getattr(proposal, "action_type", None), getattr(proposal, "target", None)
+    atype = str(getattr(atype, "value", atype))
+    if atype != "scale":
+        return None
+    order = rb.escalation_order(category)
+    if "restart" not in order or "scale" not in order or order.index("restart") > order.index("scale"):
+        return None
+    if ("restart", str(target)) in attempted_pairs(attempted):
+        return None
+    return f"'scale' on '{target}' before a restart: restart is the first response for {category}"
+
+
 # -- planner ----------------------------------------------------------------
 
 class Planner:
@@ -114,6 +136,8 @@ class Planner:
             proposal = await self._ask_llm(iid, report, attempted, known, scalable, similar, notes)
             if proposal is not None:
                 reason = validate_proposal(proposal, known, scalable, attempted)
+                if reason is None:
+                    reason = scale_before_restart(proposal, report.category.value, attempted)
                 if reason is None:
                     action = self._build(iid, proposal.action_type.value, proposal.target,
                                          proposal.reason, SOURCE_LLM, attempted)

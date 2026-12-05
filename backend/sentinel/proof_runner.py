@@ -49,6 +49,27 @@ CORE_SERVICES = ("gateway", "orders-api", "postgres", "redis")
 CPU_LIMIT_PERCENT = 50.0        # orders-api idles at 5-15 %; a hog burns a full core
 MEMORY_LIMIT_FRACTION = 0.7     # of the container memory limit
 PROBE_REQUESTS = 5
+BACKEND_URL = os.environ.get("PROOF_BACKEND_URL", "http://127.0.0.1:8000")
+
+
+def foreign_injections(entries: Sequence[dict[str, Any]]) -> list[str]:
+    """Fault injections or resets inside a run window that the run did not make itself.
+
+    ``entries`` are the ``fault_injected`` audit rows of the window (oldest first). A run makes
+    exactly one reset followed by one injection; anything else (for example a demo started from
+    the dashboard meanwhile, which resets and injects too) is interference, reported as
+    ``"<scenario> by <operator>"``.
+    """
+    own = {"reset": 1, "fault": 1}
+    out = []
+    for e in entries:
+        scen = (e.get("payload") or {}).get("scenario")
+        kind = "reset" if scen == "reset" else "fault"
+        if own[kind] > 0 and (kind == "reset" or own["reset"] == 0):
+            own[kind] -= 1
+            continue
+        out.append(f"{scen} by {e.get('operator')}")
+    return out
 
 
 # ----------------------------------------------------------------------------- pure helpers
@@ -83,7 +104,9 @@ def independent_verdict(snapshot: dict[str, Any]) -> dict[str, Any]:
     api = containers.get("orders-api") or {}
     checks["orders-api on baseline image"] = api.get("tag") == "latest" and not api.get("faulty_env")
     checks["no scale-out replicas left"] = not snapshot.get("replicas")
-    checks["no active fault flag"] = not any((snapshot.get("active_faults") or {}).values())
+    # /metrics always reports {"cpu_hog": 0, "memory_hog_mb": 0, "latency_ms": 0} when idle: judge the numbers.
+    checks["no active fault flag"] = not any(
+        v for faults in (snapshot.get("active_faults") or {}).values() for v in (faults or {}).values())
     cpu = snapshot.get("cpu_percent")
     checks[f"orders-api cpu below {CPU_LIMIT_PERCENT:.0f} %"] = cpu is not None and cpu < CPU_LIMIT_PERCENT
     mem = snapshot.get("memory_fraction")
@@ -209,6 +232,14 @@ class Prober:
                         "p95_ms": round(sorted(latencies)[-1], 1)}
         return snap
 
+    async def live_demo_running(self) -> bool:
+        """True while the live backend's own demo runner (dashboard "Run demo") is busy."""
+        try:
+            r = await self.http.get(f"{BACKEND_URL}/api/demo/status", timeout=5)
+            return bool((r.json() or {}).get("running"))
+        except Exception:  # noqa: BLE001
+            return False  # status unknown: the in-window interference check still catches overlaps
+
     async def verdict(self) -> dict[str, Any]:
         snap = await self.snapshot()
         v = independent_verdict(snap)
@@ -267,7 +298,11 @@ class ProofDriver:
             alerts = self._active_alerts()
             verdict = await self.prober.verdict()
             ok_stack = verdict["healthy"]
-            if not open_ids and not alerts and ok_stack:
+            busy = await self.prober.live_demo_running()
+            if busy:
+                stable = 0
+                why = "a demo started from the dashboard is running"
+            elif not open_ids and not alerts and ok_stack:
                 stable += 1
                 if stable >= 2:
                     return True, ""
@@ -341,10 +376,23 @@ class ProofDriver:
             verdict = await self.prober.verdict()
         settle = self._clock() - t_settle
         actions, sources, reason = self._facts(result.get("incident_id"))
-        return run_record(scenario=scenario, path=path, label=self.label, index=index, result=result,
-                          actions=actions, plan_sources=sources, escalation_reason=reason,
-                          independent=verdict, wall_seconds=wall, setup_seconds=setup,
-                          settle_seconds=settle, started_at=started, error=error)
+        rec = run_record(scenario=scenario, path=path, label=self.label, index=index, result=result,
+                         actions=actions, plan_sources=sources, escalation_reason=reason,
+                         independent=verdict, wall_seconds=wall, setup_seconds=setup,
+                         settle_seconds=settle, started_at=started, error=error)
+        rec["interference"] = self._interference(started - 1.0, self._clock())
+        return rec
+
+    def _interference(self, since: float, until: float) -> list[str]:
+        try:
+            rows = self.runner.db.query(
+                "SELECT ts, operator, payload_json FROM audit_log WHERE type=? AND ts>=? AND ts<=? ORDER BY ts",
+                (audit_events.FAULT_INJECTED, since, until))
+        except Exception:  # noqa: BLE001
+            log.exception("interference query failed")
+            return ["interference check failed"]
+        entries = [{"operator": r["operator"], "payload": json.loads(r["payload_json"] or "{}")} for r in rows]
+        return foreign_injections(entries)
 
     async def run_many(self, scenario: str, path: str, runs: int, first_index: int = 1) -> list[dict[str, Any]]:
         out = []

@@ -37,6 +37,26 @@ def test_each_defect_is_reported():
     assert any("cpu" in f for f in failed) and any("GET /api/orders" in f for f in failed)
 
 
+def test_idle_fault_counters_of_zero_are_not_an_active_fault():
+    """Regression: live /metrics reports zero counters when idle; that made every setup fail."""
+    idle = {"cpu_hog": 0, "memory_hog_mb": 0, "latency_ms": 0}
+    assert pr.independent_verdict(healthy_snapshot(active_faults={"orders-api": idle, "gateway": dict(idle)}))["healthy"]
+    busy = dict(idle, latency_ms=800)
+    v = pr.independent_verdict(healthy_snapshot(active_faults={"orders-api": busy, "gateway": dict(idle)}))
+    assert "no active fault flag" in v["failed"]
+    unreachable = {"orders-api": {"unreachable": True}, "gateway": dict(idle)}
+    assert not pr.independent_verdict(healthy_snapshot(active_faults=unreachable))["healthy"]
+
+
+def test_foreign_injections_flags_only_what_the_run_did_not_do():
+    e = lambda scen, op="demo": {"operator": op, "payload": {"scenario": scen}}  # noqa: E731
+    assert pr.foreign_injections([e("reset"), e("cpu_hog")]) == []
+    # a dashboard demo meanwhile: its own reset and injection
+    assert pr.foreign_injections([e("reset"), e("cpu_hog"), e("reset"), e("cpu_hog")]) == [
+        "reset by demo", "cpu_hog by demo"]
+    assert pr.foreign_injections([e("reset"), e("latency", "user_x"), e("cpu_hog")]) == ["cpu_hog by demo"]
+
+
 def test_unknown_cpu_reading_is_not_treated_as_healthy():
     assert not pr.independent_verdict(healthy_snapshot(cpu_percent=None))["healthy"]
 
@@ -104,6 +124,9 @@ class FakeProber:
     async def verdict(self):
         return {"healthy": self.healthy, "failed": [] if self.healthy else ["orders-api healthy"],
                 "snapshot": {}}
+
+    async def live_demo_running(self):
+        return False
 
 
 def make_driver(result, *, healthy=True, delay=0.0, hard=5.0, quiet=0.2):

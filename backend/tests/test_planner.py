@@ -68,15 +68,37 @@ def test_constants():
 
 
 async def test_valid_llm_proposal(env):
-    llm = FakeLLM(plan_json("scale"))
+    llm = FakeLLM(plan_json("restart"))
     a = await planner(env, llm, FakeKnowledge()).plan({"id": None}, make_report(), [])
-    assert (a.type, a.target, a.params["source"]) == ("scale", "orders-api", "llm")
+    assert (a.type, a.target, a.params["source"]) == ("restart", "orders-api", "llm")
     assert a.reason == "because"
     # successful similar incident is in context, unsuccessful one is not
     ctx = llm.calls[0]
     assert "similar_successful_incidents" in ctx and '"restart"' in ctx and "unresolved" not in ctx
     entries = env[0].query(type=PLANNER_DECISION)
     assert len(entries) == 1 and entries[0]["payload"]["source"] == "llm"
+
+
+async def test_scale_first_for_cpu_hog_is_replaced_by_restart(env):
+    """Regression (task 19.1): the LLM chose scale first, then the restart waited out the cool-down."""
+    a = await planner(env, FakeLLM(plan_json("scale"))).plan({}, make_report(), [])
+    assert (a.type, a.params["source"]) == ("restart", "rule_based")
+    notes = env[0].query(type=PLANNER_DECISION)[0]["payload"]["notes"]
+    assert any("before a restart" in n for n in notes)
+
+
+async def test_scale_allowed_after_restart_was_tried(env):
+    a = await planner(env, FakeLLM(plan_json("scale"))).plan({}, make_report(), [("restart", "orders-api")])
+    assert (a.type, a.params["source"]) == ("scale", "llm")
+
+
+def test_scale_before_restart_only_for_restart_first_categories():
+    from sentinel.planner import scale_before_restart as sbr
+    p = {"action_type": "scale", "target": "orders-api"}
+    assert sbr(p, "cpu_saturation", []) is not None
+    assert sbr(p, "cpu_saturation", [("restart", "orders-api")]) is None
+    assert sbr({"action_type": "restart", "target": "orders-api"}, "cpu_saturation", []) is None
+    assert sbr(p, "bad_deployment", []) is None  # rollback-first order does not include scale
 
 
 async def test_not_allowlisted_falls_back(env):

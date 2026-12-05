@@ -670,6 +670,30 @@ async def test_autoscaler_hook_applies_scale_actions_through_executor():
     e.db.close()
 
 
+async def test_autoscaler_skips_service_with_open_incident():
+    """Regression (task 19.1): an autoscaler scale-out during a CPU hog incident put the
+    incident's restart into the 60 s cool-down and left a replica behind."""
+    e = build()
+
+    class StubAutoscaler:
+        def evaluate(self):
+            return [{"type": "scale", "target": "orders-api", "reason": "cpu high", "source": "autoscaler",
+                     "direction": "scale_up", "params": {"replicas": 2, "from_replicas": 1}}]
+
+        def set_replicas(self, service, count):
+            pass
+
+    e.pipe.autoscaler = StubAutoscaler()
+    iid = e.db.insert("incidents", {"state": "investigating", "created_ts": 1.0, "root_candidate": None})
+    e.db.insert("alerts", {"incident_id": iid, "service": "orders-api", "metric": "cpu_percent",
+                           "state": "active", "first_ts": 1.0, "last_ts": 1.0})
+    assert await e.pipe.tick("autoscaler") == []
+    assert not any(c[0] == "run" for c in e.docker.calls)
+    e.db.update("incidents", iid, {"state": "resolved"})
+    assert [r.status for r in await e.pipe.tick("autoscaler")] == ["executed"]
+    e.db.close()
+
+
 async def test_retention_hook_purges_old_samples(env):
     old = env.clock.now - 48 * 3600
     env.db.insert_metric_sample(old, "gateway", "cpu_percent", 1.0)

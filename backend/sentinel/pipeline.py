@@ -220,6 +220,19 @@ class IncidentPipeline:
         row = self._row(iid)
         return row["state"] if row else None
 
+    def _services_in_open_incidents(self) -> set[str]:
+        """Services alerting in, or named as root candidate of, an incident that is not finished."""
+        try:
+            rows = self.db.query(
+                "SELECT DISTINCT a.service AS s FROM alerts a JOIN incidents i ON a.incident_id = i.id "
+                "WHERE i.state NOT IN ('resolved','escalated') "
+                "UNION SELECT root_candidate AS s FROM incidents "
+                "WHERE state NOT IN ('resolved','escalated') AND root_candidate IS NOT NULL")
+        except Exception:  # noqa: BLE001
+            log.exception("open incident lookup failed")
+            return set()
+        return {r["s"] for r in rows if r["s"]}
+
     def _alert_rows(self, iid: int) -> list[dict[str, Any]]:
         return self.db.query("SELECT * FROM alerts WHERE incident_id=? ORDER BY id", (iid,))
 
@@ -824,8 +837,15 @@ class IncidentPipeline:
     async def _tick_autoscaler(self) -> list[Any]:
         """Hand the Autoscaler's scale decisions to the Executor (which applies the Safeguards)."""
         decisions = await asyncio.to_thread(self.autoscaler.evaluate)
+        busy = self._services_in_open_incidents() if decisions else set()
         results = []
         for d in decisions:
+            if d.get("target") in busy:
+                # Incident response owns this service right now. A demand-based scale-out here
+                # would not remove a fault inside the container (a CPU hog makes the demand) and
+                # would put the incident's own recovery action into the target's cool-down.
+                log.info("autoscaler: %s skipped for %s (open incident)", d.get("direction"), d.get("target"))
+                continue
             params = {**(d.get("params") or {}), "source": d.get("source", "autoscaler"),
                       "direction": d.get("direction", "scale_up")}  # Executor normalises
             action = RecoveryAction(type=d.get("type", "scale"), target=d["target"],
