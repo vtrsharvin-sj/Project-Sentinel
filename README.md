@@ -1,5 +1,23 @@
 # Project Sentinel
 
+Sentinel is a watchful assistant for the services that run your app. It notices when something breaks, works out why, fixes common problems on its own and asks you first before anything risky. Every step is written down so you can see what happened. You use it from a web page, and you do not need to know Docker or operations to try it.
+
+## Use it in 2 minutes
+
+1. **Open the URL:** https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech
+2. **Sign in** with your account (the page asks you to).
+3. **Click "Try it now"** on the Home page (or "Try a demo" at the top of any page), then confirm. A harmless test problem is added to the demo app only, never real systems. About a minute later the page shows how fast Sentinel fixed it and what to look at next.
+
+The in-app **Guide** page explains the screens, the colours and the safety rules in plain words.
+
+### If something looks wrong
+
+- **The page does not load.** The server goes to sleep when idle. Open an SSH session to wake it (see [docs/demo-walkthrough.md](docs/demo-walkthrough.md)), wait a minute and reload.
+- **Sign-in fails or the page is blank.** The web address must be listed as an allowed origin in the Clerk dashboard, and the dashboard must be built with `VITE_CLERK_PUBLISHABLE_KEY`.
+- **No data or empty charts.** Services need up to about 3 minutes after a start to report. After the server wakes up, a gap in the charts is normal. If it stays empty, check `docker compose ps`.
+
+## Technical overview
+
 Project Sentinel is an autonomous operations system for containerized services. It collects metrics and logs, detects anomalies, groups alerts into incidents using a service dependency graph, finds the root cause with an LLM (with a rule-based fallback), carries out a recovery action inside strict safeguards, verifies that the service recovered, and records everything in an append-only audit log. A React dashboard shows the whole lifecycle and lets an Operator approve sensitive actions.
 
 It was built for the HackHere TRIVORA 2026 "Project Sentinel" problem statement. The source PDF was not in the workspace while the specification was written, so the section numbers below come from the agreed scope summary in `.kiro/specs/project-sentinel/requirements.md`.

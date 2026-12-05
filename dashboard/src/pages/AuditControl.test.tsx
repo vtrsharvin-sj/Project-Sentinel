@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AuditTable, { filterAudit } from '../components/AuditTable'
 import Control from './Control'
+import { ToastViewport } from '../components/ui'
 
 afterEach(() => {
   cleanup()
@@ -38,9 +39,9 @@ describe('control fault injection', () => {
       return new Response(JSON.stringify({}), { status: 200 })
     })
     vi.stubGlobal('fetch', fetchMock)
-    render(<Control />)
+    render(<><Control /><ToastViewport /></>)
 
-    fireEvent.click(screen.getByText('crash'))
+    fireEvent.click(screen.getByText('Crash a service'))
     expect(fetchMock.mock.calls.some(([u]) => u === '/api/faults')).toBe(false)
     fireEvent.click(screen.getByText('Confirm'))
 

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, request } from '../api'
 import { StateView, useFetch } from '../components/InsightShared'
+import { Button, Card, ConfirmDialog, Icons, PageHeader, StatusPill, toast } from '../components/ui'
 
 export const FAULT_SCENARIOS = [
   'cpu_hog',
@@ -10,6 +11,16 @@ export const FAULT_SCENARIOS = [
   'database_failure',
   'bad_deployment',
 ] as const
+
+/** Plain-language names for fault scenarios; the technical name stays in the tooltip. */
+export const FAULT_LABELS: Record<string, string> = {
+  cpu_hog: 'Overload the processor',
+  memory_hog: 'Use up memory',
+  latency: 'Make it slow',
+  crash: 'Crash a service',
+  database_failure: 'Break the database',
+  bad_deployment: 'Ship a bad release',
+}
 
 interface ConfigView {
   settings?: Record<string, string>
@@ -27,18 +38,13 @@ interface HealthView {
   llm?: { status?: string; mode?: string; model?: string | null }
 }
 
-interface Toast {
-  id: number
-  kind: 'ok' | 'error'
-  text: string
-}
-
 type Pending = { kind: 'fault'; scenario: string } | { kind: 'reset' } | null
 
 function Status({ value }: { value?: string }) {
   const v = value ?? 'unknown'
-  const tone = v === 'ok' ? 'ok' : v === 'unknown' || v === 'unavailable' ? 'warn' : 'danger'
-  return <span className={`chip tone-${tone}`}><span className="dot" />{v}</span>
+  const tone = v === 'ok' ? 'healthy' : v === 'unknown' || v === 'unavailable' ? 'warning' : 'critical'
+  const text = v === 'ok' ? 'ok' : v
+  return <StatusPill tone={tone} label={text} />
 }
 
 export default function Control() {
@@ -46,18 +52,11 @@ export default function Control() {
   const health = useFetch(() => api.health() as Promise<HealthView>, [])
   const [pending, setPending] = useState<Pending>(null)
   const [busy, setBusy] = useState(false)
-  const [toasts, setToasts] = useState<Toast[]>([])
   const [cfg, setCfg] = useState<ConfigView | null>(null)
 
   useEffect(() => {
     if (config.data) setCfg(config.data)
   }, [config.data])
-
-  const toast = useCallback((kind: Toast['kind'], text: string) => {
-    const id = Date.now() + Math.random()
-    setToasts((t) => [...t, { id, kind, text }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000)
-  }, [])
 
   const confirm = async () => {
     if (!pending) return
@@ -68,13 +67,13 @@ export default function Control() {
           method: 'POST',
           body: { scenario: pending.scenario },
         })
-        toast('ok', `Injected ${r.scenario ?? pending.scenario} on ${r.target ?? 'target'}`)
+        toast.success(`Injected ${r.scenario ?? pending.scenario} on ${r.target ?? 'target'}. Watch Incidents to see Sentinel respond.`)
       } else {
         await request('/faults/reset', { method: 'POST' })
-        toast('ok', 'Environment reset to baseline')
+        toast.success('Environment reset to baseline')
       }
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'Request failed')
+      toast.error(e instanceof Error ? e.message : 'Request failed')
     } finally {
       setBusy(false)
       setPending(null)
@@ -85,49 +84,55 @@ export default function Control() {
     try {
       const next = await request<ConfigView>(path, { method: 'PUT', body: { enabled } })
       setCfg(next)
-      toast('ok', `${label} ${enabled ? 'enabled' : 'disabled'}`)
+      toast.success(`${label} ${enabled ? 'enabled' : 'disabled'}`)
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'Request failed')
+      toast.error(e instanceof Error ? e.message : 'Request failed')
     }
   }
 
-  const label = pending?.kind === 'fault' ? `inject ${pending.scenario}` : 'reset to baseline'
+  const dialogTitle =
+    pending?.kind === 'fault' ? `${FAULT_LABELS[pending.scenario] ?? pending.scenario}?` : 'Put everything back to normal?'
+  const dialogText =
+    pending?.kind === 'fault'
+      ? `This will deliberately break part of the demo environment (${pending.scenario}) so you can watch Sentinel respond. Only managed demo services are affected.`
+      : 'This undoes any test faults and returns the demo environment to its starting state.'
 
   return (
     <div>
-      <h1 className="page-title">Control</h1>
+      <PageHeader
+        icon={Icons.SlidersHorizontal}
+        title="Control panel"
+        description="Break the demo environment on purpose, switch safety settings, and check that Sentinel's own parts are healthy."
+      />
 
       <div className="grid-2">
-        <section className="card">
-          <h2>Fault injection</h2>
-          <p className="muted small">Demo-environment faults. Only managed services are affected.</p>
+        <Card title="Test faults">
+          <p className="muted small">Pick a problem to cause in the demo environment. Only managed services are affected.</p>
           <div className="btn-grid">
             {FAULT_SCENARIOS.map((s) => (
-              <button key={s} className="btn danger" disabled={busy} onClick={() => setPending({ kind: 'fault', scenario: s })}>
-                {s}
-              </button>
+              <Button
+                key={s}
+                variant="danger"
+                disabled={busy}
+                title={`Technical name: ${s}`}
+                onClick={() => setPending({ kind: 'fault', scenario: s })}
+              >
+                {FAULT_LABELS[s]}
+              </Button>
             ))}
-            <button className="btn ghost" disabled={busy} onClick={() => setPending({ kind: 'reset' })}>
+            <Button variant="secondary" disabled={busy} onClick={() => setPending({ kind: 'reset' })}>
               Reset to baseline
-            </button>
+            </Button>
           </div>
-          {pending && (
-            <div className="confirm" role="alertdialog" aria-label="Confirm action">
-              <span>Are you sure you want to {label}?</span>
-              <button className="btn danger" disabled={busy} onClick={confirm}>Confirm</button>
-              <button className="btn ghost" disabled={busy} onClick={() => setPending(null)}>Cancel</button>
-            </div>
-          )}
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>Safeguards and LLM</h2>
+        <Card title="Safety and AI settings">
           <StateView state={{ ...config, data: cfg }} empty="No configuration available.">
             {(c) => (
               <div className="stack">
                 <label className="toggle-row">
                   <span>
-                    Dry-run mode <span className="muted small">(record actions, change nothing)</span>
+                    Practice mode (dry-run) <span className="muted small">Sentinel records what it would do but changes nothing</span>
                   </span>
                   <input
                     type="checkbox"
@@ -138,9 +143,11 @@ export default function Control() {
                     onChange={(e) => void toggle('/config/dry-run', e.target.checked, 'Dry-run')}
                   />
                 </label>
-                {c.dry_run_toggle_enabled === false && <p className="muted small">Dry-run toggle is disabled by configuration.</p>}
+                {c.dry_run_toggle_enabled === false && <p className="muted small">Practice mode can't be changed here because of how Sentinel is configured.</p>}
                 <label className="toggle-row">
-                  <span>LLM enabled</span>
+                  <span>
+                    AI explanations (LLM) <span className="muted small">Uses an AI model to explain problems</span>
+                  </span>
                   <input
                     type="checkbox"
                     role="switch"
@@ -151,33 +158,31 @@ export default function Control() {
                   />
                 </label>
                 <div className="kv">
-                  <span className="muted">Availability</span>
+                  <span className="muted">Reachable</span>
                   <Status value={c.llm?.available ? 'ok' : 'unavailable'} />
                   <span className="muted">Model</span>
                   <span>{c.llm?.model ?? '—'}</span>
-                  <span className="muted">Source</span>
-                  <span>{c.llm?.available && c.llm?.llm_enabled && !c.rule_based_mode ? 'llm' : 'rule_based'}</span>
+                  <span className="muted">Answers come from</span>
+                  <span>{c.llm?.available && c.llm?.llm_enabled && !c.rule_based_mode ? 'AI model' : 'Built-in rules'}</span>
                 </div>
               </div>
             )}
           </StateView>
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>System health</h2>
+        <Card title="System health">
           <StateView state={health} empty="No health data.">
             {(h) => (
               <div className="kv">
                 <span className="muted">Database</span><Status value={h.database?.status} />
                 <span className="muted">Docker</span><Status value={h.docker?.status} />
-                <span className="muted">LLM</span><Status value={h.llm?.status} />
+                <span className="muted">AI (LLM)</span><Status value={h.llm?.status} />
               </div>
             )}
           </StateView>
-        </section>
+        </Card>
 
-        <section className="card">
-          <h2>Configuration (secrets masked)</h2>
+        <Card title="Settings (secrets hidden)">
           <StateView state={{ ...config, data: cfg }} isEmpty={(c) => !c.settings || Object.keys(c.settings).length === 0}
             empty="No settings reported.">
             {(c) => (
@@ -193,14 +198,21 @@ export default function Control() {
               </table>
             )}
           </StateView>
-        </section>
+        </Card>
       </div>
 
-      <div className="toasts" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast toast-${t.kind}`} role="status">{t.text}</div>
-        ))}
-      </div>
+      {pending && (
+        <ConfirmDialog
+          title={dialogTitle}
+          message={dialogText}
+          confirmLabel="Confirm"
+          danger={pending.kind === 'fault'}
+          busy={busy}
+          onConfirm={() => void confirm()}
+          onCancel={() => setPending(null)}
+          label="Confirm action"
+        />
+      )}
     </div>
   )
 }

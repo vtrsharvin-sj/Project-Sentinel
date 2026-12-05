@@ -1,4 +1,5 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Skeleton } from './ui/Skeleton'
 import { fetchMetrics, usePolling, type MetricDef, type MetricSampleDto, type WindowId } from '../dashboardData'
 
 export interface ChartPoint {
@@ -54,7 +55,7 @@ export default function MetricChart({ service, metric, window, markers = [], hei
       </div>
       <div className="metric-chart-body" style={{ height }}>
         {loading && !data ? (
-          <div className="empty-state muted">Loading…</div>
+          <div className="empty-state muted" role="status"><Skeleton height="100%" /></div>
         ) : error && !data ? (
           <div className="empty-state error-text">{error}</div>
         ) : points.length === 0 ? (
@@ -62,20 +63,20 @@ export default function MetricChart({ service, metric, window, markers = [], hei
         ) : (
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <LineChart data={points} margin={{ top: 6, right: 8, bottom: 0, left: -18 }}>
-              <CartesianGrid stroke="#243049" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="ts"
                 type="number"
                 scale="time"
                 domain={['dataMin', 'dataMax']}
                 tickFormatter={fmtTime}
-                stroke="#8b97b1"
+                stroke="var(--color-text-muted)"
                 fontSize={10}
                 minTickGap={40}
               />
-              <YAxis stroke="#8b97b1" fontSize={10} domain={[0, 'auto']} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={10} domain={[0, 'auto']} />
               <Tooltip
-                contentStyle={{ background: '#111826', border: '1px solid #243049', borderRadius: 8 }}
+                contentStyle={{ background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-border)', borderRadius: 8 }}
                 labelFormatter={(v) => fmtTime(Number(v))}
                 formatter={(v) => [`${Number(v).toFixed(2)}${metric.unit}`, metric.label]}
               />
@@ -103,3 +104,4 @@ export default function MetricChart({ service, metric, window, markers = [], hei
     </div>
   )
 }
+

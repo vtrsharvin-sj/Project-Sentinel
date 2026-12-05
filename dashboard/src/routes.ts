@@ -8,6 +8,8 @@ import Control from './pages/Control'
 import Demo from './pages/Demo'
 import Copilot from './pages/Copilot'
 import Reliability from './pages/Reliability'
+import Approvals from './pages/Approvals'
+import Guide from './pages/Guide'
 
 export interface RouteDef {
   path: string
@@ -15,15 +17,17 @@ export interface RouteDef {
   element: ComponentType
 }
 
+/** Routes below the shell. Home lives at the index route '/' (see App.tsx). */
 export const routes: RouteDef[] = [
-  { path: 'overview', label: 'Overview', element: Overview },
+  { path: 'overview', label: 'Services', element: Overview },
+  { path: 'dependency-map', label: 'Dependency map', element: DependencyMap },
   { path: 'incidents', label: 'Incidents', element: Incidents },
-  { path: 'dependency-map', label: 'Dependency Map', element: DependencyMap },
-  { path: 'insights', label: 'Insights', element: Insights },
-  { path: 'audit', label: 'Audit', element: Audit },
-  { path: 'control', label: 'Control', element: Control },
-  { path: 'demo', label: 'Demo', element: Demo },
+  { path: 'approvals', label: 'Approvals', element: Approvals },
   { path: 'reliability', label: 'Reliability', element: Reliability },
-  { path: 'copilot', label: 'Copilot', element: Copilot },
+  { path: 'insights', label: 'Insights', element: Insights },
+  { path: 'audit', label: 'Audit log', element: Audit },
+  { path: 'demo', label: 'Demo', element: Demo },
+  { path: 'copilot', label: 'Ask Sentinel', element: Copilot },
+  { path: 'control', label: 'Control panel', element: Control },
+  { path: 'guide', label: 'Guide', element: Guide },
 ]
-

@@ -4,6 +4,7 @@ import { api } from '../api'
 import AuditTable, { filterAudit } from '../components/AuditTable'
 import type { AuditEntry } from '../components/AuditTable'
 import { StateView, useFetch } from '../components/InsightShared'
+import { Button, Icons, PageHeader } from '../components/ui'
 import { useStore } from '../store'
 
 export default function Audit() {
@@ -32,7 +33,11 @@ export default function Audit() {
 
   return (
     <div>
-      <h1 className="page-title">Audit log</h1>
+      <PageHeader
+        icon={Icons.ScrollText}
+        title="Audit log"
+        description="A permanent record of everything Sentinel noticed and did, so you can always check what happened and why."
+      />
       {entryId && (
         <p className="muted">
           Showing audit entry {entryId}. <Link to="/audit">Show all entries</Link>
@@ -63,7 +68,7 @@ export default function Audit() {
           Live tail
         </label>
         {live && <span className="chip conn-connected"><span className="dot" />live</span>}
-        <button className="btn ghost" onClick={state.reload}>Refresh</button>
+        <Button variant="secondary" onClick={state.reload} loading={state.loading && state.data !== null}>Refresh</Button>
       </div>
       <div className="card">
         <StateView state={{ ...state, data: state.data === null ? null : entries }} isEmpty={(d) => d.length === 0}

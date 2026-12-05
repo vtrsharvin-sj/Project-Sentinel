@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import Button from './ui/Button'
+import { LoadingBlock } from './ui/Skeleton'
 
 export interface FetchState<T> {
   data: T | null
@@ -52,14 +54,14 @@ export function StateView<T>({
   empty: string
   children: (d: T) => ReactNode
 }) {
-  if (state.loading && state.data === null) return <div className="state-box muted" role="status">Loading…</div>
+  if (state.loading && state.data === null) return <LoadingBlock />
   if (state.error && state.data === null)
     return (
       <div className="state-box error-text" role="alert">
         {state.error}{' '}
-        <button className="btn ghost" onClick={state.reload}>
+        <Button variant="secondary" size="sm" onClick={state.reload}>
           Retry
-        </button>
+        </Button>
       </div>
     )
   if (state.data === null || (isEmpty ? isEmpty(state.data) : false))

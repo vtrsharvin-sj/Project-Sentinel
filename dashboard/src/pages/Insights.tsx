@@ -6,14 +6,15 @@ import {
   PredictionsPanel,
   RunbooksPanel,
 } from '../components/InsightPanels'
+import { Icons, PageHeader } from '../components/ui'
 import { useStore } from '../store'
 
 const TABS = [
-  { id: 'predictions', label: 'Predictions' },
+  { id: 'predictions', label: 'Early warnings' },
   { id: 'logs', label: 'Log patterns' },
-  { id: 'cost', label: 'Cost optimization' },
-  { id: 'runbooks', label: 'Runbooks' },
-  { id: 'knowledge', label: 'Knowledge base' },
+  { id: 'cost', label: 'Save money' },
+  { id: 'runbooks', label: 'Fix guides' },
+  { id: 'knowledge', label: 'Past incidents' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -24,8 +25,12 @@ export default function Insights() {
 
   return (
     <div>
-      <h1 className="page-title">Insights</h1>
-      <div className="tabs" role="tablist">
+      <PageHeader
+        icon={Icons.Lightbulb}
+        title="Insights"
+        description="Early warnings, patterns in your logs, ways to save money and step-by-step fixes Sentinel knows."
+      />
+      <div className="tabs" role="tablist" aria-label="Insight categories">
         {TABS.map((t) => (
           <button
             key={t.id}

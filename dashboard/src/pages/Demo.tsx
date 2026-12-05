@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import type { DemoAutostartState } from '../components/TryIt'
 import ComparisonBars from '../components/ComparisonBars'
 import PipelineStages from '../components/PipelineStages'
 import {
   DEFAULT_SEQUENCE,
+  DEMO_FLOW,
+  SCENARIO_CARDS,
   SCENARIO_INFO,
+  flowStep,
+  plainResult,
   fmtSeconds,
   scenarioTitle,
   type DemoResult,
   type DemoStatus,
 } from '../demo'
 import { useStore } from '../store'
+import { Button, Icons, PageHeader } from '../components/ui'
 
 interface Detail {
   rootCause: string | null
@@ -209,6 +216,22 @@ export default function Demo() {
     }
   }
 
+  // One-click "Try it": the confirmation dialog navigates here with the scenario to start.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const autostarted = useRef(false)
+  const autostart = (location.state as DemoAutostartState | null)?.autostart
+  useEffect(() => {
+    if (!autostart || autostarted.current) return
+    autostarted.current = true
+    navigate(location.pathname, { replace: true, state: null })
+    void start([autostart])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autostart])
+
+  const step = flowStep(running, !!finished)
+  const incidentLink = finished?.incident_id ?? status.incident_id ?? null
+
   const done = sequence.map((n) => results[n]).filter(Boolean) as DemoResult[]
   const finishedAll = done.length === sequence.length && !running
   const resolved = done.filter((r) => r.ttr != null)
@@ -217,7 +240,7 @@ export default function Demo() {
   return (
     <section className="demo">
       <div className="demo-head">
-        <h2 className="demo-title">Judge demo</h2>
+        <PageHeader icon={Icons.Play} title="Demo" description="Sentinel breaks a service on purpose, then diagnoses and fixes it while you watch. Press Run full demo to start." />
         <div className="demo-controls">
           <select
             className="demo-select"
@@ -232,18 +255,69 @@ export default function Demo() {
               </option>
             ))}
           </select>
-          <button className="btn demo-btn" disabled={busy || running} onClick={() => void start([selected])}>
+          <Button variant="secondary" className="demo-btn" disabled={busy || running} onClick={() => void start([selected])}>
             Run scenario
-          </button>
-          <button className="btn demo-btn demo-btn-primary" disabled={busy || running} onClick={() => void start(sequence)}>
+          </Button>
+          <Button className="demo-btn demo-btn-primary" disabled={busy || running} loading={busy && !running} onClick={() => void start(sequence)}>
             Run full demo
-          </button>
-          <button className="btn demo-btn demo-btn-ghost" disabled={running && !busy} onClick={() => void reset()}>
+          </Button>
+          <Button variant="ghost" className="demo-btn demo-btn-ghost" disabled={running && !busy} onClick={() => void reset()}>
             Reset environment
-          </button>
+          </Button>
         </div>
       </div>
       {error && <p className="error-text demo-error">{error}</p>}
+
+      <ol className="flow-steps" aria-label="Demo steps" data-testid="flow-steps">
+        {DEMO_FLOW.map((f) => (
+          <li
+            key={f.n}
+            className={`flow-step${step === f.n ? ' current' : step > f.n ? ' past' : ''}`}
+            aria-current={step === f.n ? 'step' : undefined}
+          >
+            <b>Step {f.n}/{DEMO_FLOW.length}: {f.title}</b>
+            <span>{f.body}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="scenario-grid" data-testid="scenario-cards">
+        {SCENARIO_CARDS.map((c) => (
+          <div key={c.id} className={`card scenario-card${selected === c.id ? ' selected' : ''}`}>
+            <h3>{c.title}</h3>
+            <p><strong>What you will see:</strong> {c.see}</p>
+            <span className="scenario-meta">{c.duration}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy || running}
+              onClick={() => {
+                setSelected(c.id)
+                void start([c.id])
+              }}
+            >
+              Run this
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      {finished && !running && (
+        <div className="card whats-next" data-testid="demo-done">
+          <p className="plain-result" data-testid="plain-result">{plainResult(finished)}</p>
+          <h3>What next?</h3>
+          <ul>
+            {incidentLink != null && (
+              <li><Link to={`/incidents/${incidentLink}`}>See the problem story: what happened and why</Link></li>
+            )}
+            <li><Link to="/reliability">Look at reliability</Link></li>
+            <li><Link to="/copilot">Ask Sentinel a question</Link></li>
+            {incidentLink != null && (
+              <li><Link to={`/incidents/${incidentLink}`}>Read the post-incident review</Link></li>
+            )}
+          </ul>
+        </div>
+      )}
 
       <ul className="demo-seq" aria-label="Demo sequence">
         {sequence.map((n, i) => {
@@ -303,12 +377,12 @@ export default function Demo() {
             <p className="muted">Affected dependents: {impact.dependents.join(', ')}</p>
           )}
           <div className="demo-approval-actions">
-            <button className="btn demo-btn demo-btn-ok" disabled={!pendingApproval || deciding} onClick={() => void decide(true)}>
+            <Button className="demo-btn demo-btn-ok" disabled={!pendingApproval} loading={deciding} onClick={() => void decide(true)}>
               Approve
-            </button>
-            <button className="btn demo-btn demo-btn-bad" disabled={!pendingApproval || deciding} onClick={() => void decide(false)}>
+            </Button>
+            <Button className="demo-btn demo-btn-bad" disabled={!pendingApproval} loading={deciding} onClick={() => void decide(false)}>
               Reject
-            </button>
+            </Button>
           </div>
         </div>
       )}

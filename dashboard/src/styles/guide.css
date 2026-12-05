@@ -1,0 +1,42 @@
+/* Try-it entry, demo scenario cards and guide page (task 18.4). Tokens only. */
+.try-hero {
+  display: flex; gap: var(--space-4); align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: var(--space-5); border-radius: var(--radius-lg);
+  background: var(--color-info-soft); border: 1px solid var(--color-info);
+}
+.try-hero h2 { font-size: var(--text-xl); margin: 0 0 var(--space-1); line-height: var(--leading-tight); }
+.try-hero p { margin: 0; color: var(--color-text-muted); max-width: 60ch; }
+.topbar-try { display: inline-flex; }
+@media (max-width: 720px) { .topbar-try { display: none; } }
+
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--space-3); margin: var(--space-4) 0; }
+.scenario-card { display: flex; flex-direction: column; gap: var(--space-2); }
+.scenario-card h3 { margin: 0; font-size: var(--text-md); }
+.scenario-card p { margin: 0; color: var(--color-text-muted); flex: 1; }
+.scenario-card .scenario-meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.scenario-card.selected { border-color: var(--color-info); }
+
+.flow-steps { display: flex; gap: var(--space-3); flex-wrap: wrap; list-style: none; padding: 0; margin: var(--space-4) 0; }
+.flow-step {
+  flex: 1 1 180px; padding: var(--space-3); border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); background: var(--color-surface); opacity: 0.7;
+}
+.flow-step.current { opacity: 1; border-color: var(--color-info); box-shadow: var(--shadow-sm); }
+.flow-step.past { opacity: 1; border-color: var(--color-healthy); }
+.flow-step b { display: block; }
+.flow-step span { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+.plain-result {
+  font-size: var(--text-lg); font-weight: 600; margin: 0 0 var(--space-3);
+}
+.whats-next ul { margin: 0; padding-left: var(--space-5); }
+.guide-section { margin-bottom: var(--space-5); }
+.guide-howto h3 { margin: 0 0 var(--space-1); font-size: var(--text-md); }
+.guide-howto ol { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+.colour-key { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
+.colour-key li { display: flex; gap: var(--space-2); align-items: center; }
+.colour-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.colour-dot.healthy { background: var(--color-healthy); }
+.colour-dot.warning { background: var(--color-warning); }
+.colour-dot.critical { background: var(--color-critical); }
+.colour-dot.info { background: var(--color-info); }

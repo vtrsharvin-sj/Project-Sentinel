@@ -54,9 +54,9 @@ export default function EscalationBanner() {
       {pending.map((i) => (
         <div key={String(i.id)} className="escalation-row">
           <strong>
-            <Link to={`/incidents/${i.id}`}>Incident #{String(i.id)}</Link> escalated
+            <Link to={`/incidents/${i.id}`}>Incident #{String(i.id)}</Link> needs a human
           </strong>
-          <span className="muted">{i.summary ?? 'Operator attention required.'}</span>
+          <span className="muted">Sentinel could not fix this by itself. Please take a look.</span>
           <button className="btn btn-danger" disabled={busy === String(i.id)} onClick={() => void ack(i.id)}>
             Acknowledge
           </button>

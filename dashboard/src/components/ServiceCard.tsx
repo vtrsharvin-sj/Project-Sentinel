@@ -16,13 +16,13 @@ export default function ServiceCard({ service, selected, onSelect }: Props) {
   const status = normalizeHealth(service.status)
   const m = metricsOf(service)
   const open = Number((service as { open_incidents?: unknown }).open_incidents ?? 0)
-  const stats: [string, string][] = [
-    ['CPU', fmtNum(m.cpu_percent, 1, '%')],
-    ['Memory', fmtNum(m.memory_percent, 1, '%')],
-    ['Req rate', fmtNum(m.request_rate, 1, '/s')],
-    ['p95', fmtNum(m.p95_latency_ms, 0, ' ms')],
-    ['Errors', fmtError(m.error_rate)],
-    ['Restarts', fmtNum(m.restart_count, 0)],
+  const stats: [string, string, string][] = [
+    ['CPU', fmtNum(m.cpu_percent, 1, '%'), 'How busy the processor is'],
+    ['Memory', fmtNum(m.memory_percent, 1, '%'), 'How much memory is in use'],
+    ['Requests', fmtNum(m.request_rate, 1, '/s'), 'Requests handled per second'],
+    ['Slowness', fmtNum(m.p95_latency_ms, 0, ' ms'), 'p95 latency: 95 out of 100 requests are faster than this'],
+    ['Errors', fmtError(m.error_rate), 'Share of requests that failed'],
+    ['Restarts', fmtNum(m.restart_count, 0), 'How many times the service has restarted'],
   ]
   return (
     <button
@@ -32,14 +32,14 @@ export default function ServiceCard({ service, selected, onSelect }: Props) {
       data-testid={`service-card-${service.name}`}
     >
       <div className="service-card-head">
-        <span className={`status-dot status-${status}`} />
+        <span className={`status-dot status-${status}`} aria-hidden="true" />
         <span className="service-name">{service.name}</span>
         <span className={`chip status-chip status-${status}`}>{status}</span>
       </div>
       <dl className="service-stats">
-        {stats.map(([k, v]) => (
+        {stats.map(([k, v, hint]) => (
           <div key={k}>
-            <dt>{k}</dt>
+            <dt title={hint}>{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}

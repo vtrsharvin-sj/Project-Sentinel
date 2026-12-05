@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../api'
 import ChatMessage, { ChatEntry } from '../components/ChatMessage'
+import { Button, EmptyState, Icons, PageHeader } from '../components/ui'
 
 export const SUGGESTED_QUESTIONS = [
   'Why is orders-api slow?',
@@ -34,7 +35,7 @@ export default function Copilot() {
     } catch (err) {
       const msg =
         err instanceof ApiError && err.status === 503
-          ? 'The Copilot is not available right now.'
+          ? 'Ask Sentinel is not available right now.'
           : err instanceof Error
             ? err.message
             : 'Request failed'
@@ -51,7 +52,11 @@ export default function Copilot() {
 
   return (
     <div className="copilot-page">
-      <h2 className="page-title">Copilot</h2>
+      <PageHeader
+        icon={Icons.Bot}
+        title="Ask Sentinel"
+        description="Ask a question about your services in plain English and get an answer with links to the evidence."
+      />
       <div className="readonly-notice" role="note">
         Read-only assistant. It can look up services, incidents and audit records but cannot take actions.
         To act on an incident, use the approval workflow.
@@ -59,12 +64,17 @@ export default function Copilot() {
       <div className="card chat-panel">
         <div className="chat-history" aria-live="polite">
           {entries.length === 0 && (
-            <div className="muted chat-empty">Ask a question about your services, or pick one below.</div>
+            <EmptyState
+              icon={Icons.Sparkles}
+              title="Ask anything about your services"
+              description="Type a question below, or pick one of the examples. Sentinel can look things up but never changes anything."
+              compact
+            />
           )}
           {entries.map((e) => (
             <ChatMessage key={e.id} entry={e} />
           ))}
-          {busy && <div className="muted chat-thinking">Thinking…</div>}
+          {busy && <div className="muted chat-thinking" role="status">Thinking…</div>}
           <div ref={endRef} />
         </div>
         <div className="chat-suggestions">
@@ -83,9 +93,9 @@ export default function Copilot() {
             aria-label="Question"
             onChange={(e) => setInput(e.target.value)}
           />
-          <button className="btn" type="submit" disabled={busy || !input.trim()}>
+          <Button type="submit" loading={busy} disabled={!input.trim()}>
             Ask
-          </button>
+          </Button>
         </form>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import Gauge, { GaugeTone } from '../components/Gauge'
 import ScoreDial from '../components/ScoreDial'
+import { Button, Card, EmptyState, Icons, PageHeader, SkeletonGrid } from '../components/ui'
 import { useStore } from '../store'
 
 export interface SloRow {
@@ -161,18 +162,22 @@ export default function Reliability() {
 
   return (
     <div className="reliability-page">
-      <div className="page-head">
-        <h2 className="page-title">Reliability</h2>
-        <button className="btn" onClick={() => void load()} disabled={loading}>
-          Refresh
-        </button>
-      </div>
+      <PageHeader
+        icon={Icons.Gauge}
+        title="Reliability"
+        description="How dependable your services are, measured against the goals (SLOs) you set, and how much time Sentinel saves."
+        actions={
+          <Button variant="secondary" onClick={() => void load()} loading={loading}>
+            Refresh
+          </Button>
+        }
+      />
       {error && (
         <div className="error-banner" role="alert">
           {error}
         </div>
       )}
-      {loading && !slos && !error && <div className="muted">Loading reliability data…</div>}
+      {loading && !slos && !error && <SkeletonGrid count={2} label="Loading reliability data…" />}
       {score && (
         <div className="reliability-top">
           <div className="card dial-card">
@@ -183,7 +188,15 @@ export default function Reliability() {
         </div>
       )}
       {slos && slos.length === 0 && (
-        <div className="card muted">No SLO data yet. Samples appear once services report health and latency.</div>
+        <Card>
+          <EmptyState
+            icon={Icons.Gauge}
+            title="No reliability data yet"
+            description="Scores appear once your services have reported their health and speed for a little while."
+            actionLabel="Check Services"
+            actionTo="/overview"
+          />
+        </Card>
       )}
       <div className="slo-grid">
         {[...byService.entries()].map(([svc, rows]) => (

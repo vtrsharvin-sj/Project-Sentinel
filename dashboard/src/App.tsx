@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { setTokenProvider } from './api'
 import { createAppRealtime, refreshAll } from './realtime'
 import Layout from './components/Layout'
+import Home from './pages/Home'
 import IncidentDetail from './pages/IncidentDetail'
 import { routes } from './routes'
 
@@ -28,12 +29,12 @@ function Authenticated() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Navigate to="/overview" replace />} />
+        <Route index element={<Home />} />
         {routes.map((r) => (
           <Route key={r.path} path={r.path} element={<r.element />} />
         ))}
         <Route path="incidents/:id" element={<IncidentDetail />} />
-        <Route path="*" element={<Navigate to="/overview" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )
@@ -58,4 +59,5 @@ export default function App() {
     </>
   )
 }
+
 

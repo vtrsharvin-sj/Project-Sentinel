@@ -11,6 +11,37 @@ function disruptionText(p: ImpactPreview): string {
   return d.description || d.kind || 'Unknown'
 }
 
+const IMPACT_VERBS: Record<string, string> = {
+  restart: 'Restarting',
+  rollback: 'Rolling back',
+  scale: 'Scaling',
+  scale_up: 'Scaling up',
+  scale_down: 'Scaling down',
+}
+
+/** One plain sentence about what approving will do, e.g. "Restarting will interrupt gateway for about 10 s". */
+export function plainImpact(p: ImpactPreview): string | null {
+  const verb = IMPACT_VERBS[(p.action_type ?? '').toLowerCase()] ?? 'This action'
+  const target = p.target || 'the service'
+  const d = p.disruption
+  const lo = d?.min_seconds
+  const hi = d?.max_seconds
+  const secs =
+    typeof hi === 'number' && typeof lo === 'number' && lo !== hi && lo < hi
+      ? `${Math.round(lo)}-${Math.round(hi)}`
+      : typeof (hi ?? lo) === 'number'
+        ? String(Math.round((hi ?? lo) as number))
+        : null
+  const deps = p.dependents ?? []
+  const depText = deps.length ? ` and may briefly affect ${deps.join(', ')}` : ''
+  if (secs !== null && Number(secs.split('-').pop()) > 0) {
+    return `${verb} will interrupt ${target} for about ${secs} s${depText}.`
+  }
+  // The backend description is already shown in the details below.
+  if (d?.description) return null
+  return `${verb} should not interrupt ${target}${depText}.`
+}
+
 export function ImpactPreviewView({ preview }: { preview: ImpactPreview }) {
   const dependents = preview.dependents ?? []
   const radius = Math.max(0, Math.min(100, preview.blast_radius ?? 0))
@@ -102,6 +133,7 @@ export default function ApprovalCard({
       </div>
       {preview ? (
         <>
+          {plainImpact(preview) && <p className="impact-plain">{plainImpact(preview)}</p>}
           {preview.text && <p className="muted">{preview.text}</p>}
           <ImpactPreviewView preview={preview} />
         </>

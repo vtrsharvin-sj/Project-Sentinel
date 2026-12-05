@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import ServiceDrawer from '../components/ServiceDrawer'
+import { EmptyState, Icons, LoadingBlock, PageHeader, StatusPill } from '../components/ui'
 import {
   HEALTH_COLORS,
   fetchGraph,
@@ -77,7 +78,7 @@ export function layoutGraph(
   }
   const edges: Edge[] = graph.edges.map((e) => {
     const failing = ['degraded', 'down'].includes(health.get(e.target) ?? '')
-    const color = failing ? HEALTH_COLORS[health.get(e.target) as HealthState] : '#3a4a6b'
+    const color = failing ? HEALTH_COLORS[health.get(e.target) as HealthState] : '#7a8aa8'
     return {
       id: `${e.source}->${e.target}`,
       source: e.source,
@@ -108,21 +109,29 @@ export default function DependencyMap() {
 
   return (
     <div className="dep-map">
-      <h1 className="page-title">Dependency Map</h1>
-      <div className="legend">
+      <PageHeader
+        icon={Icons.Network}
+        title="Dependency map"
+        description="Shows which services rely on which. If one breaks, the ones that depend on it are affected too."
+      />
+      <div className="legend" aria-label="Colour key">
         {(Object.keys(HEALTH_COLORS) as HealthState[]).map((h) => (
-          <span key={h} className="chip" style={{ color: HEALTH_COLORS[h] }}>
-            <span className="dot" /> {h}
-          </span>
+          <StatusPill key={h} tone={h === 'healthy' ? 'healthy' : h === 'degraded' ? 'warning' : h === 'down' ? 'critical' : 'neutral'} label={h} />
         ))}
       </div>
       <div className="flow-wrap card">
         {loading && !data ? (
-          <div className="empty-state muted">Loading dependency graph…</div>
+          <div style={{ padding: 16 }}><LoadingBlock label="Loading dependency graph…" lines={4} /></div>
         ) : error && !data ? (
-          <div className="empty-state error-text">{error}</div>
+          <EmptyState icon={Icons.AlertCircle} title="Couldn't load the map" description={error} />
         ) : !layout || layout.nodes.length === 0 ? (
-          <div className="empty-state muted">No services in the dependency graph.</div>
+          <EmptyState
+            icon={Icons.Network}
+            title="No services to draw yet"
+            description="Once services report in, you'll see how they connect here."
+            actionLabel="Go to Services"
+            actionTo="/overview"
+          />
         ) : (
           <ReactFlow
             nodes={layout.nodes}
@@ -134,7 +143,7 @@ export default function DependencyMap() {
             proOptions={{ hideAttribution: true }}
             onNodeClick={(_, n) => setSelected(n.id)}
           >
-            <Background color="#243049" gap={20} />
+            <Background color="var(--color-border)" gap={20} />
             <Controls showInteractive={false} />
           </ReactFlow>
         )}
@@ -143,3 +152,4 @@ export default function DependencyMap() {
     </div>
   )
 }
+

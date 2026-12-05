@@ -24,10 +24,16 @@ Do this 10 minutes before presenting.
 
 ### A. Dashboard Demo page (recommended)
 
-1. Sign in, open **Demo**.
-2. Select a scenario and run it, or run the whole sequence. The page shows the six stages (detect, diagnose, decide, act, verify, record) with live timers, the root cause with confidence and evidence, the chosen action, the total time to recovery and a bar comparing it to the manual baseline (900 s).
+**One-click start:** on **Home** press **Try it now** (or **Try a demo** in the top bar), read the confirmation and press **Yes, start the demo**. The Demo page opens and runs the first scenario, `cpu_hog` ("A service gets overloaded"), for you.
+
+1. Sign in, open **Demo**. The page shows a **Step 1/3 Break something, Step 2/3 Sentinel fixes it, Step 3/3 See the result** flow and four scenario cards. Each card has **What you will see** and a duration, and a **Run this** button:
+   - "A service gets overloaded" = `cpu_hog`
+   - "The database goes down" = `database_failure`
+   - "A bad update is released (needs your OK)" = `bad_deployment`
+   - "Without AI (basic mode)" = `rule_based`
+2. Run a card, or use **Run scenario** / **Run full demo** at the top for the whole sequence. When a run ends the page shows a plain sentence such as "Sentinel fixed it in 44 s - a person would need about 15 min" and a **What next?** card with links to the problem story, Reliability, Ask Sentinel and the post-incident review. The page shows the six stages (detect, diagnose, decide, act, verify, record) with live timers, the root cause with confidence and evidence, the chosen action, the total time to recovery and a bar comparing it to the manual baseline (900 s).
 3. For `bad_deployment` the page shows an **Operator approval required** card with the impact preview. Approve it by hand; this is the human-in-the-loop moment.
-4. Use the reset button between scenarios.
+4. Use **Reset environment** between scenarios.
 
 The sequence is: `cpu_hog`, `memory_hog`, `database_failure`, `bad_deployment`, `rule_based`. Single faults (latency, crash and the others) can also be injected from the **Control** page, which asks for confirmation.
 

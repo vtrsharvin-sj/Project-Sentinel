@@ -1,16 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import { Badge, Card, LoadingBlock, StatusPill } from '../components/ui'
 import { Link, useParams } from 'react-router-dom'
 import ApprovalCard from '../components/ApprovalCard'
-import {
-  ConfidenceMeter,
-  SeverityBar,
-  SourceChip,
-  StateChip,
-  TypeBadge,
-  formatDuration,
-  formatTime,
-} from '../components/IncidentParts'
+import { formatDuration, formatTime } from '../components/IncidentParts'
+import { Collapsible, Stepper, StoryCard } from '../components/IncidentStoryCard'
+import { buildIncidentStory, buildSteps, incidentHeadline, plainState, severityTone, severityWord } from '../incidentStory'
 import { api } from '../api'
 import { downloadReport, incidentApi } from '../incidentApi'
 import type {
@@ -25,17 +19,7 @@ import { useStore } from '../store'
 
 const EVIDENCE_KIND: Record<string, string> = { m: 'Metric', l: 'Log', e: 'Event' }
 
-function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
-  return (
-    <section className="card detail-section">
-      <div className="row between">
-        <h3>{title}</h3>
-        {aside}
-      </div>
-      {children}
-    </section>
-  )
-}
+
 
 function alertSnippet(a: IncidentAlert): string {
   const obs = a.observed != null ? Number(a.observed).toFixed(2) : '?'
@@ -179,7 +163,7 @@ export default function IncidentDetail() {
       </div>
     )
   }
-  if (!detail) return <div className="muted">Loading incident…</div>
+  if (!detail) return <LoadingBlock label="Loading incidentâ€¦" lines={5} />
 
   const inc = detail.incident
   const rc = detail.report
@@ -204,75 +188,73 @@ export default function IncidentDetail() {
     }
   }
 
+  const story = buildIncidentStory(inc, rc, detail.actions, detail.approvals, detail.verification, detail.report_source)
+  const steps = buildSteps(inc, rc, detail.actions, detail.approvals, detail.verification, detail.report_source?.created_ts)
+  const state = plainState(inc.state, { acknowledged: isAcked })
+  const sevWord = severityWord(inc.severity)
+
   return (
     <div className="incident-detail">
       <Link to="/incidents" className="muted">
-        &larr; Incidents
+        &larr; All problems
       </Link>
-      <div className="row between detail-head">
-        <div>
-          <h2 className="page-title">Incident {String(inc.id)}</h2>
-          <div className="row gap wrap">
-            <StateChip state={inc.state} />
-            <TypeBadge type={inc.type} />
-            {inc.services.map((s) => (
-              <span key={s} className="chip svc">
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="detail-meta">
-          <SeverityBar severity={inc.severity} />
-          <div className="muted">
-            Detected {formatTime(inc.created_ts)}
-            {detail.time_to_detect != null && ` · TTD ${formatDuration(detail.time_to_detect)}`}
-            {detail.time_to_recovery != null && ` · TTR ${formatDuration(detail.time_to_recovery)}`}
-          </div>
+      <div className="detail-head">
+        <h1 className="page-title">{incidentHeadline(inc)}</h1>
+        <div className="row gap wrap">
+          <Badge tone={severityTone(sevWord)}>{sevWord} severity</Badge>
+          <StatusPill status={inc.state} label={state.label} tone={state.tone} />
+          {inc.type === 'predicted' && <Badge tone="info">Early warning</Badge>}
+          {inc.services.map((s) => (
+            <span key={s} className="chip svc">
+              {s}
+            </span>
+          ))}
+          <span className="muted">
+            Incident #{String(inc.id)} Â· detected {formatTime(inc.created_ts)}
+            {detail.time_to_recovery != null && ` Â· fixed in ${formatDuration(detail.time_to_recovery)}`}
+          </span>
         </div>
       </div>
 
+      {error && <div className="error-text">{error}</div>}
+
+      <StoryCard story={story} />
+      <Stepper steps={steps} />
+
+      {pendingApprovals.length > 0 && (
+        <Card title="Your decision is needed" className="primary-action">
+          {pendingApprovals.map((a) => (
+            <ApprovalCard key={String(a.id)} approval={a} onDecided={reload} />
+          ))}
+        </Card>
+      )}
+
       {inc.state === 'escalated' && (
-        <div className="card escalation-note">
+        <Card className="primary-action escalation-note" role="alert">
           {isAcked ? (
             <span>
-              Escalation acknowledged{detail.acknowledged?.operator ? ` by ${detail.acknowledged.operator}` : ''}.
+              You have seen this{detail.acknowledged?.operator ? ` (${detail.acknowledged.operator})` : ''}. It is still
+              waiting for a human fix.
             </span>
           ) : (
             <span className="row between">
-              <span>This incident escalated and needs operator attention.</span>
+              <span>Sentinel could not fix this by itself. Please take a look, then press Acknowledge.</span>
               <button className="btn btn-danger" onClick={() => void ack()}>
                 Acknowledge
               </button>
             </span>
           )}
-        </div>
-      )}
-      {error && <div className="error-text">{error}</div>}
-      {detail.summary && <p className="muted summary">{detail.summary}</p>}
-
-      {pendingApprovals.length > 0 && (
-        <Section title="Approval required">
-          {pendingApprovals.map((a) => (
-            <ApprovalCard key={String(a.id)} approval={a} onDecided={reload} />
-          ))}
-        </Section>
+        </Card>
       )}
 
-      <div className="grid-2">
-        <Section title="Root cause" aside={<SourceChip source={detail.report_source?.source} model={detail.report_source?.model} />}>
+      <div className="detail-sections">
+        <Collapsible title="Show the evidence" hint="Alerts and the data behind the cause">
           {rc ? (
             <>
-              <p className="rc-text">{rc.root_cause}</p>
-              <div className="row gap wrap">
-                <span className="chip">{rc.category.replace(/_/g, ' ')}</span>
-                <span className="chip svc">{rc.affected_service}</span>
-                <span className="chip">Recommended: {rc.recommended_action_type}</span>
-              </div>
-              <div className="row gap conf">
-                <span className="label">Confidence</span>
-                <ConfidenceMeter value={rc.confidence} />
-              </div>
+              <p className="muted">
+                Cause category: {rc.category.replace(/_/g, ' ')} Â· service: {rc.affected_service} Â· suggested fix:{' '}
+                {rc.recommended_action_type}
+              </p>
               <h4>Cited evidence</h4>
               {rc.evidence.length === 0 ? (
                 <p className="muted">No evidence cited.</p>
@@ -289,11 +271,9 @@ export default function IncidentDetail() {
               )}
             </>
           ) : (
-            <p className="muted">Root cause analysis has not completed yet.</p>
+            <p className="muted">Sentinel has not finished working out the cause yet.</p>
           )}
-        </Section>
-
-        <Section title="Alerts">
+          <h4>Alerts that started this</h4>
           {detail.alerts.length === 0 ? (
             <p className="muted">No alerts.</p>
           ) : (
@@ -303,7 +283,7 @@ export default function IncidentDetail() {
                   <th>Service</th>
                   <th>Metric</th>
                   <th>Observed</th>
-                  <th>Baseline</th>
+                  <th>Normal</th>
                   <th>State</th>
                 </tr>
               </thead>
@@ -320,102 +300,54 @@ export default function IncidentDetail() {
               </tbody>
             </table>
           )}
-        </Section>
-      </div>
+        </Collapsible>
 
-      <Section title="Actions">
-        {detail.actions.length === 0 ? (
-          <p className="muted">No actions planned yet.</p>
-        ) : (
-          <ul className="plain">
-            {detail.actions.map((a, i) => (
-              <li key={a.id ?? i} className="action-row">
-                <strong>
-                  {a.type} {a.target}
-                </strong>
-                <span className={`chip action-${a.status}`}>{a.status}</span>
-                {a.attempt && a.attempt > 1 ? <span className="muted">attempt {a.attempt}</span> : null}
-                {a.approval_status && (
-                  <span className="muted">
-                    approval {a.approval_status}
-                    {a.approval_operator ? ` by ${a.approval_operator}` : ''}
-                  </span>
-                )}
-                {a.reason && <span className="muted">{a.reason}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {decidedApprovals.map((a) => (
-          <ApprovalCard key={String(a.id)} approval={a} />
-        ))}
-      </Section>
-
-      <div className="grid-2">
-        <Section title="Verification">
+        <Collapsible title="Show what Sentinel tried" hint="Fix attempts and whether they worked">
+          {detail.actions.length === 0 ? (
+            <p className="muted">No fixes planned yet.</p>
+          ) : (
+            <ul className="plain">
+              {detail.actions.map((a, i) => (
+                <li key={a.id ?? i} className="action-row">
+                  <strong>
+                    {a.type} {a.target}
+                  </strong>
+                  <span className={`chip action-${a.status}`}>{a.status}</span>
+                  {a.attempt && a.attempt > 1 ? <span className="muted">attempt {a.attempt}</span> : null}
+                  {a.approval_status && (
+                    <span className="muted">
+                      approval {a.approval_status}
+                      {a.approval_operator ? ` by ${a.approval_operator}` : ''}
+                    </span>
+                  )}
+                  {a.reason && <span className="muted">{a.reason}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {decidedApprovals.map((a) => (
+            <ApprovalCard key={String(a.id)} approval={a} />
+          ))}
+          <h4>Did the fix work?</h4>
           {detail.verification ? (
             <div>
               <span className={`chip ${detail.verification.passed ? 'action-succeeded' : 'action-failed'}`}>
                 {detail.verification.passed === null || detail.verification.passed === undefined
                   ? 'Inconclusive'
                   : detail.verification.passed
-                    ? 'Passed'
-                    : 'Failed'}
+                    ? 'Yes, it worked'
+                    : 'No'}
               </span>{' '}
               <span className="muted">
                 {formatTime(detail.verification.ts)} {detail.verification.detail}
               </span>
             </div>
           ) : (
-            <p className="muted">Not verified yet.</p>
+            <p className="muted">Not checked yet.</p>
           )}
-        </Section>
+        </Collapsible>
 
-        <Section title="Similar past incidents">
-          {similar.data && similar.data.length > 0 ? (
-            <ul className="plain">
-              {similar.data.map((s, i) => (
-                <li key={String(s.id ?? s.incident_id ?? i)} className="similar-row">
-                  <strong>#{String(s.incident_id ?? s.id)}</strong>
-                  <span className={`chip outcome-${s.outcome}`}>{s.outcome ?? 'unknown'}</span>
-                  <span>
-                    {s.service ? `${s.service}: ` : ''}
-                    {s.root_cause ?? s.category}
-                  </span>
-                  {s.action && <span className="muted">fix: {s.action}</span>}
-                  {s.ttr_seconds != null && <span className="muted">TTR {formatDuration(s.ttr_seconds)}</span>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">{similar.error ?? 'No similar past incidents.'}</p>
-          )}
-        </Section>
-      </div>
-
-      <div className="grid-2">
-        <Section title="Agent activity">
-          {activity.data && activity.data.length > 0 ? (
-            <ul className="timeline">
-              {activity.data.map((m) => (
-                <li key={m.id}>
-                  <span className="muted ts">{formatTime(m.ts)}</span>
-                  <span className="chip">
-                    {m.sender ?? 'agent'}
-                    {m.recipient ? ` → ${m.recipient}` : ''}
-                  </span>
-                  <span>
-                    {m.message_type.replace(/_/g, ' ')} <span className="muted">{payloadText(m.payload)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">{activity.error ?? 'No agent activity recorded.'}</p>
-          )}
-        </Section>
-
-        <Section title="Timeline">
+        <Collapsible title="Show the full timeline">
           {timeline.data && timeline.data.length > 0 ? (
             <ul className="timeline">
               {timeline.data.map((t, i) => (
@@ -431,52 +363,95 @@ export default function IncidentDetail() {
           ) : (
             <p className="muted">{timeline.error ?? 'No timeline entries.'}</p>
           )}
-        </Section>
-      </div>
+        </Collapsible>
 
-      <Section
-        title="Post-incident review"
-        aside={review.data ? <SourceChip source={review.data.source === 'llm' ? 'llm' : 'template'} model={review.data.model} /> : undefined}
-      >
-        {review.data ? (
-          <dl className="review">
-            {(
-              [
-                ['What happened', review.data.what_happened],
-                ['Impact', review.data.impact],
-                ['Root cause', review.data.root_cause],
-                ['Actions taken', review.data.actions_taken],
-                ['What worked', review.data.what_worked],
-                ["What didn't", review.data.what_didnt],
-                ['Follow-up', review.data.follow_up],
-              ] as [string, string | undefined][]
-            )
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
+        <Collapsible title="Show what each Sentinel agent did">
+          {activity.data && activity.data.length > 0 ? (
+            <ul className="timeline">
+              {activity.data.map((m) => (
+                <li key={m.id}>
+                  <span className="muted ts">{formatTime(m.ts)}</span>
+                  <span className="chip">
+                    {m.sender ?? 'agent'}
+                    {m.recipient ? ` â†’ ${m.recipient}` : ''}
+                  </span>
+                  <span>
+                    {m.message_type.replace(/_/g, ' ')} <span className="muted">{payloadText(m.payload)}</span>
+                  </span>
+                </li>
               ))}
-          </dl>
-        ) : (
-          <p className="muted">
-            {terminal ? (review.error ?? 'Generating review…') : 'Available once the incident is resolved or escalated.'}
-          </p>
-        )}
-      </Section>
+            </ul>
+          ) : (
+            <p className="muted">{activity.error ?? 'No agent activity recorded.'}</p>
+          )}
+        </Collapsible>
 
-      <Section title="Report">
-        <div className="row gap">
-          <button className="btn" onClick={() => void download('md')}>
-            Download Markdown
-          </button>
-          <button className="btn btn-ghost" onClick={() => void download('json')}>
-            Download JSON
-          </button>
-        </div>
-        {dlError && <div className="error-text">{dlError}</div>}
-      </Section>
+        <Collapsible title="Similar past problems" hint={similar.data?.length ? `${similar.data.length} found` : undefined}>
+          {similar.data && similar.data.length > 0 ? (
+            <ul className="plain">
+              {similar.data.map((s, i) => (
+                <li key={String(s.id ?? s.incident_id ?? i)} className="similar-row">
+                  <strong>#{String(s.incident_id ?? s.id)}</strong>
+                  <span className={`chip outcome-${s.outcome}`}>{s.outcome ?? 'unknown'}</span>
+                  <span>
+                    {s.service ? `${s.service}: ` : ''}
+                    {s.root_cause ?? s.category}
+                  </span>
+                  {s.action && <span className="muted">fix: {s.action}</span>}
+                  {s.ttr_seconds != null && <span className="muted">fixed in {formatDuration(s.ttr_seconds)}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">{similar.error ?? 'Nothing like this has happened before.'}</p>
+          )}
+        </Collapsible>
+
+        <Collapsible title="Show the write-up after the incident">
+          {review.data ? (
+            <dl className="review">
+              {(
+                [
+                  ['What happened', review.data.what_happened],
+                  ['Impact', review.data.impact],
+                  ['Root cause', review.data.root_cause],
+                  ['Actions taken', review.data.actions_taken],
+                  ['What worked', review.data.what_worked],
+                  ["What didn't", review.data.what_didnt],
+                  ['Follow-up', review.data.follow_up],
+                ] as [string, string | undefined][]
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+            </dl>
+          ) : (
+            <p className="muted">
+              {terminal ? (review.error ?? 'Writing the reviewâ€¦') : 'Available once the incident is fixed or handed to a human.'}
+            </p>
+          )}
+        </Collapsible>
+
+        <Collapsible title="Show the raw report and downloads">
+          {detail.summary && <p className="muted summary">{detail.summary}</p>}
+          {rc && (
+            <pre className="raw-report">{JSON.stringify({ report: rc, source: detail.report_source, status: detail.status }, null, 2)}</pre>
+          )}
+          <div className="row gap">
+            <button className="btn" onClick={() => void download('md')}>
+              Download Markdown
+            </button>
+            <button className="btn btn-ghost" onClick={() => void download('json')}>
+              Download JSON
+            </button>
+          </div>
+          {dlError && <div className="error-text">{dlError}</div>}
+        </Collapsible>
+      </div>
     </div>
   )
 }
