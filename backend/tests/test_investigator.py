@@ -131,6 +131,47 @@ async def test_llm_disabled_skips_call(env):
     assert res.source == "rule_based" and llm.calls == 0
 
 
+def _error_incident(db, now):
+    iid = db.insert("incidents", {"state": "open", "severity": 50, "created_ts": now - 30})
+    db.insert("alerts", {"incident_id": iid, "service": "orders-api", "metric": "error_rate",
+                         "observed": 0.8, "baseline": 0.0, "method": "threshold", "state": "active",
+                         "first_ts": now - 10, "last_ts": now - 8})
+    return iid
+
+
+async def test_rule_based_bad_deployment_after_deploy_event_but_not_after_restore(env):
+    db, now = env["db"], time.time()
+    llm = MockLLM(llm_report([]))
+    llm.available = False
+    db.insert("deployments", {"service": "orders-api", "image_tag": "faulty", "previous_tag": "latest",
+                              "ts": now - 20, "kind": "deploy"})
+    res = await make(env, llm).investigate(_error_incident(db, now))
+    assert res.report.category.value == "bad_deployment"
+    assert res.report.recommended_action_type.value == "rollback"
+
+    # multi-service fan-out: the gateway Diagnosis_Agent only sees gateway alerts (live incident #43)
+    gw = {"service": "gateway", "metric": "error_rate", "observed": 0.8, "baseline": 0.0,
+          "method": "rule", "state": "active", "first_ts": now - 10, "last_ts": now - 8}
+    env_gw = dict(env, graph=DependencyGraph.from_config({"services": {
+        "gateway": {"depends_on": ["orders-api"]}, "orders-api": {"depends_on": ["postgres"]}, "postgres": {}}}))
+    res_gw = await make(env_gw, llm).investigate({"alerts": [gw]})
+    assert (res_gw.report.category.value, res_gw.report.affected_service) == ("bad_deployment", "orders-api")
+
+    db2 = Database(":memory:")
+    db2.record_deployment_event("orders-api", "latest", "faulty", "restore", now - 20)
+    env2 = dict(env, db=db2, audit=AuditLog(db2), kb=KnowledgeBase(db2))
+    res2 = await make(env2, llm).investigate(_error_incident(db2, now))
+    assert res2.report.category.value != "bad_deployment"
+
+    # LLM context: the deploy is marked live; once a restore follows, only the restore is live
+    on = MockLLM(llm_report([]))
+    db.record_deployment_event("orders-api", "latest", "faulty", "restore", now - 15)
+    await make(env, on).investigate(_error_incident(db, now))
+    evs = [e for e in json.loads(on.last_user.split("\n", 1)[1])["events"] if e["type"] == "deployment"]
+    assert [(json.loads(e["detail"])["kind"], e["live"]) for e in evs] == [("restore", True), ("deploy", False)]
+    db2.close()
+
+
 # -- pure verification ------------------------------------------------------
 
 def _report(evidence, conf):
@@ -154,3 +195,15 @@ def test_verify_evidence_property(cited, existing, conf):
 def test_verify_evidence_window():
     out = verify_evidence(_report(["m:1", "m:2"], 0.9), lambda e: {"m:1": 5.0, "m:2": 50.0}[e], 10.0, 100.0)
     assert out.evidence == ["m:2"] and out.confidence == pytest.approx(0.45)
+
+
+def test_series_summary_separates_blip_from_sustained_fault():
+    from sentinel.investigator import _series_summary
+
+    blip = [8.0] * 22 + [93.0, 93.0]
+    sustained = [8.0] * 18 + [97.0] * 6
+    flat = [8.0, 8.5, 7.9, 8.1] * 5
+    assert _series_summary(blip)["newest_samples_deviating"] == 2
+    assert _series_summary(sustained)["newest_samples_deviating"] == 6
+    assert _series_summary(flat)["newest_samples_deviating"] == 0
+    assert _series_summary([1.0, 2.0]) == {}

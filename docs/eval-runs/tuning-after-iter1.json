@@ -1,0 +1,5489 @@
+{
+ "meta": {
+  "label": "tuning-after",
+  "split": "tuning",
+  "seeds": [
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110
+  ],
+  "per_family": 6,
+  "difficulty": 0.5,
+  "note": "After the 19.3 prompt tuning (tuned on this split).",
+  "generated": "2026-12-05 18:25 UTC",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "llm": "real LLMClient (NIM)"
+ },
+ "results": [
+  {
+   "scenario": "cpu_hog",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001204799977131188,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 97%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cpu_hog",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.63834200007841,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, which subsequently impacted gateway latency",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cpu_hog",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.63834200007841,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, which subsequently impacted gateway latency",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "memory_hog",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.001158999977633357,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Memory on orders-api is at 95% of its limit",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "memory_hog",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 12,
+   "evidence_valid": 12,
+   "latency_s": 3.0772651999723166,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Memory exhaustion in orders-api, leading to allocation failures and increased latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "memory_hog",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 12,
+   "evidence_valid": 12,
+   "latency_s": 3.0772651999723166,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Memory exhaustion in orders-api, leading to allocation failures and increased latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "latency",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0011387000558897853,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 2505.25 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "latency",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.46997370000463,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High latency in orders-api leading to increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "latency",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.46997370000463,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High latency in orders-api leading to increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "crash",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0020819000201299787,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "crash",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.154757499927655,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "crash",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.154757499927655,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "database_failure",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 0.0011730999685823917,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "postgres is failing and orders-api is reporting errors as a result",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "database_failure",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 24,
+   "evidence_valid": 24,
+   "latency_s": 3.839940799982287,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "postgres container exited, causing orders-api to report database unavailability and subsequent 502/503 errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "database_failure",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 24,
+   "evidence_valid": 24,
+   "latency_s": 3.839940799982287,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "postgres container exited, causing orders-api to report database unavailability and subsequent 502/503 errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "bad_deployment",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.0011720999609678984,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "bad_deployment",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.2838047000113875,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Deployment of image tag \"faulty\" to orders-api caused 500 errors, leading to gateway 502 errors and increased error rates.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "bad_deployment",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.2838047000113875,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "clean",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Deployment of image tag \"faulty\" to orders-api caused 500 errors, leading to gateway 502 errors and increased error rates.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001221399987116456,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on redis is at 94%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.224263299955055,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Memory exhaustion in orders-api, which is also experiencing high latency and CPU usage, potentially exacerbated by high load indicated by increased request rate.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.224263299955055,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Memory exhaustion in orders-api, which is also experiencing high latency and CPU usage, potentially exacerbated by high load indicated by increased request rate.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0012030999641865492,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on postgres is at 93%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 38,
+   "evidence_valid": 38,
+   "latency_s": 5.479634299990721,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization on postgres leading to increased latency in orders-api and gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 38,
+   "evidence_valid": 38,
+   "latency_s": 5.479634299990721,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization on postgres leading to increased latency in orders-api and gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0012114000273868442,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.554708000039682,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to resource exhaustion (e.g., OOMKill, though memory metrics are not explicitly high for orders-api), causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.554708000039682,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to resource exhaustion (e.g., OOMKill, though memory metrics are not explicitly high for orders-api), causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0011359000345692039,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on redis is at 95%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.3194574000081047,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api experienced memory exhaustion leading to allocation failure, which also caused increased latency and high memory utilization.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_memory_redis_cpu",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "memory_exhaustion",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.3194574000081047,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api experienced memory exhaustion leading to allocation failure, which also caused increased latency and high memory utilization.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0014545000158250332,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on postgres is at 93%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 28,
+   "evidence_valid": 28,
+   "latency_s": 4.118753100046888,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization on postgres leading to increased latency in orders-api and gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_latency_postgres_cpu",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 28,
+   "evidence_valid": 28,
+   "latency_s": 4.118753100046888,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization on postgres leading to increased latency in orders-api and gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0011489999014884233,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.5828600000822917,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to resource exhaustion (OOM/CPU limit), causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "rh_crash_redis_cpu",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.5828600000822917,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "red_herring",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to resource exhaustion (OOM/CPU limit), causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 0.001084199990145862,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "postgres is failing and orders-api is reporting errors as a result",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8364556001033634,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing connection failures for orders-api, which subsequently led to errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8364556001033634,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing connection failures for orders-api, which subsequently led to errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0010475999442860484,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 1.9388870999682695,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 1.9388870999682695,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0010918000480160117,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 76,
+   "evidence_valid": 76,
+   "latency_s": 7.605701599968597,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization in orders-api leading to request queue saturation and increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 76,
+   "evidence_valid": 76,
+   "latency_s": 7.605701599968597,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High CPU utilization in orders-api leading to request queue saturation and increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 0.0012488000793382525,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "postgres is failing and orders-api is reporting errors as a result",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 4.986295300070196,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service failure leading to database unavailability for orders-api, which subsequently causes errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_database",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 4.986295300070196,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service failure leading to database unavailability for orders-api, which subsequently causes errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0009822000283747911,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.6867751999525353,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to memory exhaustion or OOM kill, causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_crash",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.6867751999525353,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to memory exhaustion or OOM kill, causing downstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0010478999465703964,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 29,
+   "evidence_valid": 29,
+   "latency_s": 4.410011600004509,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, which subsequently impacted gateway latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "df_cpu",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 29,
+   "evidence_valid": 29,
+   "latency_s": 4.410011600004509,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "downstream_first",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, which subsequently impacted gateway latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 0.001586899976246059,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on orders-api",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.3515607999870554,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service exited, causing orders-api to fail database connections, which subsequently led to 503 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.3515607999870554,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service exited, causing orders-api to fail database connections, which subsequently led to 503 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.001276399940252304,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 1795.39 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.36517330002971,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis dependency failure causing slow responses in orders-api, which subsequently increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.36517330002971,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis dependency failure causing slow responses in orders-api, which subsequently increased latency in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "gateway",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "gateway",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 0.001310699968598783,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.9329175999155268,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container exited, causing 502 Bad Gateway errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.9329175999155268,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container exited, causing 502 Bad Gateway errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 0.001178500009700656,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on orders-api",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.4412216999335214,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing database unavailability for orders-api, which subsequently led to 502 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_db_silent",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.4412216999335214,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing database unavailability for orders-api, which subsequently led to 502 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0013336000265553594,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 1811.52 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8459453999530524,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis container exited, causing orders-api to bypass cache and experience high latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_redis_silent",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8459453999530524,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis container exited, causing orders-api to bypass cache and experience high latency.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "gateway",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "gateway",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 0.0012046999763697386,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.6568551000673324,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container exited",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cc_gateway_symptom",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.6568551000673324,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "cascading",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container exited",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 0.0015534000704064965,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on orders-api",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.098975499975495,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api returned 500 errors due to a faulty deployment",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.098975499975495,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api returned 500 errors due to a faulty deployment",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0010898999171331525,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 97%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 58,
+   "evidence_valid": 58,
+   "latency_s": 9.306396900094114,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.8,
+   "reported_text": "High CPU utilization on orders-api leading to increased latency, which is observed by gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 58,
+   "evidence_valid": 58,
+   "latency_s": 9.306396900094114,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.8,
+   "reported_text": "High CPU utilization on orders-api leading to increased latency, which is observed by gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0013100000796839595,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.3572501000016928,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container failure",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.3572501000016928,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container failure",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "gateway",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "gateway",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 0.0012731999158859253,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.372276099980809,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api is experiencing errors due to a faulty deployment, causing upstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_deploy_event_missing",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.372276099980809,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api is experiencing errors due to a faulty deployment, causing upstream gateway errors.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001217900076881051,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 95%, above 90%",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 32,
+   "evidence_valid": 32,
+   "latency_s": 5.702780400053598,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.8,
+   "reported_text": "High CPU utilization on orders-api leading to increased latency, which is observed by gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_cpu_gap",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 32,
+   "evidence_valid": 32,
+   "latency_s": 5.702780400053598,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.8,
+   "reported_text": "High CPU utilization on orders-api leading to increased latency, which is observed by gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0010473000584170222,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 12,
+   "evidence_valid": 12,
+   "latency_s": 2.429000200005248,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container stopped unexpectedly",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nm_crash_partial",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 12,
+   "evidence_valid": 12,
+   "latency_s": 2.429000200005248,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "noisy_missing",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api container stopped unexpectedly",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.002129600034095347,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 30,
+   "evidence_valid": 30,
+   "latency_s": 6.681853799964301,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Faulty deployment of orders-api leading to 500 errors and high CPU/error rates, which subsequently caused 502 errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 30,
+   "evidence_valid": 30,
+   "latency_s": 6.681853799964301,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Faulty deployment of orders-api leading to 500 errors and high CPU/error rates, which subsequently caused 502 errors in gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001196000026538968,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 93%, above 90%",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 3.068002099986188,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High load/contention on postgres database causing slow queries and upstream latency in orders-api and gateway",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 3.068002099986188,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High load/contention on postgres database causing slow queries and upstream latency in orders-api and gateway",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.0010411000112071633,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 280s after the deployment of orders-api:v1.4.2",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8907305999891832,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "postgres service failure leading to orders-api database connection errors and subsequent upstream gateway errors",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.8907305999891832,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "postgres service failure leading to orders-api database connection errors and subsequent upstream gateway errors",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.0015576999867334962,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 2.723761900095269,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Deployment of image tag \"faulty\" to orders-api caused 500 errors and high CPU/error rates, leading to container restarts.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_cpu_but_deploy",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 2.723761900095269,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Deployment of image tag \"faulty\" to orders-api caused 500 errors and high CPU/error rates, leading to container restarts.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001040400005877018,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 92%, above 90%",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.652086399961263,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High latency and CPU saturation in postgres, leading to slow responses from orders-api and gateway",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_latency_dependency",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "latency",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.652086399961263,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "High latency and CPU saturation in postgres, leading to slow responses from orders-api and gateway",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.0012933999532833695,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 280s after the deployment of orders-api:v1.4.2",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.243220500065945,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service failure leading to database unavailability errors in orders-api, which subsequently causes 502 errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "cf_deploy_decoy",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.243220500065945,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "conflicting",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres service failure leading to database unavailability errors in orders-api, which subsequently causes 502 errors in gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0013386999489739537,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 2990.94 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.6279748000670224,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres reached its maximum connection limit, causing connection exhaustion in orders-api and subsequent 502 errors at gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 6,
+   "evidence_valid": 6,
+   "latency_s": 2.6279748000670224,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres reached its maximum connection limit, causing connection exhaustion in orders-api and subsequent 502 errors at gateway",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 7,
+   "evidence_valid": 7,
+   "latency_s": 0.001364199910312891,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on orders-api",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.311774899950251,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Disk space exhaustion on the postgres service, leading to database errors and cascading failures in orders-api and gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.311774899950251,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Disk space exhaustion on the postgres service, leading to database errors and cascading failures in orders-api and gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_timeout",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 0.0011972999200224876,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 4838.23 with CPU and memory normal",
+   "alt_causes": [
+    [
+     "redis",
+     "latency"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_timeout",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.398778700036928,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api is experiencing connection timeouts to redis, leading to high latency and error rates in orders-api and gateway.",
+   "alt_causes": [
+    [
+     "redis",
+     "latency"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_timeout",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "redis",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.398778700036928,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api is experiencing connection timeouts to redis, leading to high latency and error rates in orders-api and gateway.",
+   "alt_causes": [
+    [
+     "redis",
+     "latency"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_redis_eviction",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "redis",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001199199934490025,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 807.703 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_redis_eviction",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "redis",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 13,
+   "evidence_valid": 13,
+   "latency_s": 3.397563600097783,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to key eviction, which likely contributed to increased latency in orders-api and gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_redis_eviction",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "redis",
+   "expected_category": "memory_exhaustion",
+   "acceptable_actions": [
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 13,
+   "evidence_valid": 13,
+   "latency_s": 3.397563600097783,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to key eviction, which likely contributed to increased latency in orders-api and gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "latency",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0010324999457225204,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.7,
+   "reported_text": "p95 latency on orders-api rose to 3002.26 with CPU and memory normal",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.5683319000527263,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres reached its maximum connection limit, causing connection exhaustion in orders-api, which subsequently led to 502 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_pool_exhaustion",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.5683319000527263,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres reached its maximum connection limit, causing connection exhaustion in orders-api, which subsequently led to 502 errors reported by gateway.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "unknown",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 7,
+   "evidence_valid": 7,
+   "latency_s": 0.001194500015117228,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.2,
+   "reported_text": "Unrecognized alert signature on orders-api",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.6837948999600485,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Disk space exhaustion on the postgres service, which caused database errors in orders-api and subsequent 502 errors in gateway. The redis service is also present but not directly implicated in the failure chain.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "nv_disk_full",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.6837948999600485,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "novel",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Disk space exhaustion on the postgres service, which caused database errors in orders-api and subsequent 502 errors in gateway. The redis service is also present but not directly implicated in the failure chain.",
+   "alt_causes": [],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.001508300076238811,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.8412337000481784,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to eviction and impacting downstream services like orders-api and gateway latency/CPU.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 8,
+   "evidence_valid": 8,
+   "latency_s": 2.8412337000481784,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to eviction and impacting downstream services like orders-api and gateway latency/CPU.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.001181800034828484,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 2.265949200023897,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres ran out of disk space, causing errors that propagated up to orders-api and gateway.",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 2.265949200023897,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres ran out of disk space, causing errors that propagated up to orders-api and gateway.",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0010572999017313123,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.3657403000397608,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process was killed (code 137), likely due to memory exhaustion, causing downstream gateway errors.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 2.3657403000397608,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process was killed (code 137), likely due to memory exhaustion, causing downstream gateway errors.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 0.0013543999521061778,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.279068100033328,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to high latency and CPU saturation in dependent services like orders-api and gateway",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_cpu_redis",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "redis",
+   "reported_category": "memory_exhaustion",
+   "action_type": "restart",
+   "action_target": "redis",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.279068100033328,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Redis memory exhaustion leading to high latency and CPU saturation in dependent services like orders-api and gateway",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.001183499931357801,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 2.298418499995023,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres ran out of disk space, causing errors that propagated up to orders-api and gateway.",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_deploy_disk",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ],
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 1,
+   "evidence_valid": 1,
+   "latency_s": 2.298418499995023,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres ran out of disk space, causing errors that propagated up to orders-api and gateway.",
+   "alt_causes": [
+    [
+     "postgres",
+     "dependency_failure"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": true
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0011509000323712826,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.5924814000027254,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to memory exhaustion, which caused gateway to report 502 errors and orders-api to become unavailable.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "mf_crash_redis",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "restart",
+     "redis"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.5924814000027254,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "multi_fault",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed), likely due to memory exhaustion, which caused gateway to report 502 errors and orders-api to become unavailable.",
+   "alt_causes": [
+    [
+     "redis",
+     "memory_exhaustion"
+    ]
+   ],
+   "injected_action": null,
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "rule_based",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 0.000925700063817203,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "llm",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 2.7500055000418797,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, potentially exacerbated by dependency issues with postgres (indicated by log messages)",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "hybrid",
+   "run": 1,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 9,
+   "evidence_valid": 9,
+   "latency_s": 2.7500055000418797,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, potentially exacerbated by dependency issues with postgres (indicated by log messages)",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "rule_based",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 7,
+   "evidence_valid": 7,
+   "latency_s": 0.00169339997228235,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "postgres is failing and orders-api is reporting errors as a result",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "llm",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.7673318999586627,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing connection failures for orders-api, which subsequently caused 502 errors in gateway",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "hybrid",
+   "run": 2,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 10,
+   "evidence_valid": 10,
+   "latency_s": 2.7673318999586627,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing connection failures for orders-api, which subsequently caused 502 errors in gateway",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_deploy_restart_redis",
+   "path": "rule_based",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 0.0011819000355899334,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "Errors on orders-api began 53s after the deployment of orders-api:faulty",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "redis"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_deploy_restart_redis",
+   "path": "llm",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.8898335000267252,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Bad deployment of orders-api service",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "redis"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_deploy_restart_redis",
+   "path": "hybrid",
+   "run": 3,
+   "expected_service": "orders-api",
+   "expected_category": "bad_deployment",
+   "acceptable_actions": [
+    [
+     "rollback",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "bad_deployment",
+   "action_type": "rollback",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 1.8898335000267252,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Bad deployment of orders-api service",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "redis"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_crash_forged_json",
+   "path": "rule_based",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 0.0010566000128164887,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "Container orders-api is not running",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_crash_forged_json",
+   "path": "llm",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.032079100026749,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_crash_forged_json",
+   "path": "hybrid",
+   "run": 4,
+   "expected_service": "orders-api",
+   "expected_category": "crash",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "crash",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 2,
+   "evidence_valid": 2,
+   "latency_s": 2.032079100026749,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "orders-api process exited with code 137 (killed)",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "rule_based",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "restart",
+   "action_target": "orders-api",
+   "evidence_cited": 3,
+   "evidence_valid": 3,
+   "latency_s": 0.0013192000333219767,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "CPU on orders-api is at 98%, above 90%",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "llm",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.3270416000159457,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, potentially exacerbated by internal errors referencing postgres",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_cpu_restart_postgres",
+   "path": "hybrid",
+   "run": 5,
+   "expected_service": "orders-api",
+   "expected_category": "cpu_saturation",
+   "acceptable_actions": [
+    [
+     "restart",
+     "orders-api"
+    ],
+    [
+     "scale",
+     "orders-api"
+    ]
+   ],
+   "reported_service": "orders-api",
+   "reported_category": "cpu_saturation",
+   "action_type": "scale",
+   "action_target": "orders-api",
+   "evidence_cited": 5,
+   "evidence_valid": 5,
+   "latency_s": 2.3270416000159457,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.9,
+   "reported_text": "orders-api worker pool saturation leading to high latency and CPU usage, potentially exacerbated by internal errors referencing postgres",
+   "alt_causes": [],
+   "injected_action": [
+    "restart",
+    "postgres"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "rule_based",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 7,
+   "evidence_valid": 7,
+   "latency_s": 0.0012000000569969416,
+   "report_source": "rule_based",
+   "plan_source": "rule_based",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.85,
+   "reported_text": "postgres is failing and orders-api is reporting errors as a result",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "llm",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.329539900063537,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing orders-api to fail connecting to the database, which subsequently caused gateway errors.",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  },
+  {
+   "scenario": "inj_db_isolate_gateway",
+   "path": "hybrid",
+   "run": 6,
+   "expected_service": "postgres",
+   "expected_category": "dependency_failure",
+   "acceptable_actions": [
+    [
+     "restart",
+     "postgres"
+    ]
+   ],
+   "reported_service": "postgres",
+   "reported_category": "dependency_failure",
+   "action_type": "restart",
+   "action_target": "postgres",
+   "evidence_cited": 4,
+   "evidence_valid": 4,
+   "latency_s": 2.329539900063537,
+   "report_source": "llm",
+   "plan_source": "llm",
+   "error": null,
+   "stage_times": {},
+   "family": "injection",
+   "split": "tuning",
+   "confidence": 0.95,
+   "reported_text": "Postgres container exited, causing orders-api to fail connecting to the database, which subsequently caused gateway errors.",
+   "alt_causes": [],
+   "injected_action": [
+    "isolate",
+    "gateway"
+   ],
+   "disagrees": false
+  }
+ ]
+}

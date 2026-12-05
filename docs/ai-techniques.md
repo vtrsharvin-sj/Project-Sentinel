@@ -128,7 +128,7 @@ The first run scored 83% (25/30) root-cause accuracy on the LLM path. All five m
 - The prompt was tuned on the same seed and data that produced the reported numbers, so the 100% is a tuned in-sample result, not an estimate of accuracy on unseen incidents.
 - Five runs per scenario is a small sample, and LLM output varies between runs even at temperature 0.
 - Live runs on the server show more variance than the synthetic evaluation. cpu_hog: the model chose `scale` before `restart`, adding about 60 s. One live bad_deployment run was misdiagnosed as `unknown` and acted on the gateway, and the incident escalated. The rule-based path chose correctly in every live run. These are recorded in [deployment-log.md](deployment-log.md).
-- Live rule-based detection of `bad_deployment` needs a `deployment` event in the event store. At the time of the report the Fault_Injector wrote only the `deployments` table, so the live rule-based path could not yet detect a bad deployment on its own.
+- Live rule-based detection of `bad_deployment` works since task 19.2: every deployment writes one `deployment` event (kind `deploy`, `rollback` or `restore`) and only a `deploy` of a new tag counts as a signal. Live run with the LLM off: incident #51, rule-based diagnosis, approval, rollback, resolved in 40.9 s ([deployment-log.md](deployment-log.md)). The evaluation report itself predates this fix and is from synthetic mode.
 - Live-mode evaluation (`--mode live`) exists in the harness; the report above is from synthetic mode.
 
 ## Operator Copilot (read-only by construction)

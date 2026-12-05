@@ -12,6 +12,9 @@ from typing import Callable, Iterable, Optional, Sequence
 CPU_THRESHOLD = 90.0
 MEMORY_THRESHOLD = 90.0
 DEPLOY_WINDOW_SECONDS = 300.0
+# Errors may be stamped a little before the deployment event: alert timestamps are the start of
+# the collection cycle and dependents fail while the container is being replaced.
+DEPLOY_LEAD_SECONDS = 10.0
 DEPENDENCY_SERVICES = ("postgres", "redis")
 APP_SERVICE = "orders-api"
 
@@ -51,6 +54,23 @@ class EventInput:
     service: Optional[str] = None
     timestamp: Optional[float] = None
     id: Optional[int] = None  # -> evidence "e:<id>"
+    detail: Optional[dict] = None  # parsed event detail; deployments carry image_tag/previous_tag/kind
+
+
+def is_bad_deploy_signal(e: EventInput) -> bool:
+    """True for a deployment event that can explain new errors.
+
+    Only kind 'deploy' counts: a 'rollback' or a baseline 'restore' is a recovery, not a release.
+    Events without a kind (older rows) are treated as deploys. A deploy that did not change the
+    tag is ignored.
+    """
+    if e.type != "deployment":
+        return False
+    d = e.detail or {}
+    if d.get("kind", "deploy") != "deploy":
+        return False
+    tag, prev = d.get("image_tag"), d.get("previous_tag")
+    return not (tag and prev and tag == prev)
 
 
 @dataclass
@@ -59,6 +79,8 @@ class IncidentContext:
     events: Sequence[EventInput] = field(default_factory=tuple)
     # Returns the dependency depth of a service (larger = deeper).
     dependency_depth: Optional[Callable[[str], int]] = None
+    # Returns the services a service transitively depends on (from the dependency graph).
+    dependencies_of: Optional[Callable[[str], Iterable[str]]] = None
 
 
 @dataclass
@@ -133,19 +155,43 @@ def analyze(ctx: IncidentContext) -> RootCauseResult:
 
     errors = of(ERROR_METRICS)
 
-    # 1. Bad deployment: errors right after a deployment event.
-    deploys = [e for e in events if e.type == "deployment"]
-    for dep in deploys:
-        for err in errors:
-            if dep.service and err.service != dep.service:
+    # 1. Bad deployment: errors right after a new image went live on the erroring service or on a
+    #    service it depends on (gateway errors after an orders-api deploy point at orders-api).
+    #    A deploy that a later rollback/restore (or newer deploy) of the same service replaced is
+    #    no longer live and explains nothing (live #47: a reverted deploy 4 min earlier was blamed).
+    newest: dict[Optional[str], EventInput] = {}
+    for e in events:
+        if e.type == "deployment":
+            cur = newest.get(e.service)
+            if cur is None or (e.timestamp or 0.0, e.id or 0) >= (cur.timestamp or 0.0, cur.id or 0):
+                newest[e.service] = e
+    deploys = [e for e in newest.values() if is_bad_deploy_signal(e)]
+
+    def explains(dep: EventInput, err: AlertInput) -> bool:
+        if not dep.service or err.service == dep.service:
+            return True
+        if ctx.dependencies_of is None:
+            return False
+        try:
+            return dep.service in set(ctx.dependencies_of(err.service))
+        except Exception:  # noqa: BLE001 - unknown service
+            return False
+
+    for err in sorted(errors, key=lambda a: not any(d.service == a.service for d in deploys)):
+        for dep in deploys:
+            if not explains(dep, err):
                 continue
             if dep.timestamp is None or err.timestamp is None:
                 continue
             delta = err.timestamp - dep.timestamp
-            if 0 <= delta <= DEPLOY_WINDOW_SECONDS:
+            if -DEPLOY_LEAD_SECONDS <= delta <= DEPLOY_WINDOW_SECONDS:
+                delta = max(0.0, delta)
+                target = dep.service or err.service
+                tag = (dep.detail or {}).get("image_tag")
+                what = f"the deployment of {target}:{tag}" if tag else f"a deployment of {target}"
                 return _result(
-                    "bad_deployment", err.service,
-                    f"Errors on {err.service} began {delta:.0f}s after a deployment",
+                    "bad_deployment", target,
+                    f"Errors on {err.service} began {delta:.0f}s after {what}",
                     0.85, [err], [dep],
                 )
 
@@ -201,6 +247,8 @@ def analyze(ctx: IncidentContext) -> RootCauseResult:
 
     a = alerts[0]
     return RootCauseResult(
+        # Cites only the alerts: unrelated events in the window are not evidence for a cause, and
+        # counting them let this fallback outvote a real diagnosis in the multi-service merge.
         "unknown", a.service, f"Unrecognized alert signature on {a.service}", 0.2,
-        _evidence(alerts, events), "restart",
+        _evidence(alerts), "restart",
     )

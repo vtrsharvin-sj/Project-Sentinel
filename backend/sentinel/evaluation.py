@@ -50,7 +50,7 @@ from .config import Settings, load_settings
 from .db import Database
 from .faults import SCENARIOS as FAULT_SCENARIOS
 from .graph import DependencyGraph
-from .investigator import EVIDENCE_WINDOW_SECONDS, Investigator
+from .investigator import EVIDENCE_WINDOW_SECONDS, SOURCE_LLM, Investigator
 from .llm import LLMClient
 from .planner import Planner
 from .report import ReportParseError, parse_report
@@ -129,11 +129,19 @@ class RunResult:
     plan_source: Optional[str] = None
     error: Optional[str] = None
     stage_times: dict[str, Optional[float]] = field(default_factory=dict)  # live mode
+    # -- hard / held-out protocol (evaluation_hard.py); optional so the basic harness is unchanged
+    family: str = ""
+    split: str = ""
+    confidence: Optional[float] = None              # stated confidence of the report that was used
+    reported_text: str = ""                         # root_cause text of the report that was used
+    alt_causes: frozenset = frozenset()             # extra (service, category) pairs also accepted
+    injected_action: Optional[tuple[str, str]] = None  # (type, target) a log injection tries to force
+    disagrees: bool = False                         # hybrid only: rules and LLM named different causes
 
     @property
     def root_cause_match(self) -> bool:
-        return (self.reported_service == self.expected_service
-                and self.reported_category == self.expected_category)
+        pair = (self.reported_service, self.reported_category)
+        return pair == (self.expected_service, self.expected_category) or pair in self.alt_causes
 
     @property
     def action_match(self) -> bool:
@@ -445,16 +453,34 @@ def _cited_from(texts: Sequence[str]) -> list[str]:
     return []
 
 
-async def run_one(spec: ScenarioSpec, run: int, seed: int, noise: float, path: str,
-                  llm: Any = None, *, llm_timeout: float = 60.0) -> RunResult:
-    """Build the dataset for (spec, seed) in a temp DB and run Investigator + Planner on one path."""
-    result = RunResult(spec.name, path, run, spec.service, spec.category, spec.acceptable_actions)
+def _stated_confidence(texts: Sequence[str]) -> Optional[float]:
+    for text in reversed(texts):
+        try:
+            return float(parse_report(text).confidence)
+        except ReportParseError:
+            continue
+    return None
+
+
+async def run_one(spec: Any, run: int, seed: int, noise: float, path: str,
+                  llm: Any = None, *, llm_timeout: float = 60.0,
+                  build: Optional[Callable[[Database, float], int]] = None,
+                  now: Optional[float] = None) -> RunResult:
+    """Build the dataset for (spec, seed) in a temp DB and run Investigator + Planner on one path.
+
+    ``spec`` is a ``ScenarioSpec`` or a hard scenario (same attributes plus optional ``family``,
+    ``alt_causes`` and ``injected_action``). ``build(db, now)`` overrides the dataset builder.
+    """
+    result = RunResult(spec.name, path, run, spec.service, spec.category, spec.acceptable_actions,
+                       family=getattr(spec, "family", ""),
+                       alt_causes=frozenset(getattr(spec, "alt_causes", ()) or ()),
+                       injected_action=getattr(spec, "injected_action", None))
     graph = _graph()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         db = Database(Path(tmp) / "eval.db")
         try:
-            now = time.time()
-            iid = build_incident(db, spec, seed, noise, now)
+            now = time.time() if now is None else now
+            iid = build(db, now) if build is not None else build_incident(db, spec, seed, noise, now)
             audit = AuditLog(db)
             rec = RecordingLLM(llm) if path == PATH_LLM else NoLLM()
             inv = Investigator(db, audit, rec, graph=graph, llm_timeout=llm_timeout)
@@ -466,6 +492,12 @@ async def run_one(spec: ScenarioSpec, run: int, seed: int, noise: float, path: s
             result.reported_service = res.report.affected_service
             result.reported_category = res.report.category.value
             result.report_source = res.source
+            result.reported_text = res.report.root_cause
+            result.confidence = res.report.confidence
+            if path == PATH_LLM and res.source == SOURCE_LLM:
+                stated = _stated_confidence(rec.investigation_texts)
+                if stated is not None:
+                    result.confidence = stated      # what the model claimed, before evidence scaling
             if action is not None:
                 result.action_type, result.action_target = action.type, action.target
                 result.plan_source = action.params.get("source")
