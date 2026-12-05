@@ -23,7 +23,9 @@ export function RecoveryChart({ stats }: { stats: ScenarioStats[] }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      {/* The wrapper does the hiding: overflow and clip do not apply to a table, which would widen the page on phones. */}
+      <div className="sr-only">
+      <table>
         <caption>Recovery by scenario</caption>
         <thead>
           <tr>
@@ -44,6 +46,7 @@ export function RecoveryChart({ stats }: { stats: ScenarioStats[] }) {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }
