@@ -3,6 +3,7 @@
 #
 # No secrets are used. The Lab only needs two public values, set below as build-time variables:
 # the Pages base path and the URL of the AI sandbox proxy (the key stays on the server).
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
 name: Deploy Sentinel Lab to GitHub Pages
 
 on:
