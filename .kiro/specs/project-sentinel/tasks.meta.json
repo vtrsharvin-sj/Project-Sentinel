@@ -1151,6 +1151,11 @@
         "executionId": "8b2d967e-c90d-4afb-9b52-428952564d46",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796497695415
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805665
       }
     ],
     "19.2 Fix and verify deployment-event recording": [
@@ -1224,6 +1229,93 @@
         "executionId": "8c8581c3-ab15-4942-87f7-84d903f731b6",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796493837997
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805733
+      }
+    ],
+    "20.1 Remove model names from every user-facing label": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805774
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499841354
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796500548458
+      }
+    ],
+    "20.2 Add a rate-limited AI sandbox proxy to the backend": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805818
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499841404
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796500548511
+      }
+    ],
+    "20.3 Build the Sentinel Lab static app": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805859
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796500555163
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796503384390
+      }
+    ],
+    "20.4 Add the GitHub Pages build and deploy workflow": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805901
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796503384474
+      }
+    ],
+    "20.5 Write the polished project README": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499805946
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796503402739
+      }
+    ],
+    "20.6 Verify in a browser, test and push": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796499806015
       }
     ]
   }

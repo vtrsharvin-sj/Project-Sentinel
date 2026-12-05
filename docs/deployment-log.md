@@ -10,7 +10,7 @@ Login token stays in the local git-ignored `.env`; the server `.env` has 0 `INST
 - Containers running and healthy: gateway, load-generator, orders-api (+ orders-api-2, orders-api-3 replicas left by an earlier run), postgres, redis, sentinel-backend, sentinel-dashboard (`0.0.0.0:8080->80`).
 - `instabox-port list`: port 8080 already published at **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech**.
 - `PUBLIC_READ_ONLY=true` had already been appended to the server `.env` and the backend recreated.
-- `/api/health` through the dashboard proxy: `status ok, database ok, docker ok, llm ok (mode llm, model nvidia/nemotron-3.5-bolt-e4b)`.
+- `/api/health` through the dashboard proxy: `status ok, database ok, docker ok, llm ok (mode llm)`.
 - Issues seen: gateway metrics contain `collection_failure: 1.0`; every service reports `status: unknown`.
 
 ## Step 1: compose validation on the server
@@ -44,7 +44,7 @@ Public URL (Instabox `instabox-port publish 8080`): **https://8080-agreljgcqcu3g
 
 ```json
 {"status":"ok","database":{"status":"ok"},"docker":{"status":"ok"},
- "llm":{"status":"ok","mode":"llm","llm_enabled":true,"model":"nvidia/nemotron-3.5-bolt-e4b"}}
+ "llm":{"status":"ok","mode":"llm","llm_enabled":true}}
 ```
 
 The LLM is NVIDIA NIM (`integrate.api.nvidia.com`), reached from the server: model discovery `GET /v1/models` 200 and chat completions 200 in the backend log.
@@ -136,7 +136,7 @@ Manual baseline 900 s. Repeat runs: cpu_hog 101.7 s and 104.8 s; database_failur
 ## Final state
 
 - Public URL: **https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech** (Instabox `instabox-port`, access public).
-- `/api/health`: `{"status":"ok","database":{"status":"ok"},"docker":{"status":"ok"},"llm":{"status":"ok","mode":"llm","llm_enabled":true,"model":"nvidia/nemotron-3.5-bolt-e4b"}}`
+- `/api/health`: `{"status":"ok","database":{"status":"ok"},"docker":{"status":"ok"},"llm":{"status":"ok","mode":"llm","llm_enabled":true}}`
 - `scripts/smoke_test.sh` passes on the server and against the public URL (the fault cycle is skipped without `SENTINEL_TOKEN`; the in-process runs above cover it).
 - All 7 containers healthy, no Executor replicas left, orders-api on `latest` with `FAULTY=0`.
 
@@ -168,3 +168,44 @@ Repeated twice with identical results: backend 527 passed; orders-api 10 passed,
 - **Live run, LLM off.** The live backend's LLM switch is in its own process memory, so the backend was recreated without `NEXUS_API_KEY`/`NEXUS_API_URL` through a throw-away compose override (health showed `mode: rule_based`; the same technique as `scripts/e2e_live.sh` rule_based), then `python -m sentinel.demo --in-process --scenario bad_deployment --auto-approve --approve-after 5` ran inside it, and the backend was recreated with the normal configuration (health `mode: llm`). Helper scripts: `.deploy-logs/rb_baddeploy.sh`, `.deploy-logs/q192.sh`.
 - **Result: incident #51, resolved in 40.9 s, source `rule_based`.** detect 0.0 s, diagnose 4.5 s, decide 0.0 s, act 6.4 s (approval #19, action 234 `rollback` of orders-api, approved in-process by `demo-auto-approve` 5 s after it was requested), verify 30.0 s. Event store: `e:8357` deploy faulty (previous latest) at the injection, `e:8358` rollback latest (previous faulty) 11 s later, exactly one each, matching `deployments` rows 22 and 23. Manual baseline 900 s, saved 859.1 s.
 - **Docs.** README known limitations and `docs/ai-techniques.md` no longer say the live rule-based path cannot see a bad deployment. `docs/evaluation-report.md` is owned by task 19.3 and was not touched.
+
+## Task 19.1: repeatable recovery proof (progress notes)
+- **Setup bug in the proof runner.** Every earlier attempt stopped at `setup_failed: stack not healthy: no active fault flag`. The live `/metrics` always returns `{"cpu_hog": 0, "memory_hog_mb": 0, "latency_ms": 0}`, and the check treated any non-empty dict as an active fault. It now judges the counter values (regression test `test_idle_fault_counters_of_zero_are_not_an_active_fault`).
+- **Before batch (label `before`, old planner, cpu_hog on the LLM path).** Runs 2 and 3 were measured cleanly: both resolved in 96.8 s and 99.3 s with `scale orders-api > restart orders-api`. The independent check failed both runs because a leftover `orders-api-2` replica was still running 60 s later. Audit trail of incident #57: the LLM chose `scale` ("past successful incidents"). Verification failed 30 s later at 99 % CPU, and the `restart` was deferred 29 s by the cool-down that the scale had started. In addition, the Autoscaler kept trying to scale orders-api during the open incident (`action_deferred` with no incident id at +60 s), and once it hit the rate limit.
+- **Interference found.** During run 1 a demo started from the dashboard (operator `demo`, followed by `config_change demo_run` from a signed-in user) reset the stack and injected cpu_hog during the end-state check. A proof batch left over from a cancelled session also ran in parallel for one run. The runner now waits while the live backend's `/api/demo/status` says `running`, and it stores every foreign reset or injection inside a run window in `interference`. Such runs are not counted and are repeated. Both affected `before` records were annotated by hand from the audit log.
+- **Fixes.** (1) Planner: `scale_before_restart` rejects `scale` as the first response when the category's escalation order puts restart before scale (cpu_saturation, memory_exhaustion). Scale stays allowed once a restart of the same target has been tried. The rejected proposal falls back to the rule-based next action, and the reason is in the planner audit notes. (2) Pipeline: the Autoscaler hook skips services that alert in, or are the root candidate of, an unfinished incident. Safeguards (allowlist, rate limit, cool-down, approvals) are unchanged. Backend tests 625 passed. Redeployed with `scripts/deploy.sh --skip-env --no-publish` (rc 0, all containers healthy).
+
+## Task 20.4: Sentinel Lab on GitHub Pages and the public AI sandbox
+
+**Public URLs**
+
+- Sentinel Lab (GitHub Pages): **https://vtrsharvin-sj.github.io/Project-Sentinel/** (HashRouter, base `/Project-Sentinel/`)
+- AI sandbox proxy used by the Lab: `https://8080-agreljgcqcu3gwamun3ywq7ski.instabox.tech/api/sandbox` (same Instabox URL as the dashboard)
+- Workflows: `.github/workflows/pages.yml` (build `lab/`, deploy with `actions/deploy-pages`, on push to `main` touching `lab/**` or the workflow, plus manual dispatch) and `.github/workflows/ci.yml` (backend and demo pytest, dashboard and Lab `tsc`, `vitest`, build, on pull requests and pushes). Neither workflow references a secret: the Lab build only receives the public values `VITE_BASE` and `VITE_SANDBOX_API`.
+
+**One-time Pages setting.** The GitHub CLI is not installed on this workstation, so Pages was enabled by hand: Settings > Pages > Build and deployment > Source: GitHub Actions. Before that click the deploy job failed at `actions/configure-pages` (two runs); the run after it succeeded and the site answered HTTP 200.
+
+**Server changes (deploy with `scripts/deploy.sh`, `.env` uploaded without `INSTABOX_SSH_*`)**
+
+- Server `.env`: `ADAPTION_API_KEY`, `ADAPTION_MODEL`, `SANDBOX_ENABLED=true`, `SANDBOX_ALLOWED_ORIGINS=https://vtrsharvin-sj.github.io,http://localhost:5173`, `SANDBOX_RATE_PER_MINUTE=6`, `PUBLIC_READ_ONLY=true`. The local git-ignored `.env` had `PUBLIC_READ_ONLY=false`, so it was set to `true` before the upload (a key-by-key hash comparison showed no other difference from the server file). Checked afterwards: 0 `INSTABOX_SSH_*` lines on the server; backend healthy, `/api/health` ok.
+- **nginx fix (found while testing).** Behind the Instabox edge the TCP peer of nginx is the Docker bridge gateway (`172.19.0.1`), so `X-Real-IP` was the same for every visitor and the per-IP sandbox limit (6 per minute) would have been shared by the whole world. The edge sets `X-Forwarded-For` to the real client address and replaces a value sent by the visitor (a spoofed `X-Forwarded-For: 9.9.9.9` did not arrive). `dashboard/nginx.conf` now uses `set_real_ip_from` (private ranges) with `real_ip_header X-Forwarded-For`, and the access log also shows `xff`. Verified: the nginx log now shows the caller's public address as `$remote_addr`, which is what nginx sends as `X-Real-IP` to the backend.
+- **Edge time limit (found while testing).** The Instabox edge cuts every request at about 20 s and answers `502 text/plain` without CORS headers, which the browser reports as a CORS error. The first in-browser `analyze` call took 16 to 42 s with the plain prompt (the model spends 900 to 1,700 reasoning tokens). Fixes in `backend/sentinel/sandbox.py`: total upstream budget 17.5 s (per-attempt timeout 17 s, a retry only when at least 3 s remain), prompts ask for short answers and no long deliberation (about 13.5 s in two probe runs), `max_output_tokens` raised to 1,800 (author) and 2,400 (analyst) because 900 returned `status: incomplete`, and the backend now logs the generic upstream failure reason (never the key or body). Tests: `test_total_budget_stops_a_second_attempt_that_would_pass_the_edge_limit`. See `docs/adaption-probe.md`.
+
+**curl checks against the public URL** (from the workstation; the key and model name never appeared in any response body, checked by searching all responses for the literal values):
+
+| Check | Result |
+| --- | --- |
+| `OPTIONS /api/sandbox/status` and `/author`, Origin `https://vtrsharvin-sj.github.io` | 204, `Access-Control-Allow-Origin: https://vtrsharvin-sj.github.io`, `Allow-Methods: GET, POST, OPTIONS`, `Allow-Headers: Content-Type`, `Vary: Origin` |
+| `OPTIONS /api/sandbox/author`, Origin `http://localhost:5173` | 204, that origin echoed |
+| `GET /api/sandbox/status` | 200 `{"available":true,"mode":"ai","limits":{...}}`, CORS header and `Access-Control-Expose-Headers: Retry-After` |
+| `POST /api/sandbox/status` | 405 (route is GET only), CORS header present |
+| Origin `https://evil.example` on GET, OPTIONS and POST | 403 `origin not allowed` before the handler runs, no CORS header |
+| `POST /api/sandbox/author` (sentence about database connections running out) | 200, valid scenario: `orders-api`, `pool_exhaustion`, severity 4, sudden, 6 log lines, fixes `scale, restart, isolate` |
+| `POST /api/sandbox/analyze` (3 memory snapshots plus 1 log line) | 200, `memory_leak`, `orders-api`, `restart`, confidence 0.95, evidence `s0, s1, s2, l0` |
+| 7th request inside one minute from the same address | 429 `{"error":"too many requests, try again shortly","fallback":true}` with `Retry-After: 54` |
+
+**Browser check from the Pages origin** (`dashboard/e2e/lab-check.mjs`, headless Chromium, `https://vtrsharvin-sj.github.io/Project-Sentinel/`): landing HTTP 200; 11 scenarios; "AI on" badges shown; the default built-in scenario (CPU hog) ran to the end in 2 s at 16x; "Ask AI to diagnose" produced an "AI says" verdict next to the rules verdict; the AI author turned "Our payment service slowly leaks memory after every deploy and keeps getting restarted" into a scenario ("Written by the AI and checked by the Lab", `memory_leak` on `orders-api`, severity 3, gradual). Sandbox requests: `GET /status` 200, `POST /analyze` 200, `POST /author` 200, each with `Access-Control-Allow-Origin: https://vtrsharvin-sj.github.io`. No console errors, no failed requests, no HTTP errors. Two runs, same result. The built bundle on the live site contains neither the key nor the model name. Screenshots: `docs/screenshots/lab-pages-landing.png`, `lab-pages-run-finished.png`, `lab-pages-ai-second-opinion.png`, `lab-pages-ai-author.png`. The first browser run also showed a layout defect in the Lab (the "AI vs rules" text wrapped one word per line in the narrow side column); fixed in `lab/src/styles/app.css`.
+
+**CI** (`ci.yml`): backend, dashboard and Lab jobs green on the pushed commits.
+
+**Operational note.** During the check the Instabox machine was suspended after idle time: the public URL answered `409 machine_cooldown` (no CORS headers, so the Lab showed offline mode) and SSH was refused for about 12 minutes. When the server is down the Lab still works in offline mode, but the AI author and the AI second opinion need the server awake. Open an SSH session (for example `scripts/remote.sh 'docker compose ps'`) before showing the Lab to anyone.

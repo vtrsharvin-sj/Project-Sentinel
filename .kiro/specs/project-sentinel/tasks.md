@@ -316,7 +316,7 @@ Build order: scaffold and environment discovery, storage and config, demo target
     - _Requirements: 12.1, 12.2_
 
 - [ ] 19. Strengthen the submission evidence
-  - [-] 19.1 Prove repeatable recovery on real containers
+  - [~] 19.1 Prove repeatable recovery on real containers
     - Run every Fault_Scenario repeatedly on the live stack (at least 5 runs each, LLM path plus rule-based path for the key ones), record detection, diagnosis, action, verification and recovery times plus success rate, fix the bugs found, publish `docs/recovery-proof.md`
     - _Requirements: 8.6, 8.10, 6.3, 9.13_
   - [x] 19.2 Fix and verify deployment-event recording
@@ -328,9 +328,29 @@ Build order: scaffold and environment discovery, storage and config, demo target
   - [x] 19.4 Make one incident's complete story obvious
     - Featured "latest recovery" on Home and a single incident proof view: evidence with real snippets, decision and reasoning, action taken, before-and-after metric chart, verified recovery, one-page export
     - _Requirements: 7.5, 19.1, 19.3_
-  - [ ] 19.5 Finish the submission documentation and redeploy
+  - [~] 19.5 Finish the submission documentation and redeploy
     - Update README, architecture, AI techniques, evaluation results, recovery proof, demo walkthrough and third-party disclosure with the final numbers, redeploy, verify
     - _Requirements: 9.14, 12.11, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
+
+- [ ] 20. Public Sentinel Lab on GitHub Pages
+  - [x] 20.1 Remove model names from every user-facing label
+    - Show plain "AI-analysed" and "AI on" wording in the dashboard, docs and screenshots, never the model identifier
+    - _Requirements: 7.9, 9.14_
+  - [x] 20.2 Add a rate-limited AI sandbox proxy to the backend
+    - Public endpoint that calls the Adaption API with a server-side key, redaction, strict JSON output tasks (scenario author, incident analyst), per-IP rate limit, CORS for the Pages origin, key only in the git-ignored env
+    - _Requirements: 9.1, 9.3, 9.6, 9.7, 9.10_
+  - [x] 20.3 Build the Sentinel Lab static app
+    - Browser simulator of services and faults, detection and recovery engine, scenario library, AI "create your own problem" with schema validation and offline fallback, interactive graphs and run history, Matplotlib view
+    - _Requirements: 8.3, 8.4, 2.1, 4.11, 6.2, 9.5, 19.3_
+  - [-] 20.4 Add the GitHub Pages build and deploy workflow
+    - Static build with base path, Actions workflow, enable Pages, public URL recorded
+    - _Requirements: 12.1, 13.1_
+  - [-] 20.5 Write the polished project README
+    - Hero, badges, live links, screenshots, architecture diagram, feature tour, quick start, evaluation and recovery results with caveats, third-party disclosure
+    - _Requirements: 13.1, 13.2, 13.3, 13.4_
+  - [~] 20.6 Verify in a browser, test and push
+    - Playwright screenshots, console clean, full test suites, secret scan, push to GitHub
+    - _Requirements: 13.7, 13.9, 13.10_
 
 ## Notes
 
@@ -373,8 +393,12 @@ Build order: scaffold and environment discovery, storage and config, demo target
     { "id": 27, "tasks": ["18.4"] },
     { "id": 28, "tasks": ["18.5"] },
     { "id": 29, "tasks": ["19.2", "19.3", "19.4"] },
-    { "id": 30, "tasks": ["19.1"] },
-    { "id": 31, "tasks": ["19.5"] }
+    { "id": 30, "tasks": ["20.1", "20.2"] },
+    { "id": 31, "tasks": ["20.3"] },
+    { "id": 32, "tasks": ["20.4", "20.5"] },
+    { "id": 33, "tasks": ["20.6"] },
+    { "id": 34, "tasks": ["19.1"] },
+    { "id": 35, "tasks": ["19.5"] }
   ]
 }
 ```
