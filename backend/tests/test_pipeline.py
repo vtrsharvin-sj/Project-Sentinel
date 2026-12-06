@@ -700,3 +700,11 @@ async def test_retention_hook_purges_old_samples(env):
     env.db.insert_metric_sample(env.clock.now, "gateway", "cpu_percent", 2.0)
     await env.pipe.tick("retention")
     assert [r["value"] for r in env.db.query("SELECT value FROM metric_samples")] == [2.0]
+
+
+def test_default_settle_time_is_longer_than_one_collection_cycle():
+    """A dependent's alert (gateway) can precede the root service's own alert by one collection
+    cycle; the worker must wait longer than that before investigating (live incident #75)."""
+    import inspect
+    default = inspect.signature(IncidentPipeline.__init__).parameters["settle_seconds"].default
+    assert default > Settings.model_fields["collect_interval"].default

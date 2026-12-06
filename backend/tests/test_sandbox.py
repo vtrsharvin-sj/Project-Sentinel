@@ -452,6 +452,25 @@ def test_same_site_origin_is_allowed_for_the_dashboard_behind_nginx():
     assert lookalike.status_code == 403
 
 
+def test_same_site_origin_uses_forwarded_host_when_the_edge_rewrites_host():
+    """Behind the Instabox edge Host is 127.0.0.1; the public name arrives in X-Forwarded-Host."""
+    tc, _, provider = make()
+    edge = {"Host": "127.0.0.1", "X-Forwarded-Host": "dash.example.test"}
+    ok = tc.post("/api/sandbox/author", content=json.dumps({"description": "leak"}),
+                 headers={**JSON_HEADERS, **edge, "Origin": "https://dash.example.test"})
+    assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "https://dash.example.test"
+    assert len(provider.requests) == 1
+    # a page on another site is still refused
+    other = tc.post("/api/sandbox/author", content=json.dumps({"description": "leak"}),
+                    headers={**JSON_HEADERS, **edge, "Origin": "https://evil.example"})
+    assert other.status_code == 403 and len(provider.requests) == 1
+    lookalike = tc.get("/api/sandbox/status", headers={**edge, "Origin": "https://dash.example.test.evil.example"})
+    assert lookalike.status_code == 403
+    # without a forwarded name, a rewritten Host alone does not make the origin same-site
+    bare = tc.get("/api/sandbox/status", headers={"Host": "127.0.0.1", "Origin": "https://dash.example.test"})
+    assert bare.status_code == 403
+
+
 def test_wildcard_origin_setting_is_refused_and_blank_means_default():
     with pytest.raises(Exception):
         parse_config({"SANDBOX_ALLOWED_ORIGINS": "*"})

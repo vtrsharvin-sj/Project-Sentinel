@@ -654,23 +654,44 @@ class DailyCap:
 
 
 # ======================================================================= CORS (sandbox only)
-def _same_host(origin: str, host: Optional[str]) -> bool:
+def _host_name(value: str) -> str:
+    """Host name of a ``Host`` / ``X-Forwarded-Host`` value (no port, no userinfo)."""
+    name = value.strip().lower().rsplit("@", 1)[-1]
+    return name[1:].split("]", 1)[0] if name.startswith("[") else name.split(":", 1)[0]
+
+
+def _peer_is_private(scope: Any) -> bool:
+    client = scope.get("client")
+    peer = client[0] if client else ""
+    try:
+        return ipaddress.ip_address(peer).is_private
+    except ValueError:
+        return peer in ("testclient", "localhost")
+
+
+def _same_host(origin: str, host: Optional[str], forwarded_host: Optional[str] = None) -> bool:
     """True when the Origin names the host the request was sent to.
 
     The live dashboard calls ``/api/sandbox`` through its own nginx, so the browser sends an
     Origin equal to the site's own address. A page on another site always carries its own host in
     Origin, so this does not open the AI budget to other sites. nginx forwards ``Host`` without the
     port, hence only host names are compared.
+
+    Behind the Instabox edge the ``Host`` header is rewritten to ``127.0.0.1`` and the public name
+    only survives in ``X-Forwarded-Host``. The caller passes that header only when the direct peer
+    is a private address (our own nginx), the same trust rule as ``client_ip``. Browsers of other
+    sites cannot set either header, and every other site still has its own host in ``Origin``.
     """
-    if not origin or not host:
+    if not origin or not (host or forwarded_host):
         return False
     try:
         origin_host = (urlsplit(origin).hostname or "").lower()
     except ValueError:
         return False
-    request_host = host.strip().lower().rsplit("@", 1)[-1]
-    request_host = request_host[1:].split("]", 1)[0] if request_host.startswith("[") else request_host.split(":", 1)[0]
-    return bool(origin_host) and origin_host == request_host
+    names = {_host_name(host)} if host else set()
+    if forwarded_host:
+        names |= {_host_name(v) for v in forwarded_host.split(",") if v.strip()}
+    return bool(origin_host) and origin_host in names
 
 
 class SandboxCORSMiddleware:
@@ -695,8 +716,9 @@ class SandboxCORSMiddleware:
             return
         headers = Headers(scope=scope)
         origin = headers.get("origin")
+        forwarded = headers.get("x-forwarded-host") if _peer_is_private(scope) else None
         allowed = origin is not None and (origin.rstrip("/").lower() in self.allowed
-                                          or _same_host(origin, headers.get("host")))
+                                          or _same_host(origin, headers.get("host"), forwarded))
         if scope["method"] == "OPTIONS" and origin is not None and "access-control-request-method" in headers:
             if allowed:
                 response: Response = Response(status_code=204, headers=self._cors_headers(origin, preflight=True))

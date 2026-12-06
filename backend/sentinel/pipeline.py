@@ -136,7 +136,7 @@ class IncidentPipeline:
         clock: Callable[[], float] = time.time,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         approval_sweep_interval: float = 5.0, approval_poll_interval: float = 1.0,
-        max_deferrals: int = 20, settle_seconds: float = 3.0,
+        max_deferrals: int = 20, settle_seconds: float = 7.0,
         intervals: Optional[Mapping[str, float]] = None,
     ) -> None:
         self.db = db
@@ -670,7 +670,10 @@ class IncidentPipeline:
         return True
 
     async def _run_worker(self, iid: int) -> None:
-        if self.settle_seconds > 0:  # let correlated alerts join before investigating
+        # Let correlated alerts join before investigating. A latency fault on orders-api shows up on
+        # the gateway one collection cycle (5 s) before orders-api's own alert, so the wait must be
+        # longer than one cycle, else the Investigator sees only the downstream symptom (live #75).
+        if self.settle_seconds > 0:
             await self._sleep(self.settle_seconds)
         await self.process_incident(iid)
 
@@ -701,21 +704,30 @@ class IncidentPipeline:
             iid = r["id"]
             if iid in self._scheduled:
                 continue
-            if self.approvals is not None:
-                for a in self.db.query("SELECT id FROM approvals WHERE incident_id=? AND status='pending'",
-                                       (iid,)):
-                    try:
-                        self.approvals.cancel(a["id"])
-                    except Exception:  # noqa: BLE001  (decided concurrently)
-                        log.debug("cancel of approval %s failed", a["id"], exc_info=True)
-            self.db.execute(
-                "UPDATE actions SET status='cancelled' WHERE incident_id=? AND status IN "
-                "('planned','awaiting_approval','approved','deferred')", (iid,))
-            await self._escalate(iid, "interrupted by a backend restart; needs Operator review")
+            await self.escalate_unfinished(iid, "interrupted by a backend restart; needs Operator review")
             done.append(iid)
         if done:
             log.warning("escalated %d incident(s) interrupted by a restart: %s", len(done), done)
         return done
+
+    async def escalate_unfinished(self, iid: int, reason: str) -> PipelineOutcome:
+        """Escalate an unfinished incident to the Operator without running its plan.
+
+        Its pending approvals and planned actions are cancelled first, so nothing can be
+        executed for it afterwards. Used for incidents left mid-flight by a restart and by the
+        live reset (``sentinel.live_reset``). Audit entries are kept; nothing is deleted.
+        """
+        if self.approvals is not None:
+            for a in self.db.query("SELECT id FROM approvals WHERE incident_id=? AND status='pending'",
+                                   (iid,)):
+                try:
+                    self.approvals.cancel(a["id"])
+                except Exception:  # noqa: BLE001  (decided concurrently)
+                    log.debug("cancel of approval %s failed", a["id"], exc_info=True)
+        self.db.execute(
+            "UPDATE actions SET status='cancelled' WHERE incident_id=? AND status IN "
+            "('planned','awaiting_approval','approved','deferred')", (iid,))
+        return await self._escalate(iid, reason)
 
     # ================================================================== lifecycle
     async def start(self) -> None:
