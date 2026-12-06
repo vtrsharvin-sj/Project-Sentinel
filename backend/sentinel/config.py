@@ -94,6 +94,11 @@ class Settings(BaseModel):
     slo_availability: float = Field(99.5, gt=0, le=100)
     slo_p95_ms: float = Field(500, gt=0)
     burn_rate_alert: float = Field(2.0, gt=0)
+    # Short confirmation window of the burn-rate alert (seconds): the alert is active only while
+    # BOTH the long window and this short window burn faster than burn_rate_alert.
+    slo_short_window_seconds: float = Field(300.0, gt=0)
+    # The error budget is reported as "low" below this percentage of the budget remaining.
+    slo_budget_low_pct: float = Field(25.0, ge=0, le=100)
 
     # Notifier (secret)
     webhook_url: str | None = None

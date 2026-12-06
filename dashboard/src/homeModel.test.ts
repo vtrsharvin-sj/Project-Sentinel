@@ -5,6 +5,7 @@ import {
   headlineNumbers,
   humanDuration,
   nextSteps,
+  budgetNote,
   serviceLine,
   statusBanner,
 } from './homeModel'
@@ -85,6 +86,15 @@ describe('statusBanner', () => {
     expect(b.tone).toBe('healthy')
     expect(b.headline).toBe('Everything is running normally. Sentinel is watching 4 services.')
   })
+  it('stays green when healthy services only have a low error budget', () => {
+    const services = [
+      { name: 'gateway', status: 'healthy', error_budget: { error_budget_remaining_pct: 0, error_budget_status: 'exhausted' } },
+      { name: 'orders-api', status: 'healthy', error_budget: { error_budget_remaining_pct: 10, error_budget_status: 'low' } },
+    ] as HomeState['services']
+    const b = statusBanner(base({ services }))
+    expect(b.tone).toBe('healthy')
+    expect(b.headline).toContain('Everything is running normally')
+  })
   it('is amber while Sentinel fixes a slow service', () => {
     const b = statusBanner(base({ services: [{ name: 'orders-api', status: 'degraded' }] }))
     expect(b.tone).toBe('warning')
@@ -151,5 +161,22 @@ describe('helpers', () => {
     for (const id of ['root-cause', 'slo', 'error-budget', 'mttr', 'blast-radius', 'dry-run', 'rollback', 'isolate', 'z-score']) {
       expect(GLOSSARY).toHaveProperty(id)
     }
+  })
+})
+
+describe('error budget is a reliability note, not a status', () => {
+  it('keeps a healthy service Running normally and adds the note', () => {
+    const s = {
+      name: 'gateway',
+      status: 'healthy',
+      metrics: { p95_latency_ms: 12 },
+      error_budget: { error_budget_remaining_pct: 10, error_budget_status: 'low' },
+    } as HomeState['services'][number]
+    const l = serviceLine(s)
+    expect(l.label).toBe('Running normally')
+    expect(l.tone).toBe('healthy')
+    expect(l.line).toBe('Responding in 12 ms. Error budget low')
+    expect(budgetNote({ ...s, error_budget: { error_budget_remaining_pct: 0, error_budget_status: 'exhausted' } })).toBe('Error budget used up')
+    expect(budgetNote({ name: 'a', status: 'healthy' })).toBeNull()
   })
 })

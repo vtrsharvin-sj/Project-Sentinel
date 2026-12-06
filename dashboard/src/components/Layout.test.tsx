@@ -6,6 +6,7 @@ vi.mock('@clerk/react', () => ({ UserButton: () => <div data-testid="user-button
 
 import { summarizeHealth } from '../health'
 import { useStore } from '../store'
+import type { Service } from '../types'
 import { THEME_KEY, useTheme } from '../theme'
 import Layout from './Layout'
 
@@ -30,6 +31,12 @@ afterEach(cleanup)
 describe('summarizeHealth', () => {
   it('says all healthy when nothing is wrong', () => {
     expect(summarizeHealth([{ name: 'a', status: 'healthy' }], []).label).toBe('All systems healthy')
+  })
+  it('ignores a spent error budget on healthy services', () => {
+    const svc: Service[] = [{ name: 'gateway', status: 'healthy', error_budget: { error_budget_remaining_pct: 0, error_budget_status: 'exhausted' } }]
+    const s = summarizeHealth(svc, [])
+    expect(s.label).toBe('All systems healthy')
+    expect(s.issues).toBe(0)
   })
   it('counts issues in plain English', () => {
     const s = summarizeHealth(

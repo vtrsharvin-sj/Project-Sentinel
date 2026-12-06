@@ -9,10 +9,18 @@ export type IncidentState =
   | 'resolved'
   | 'escalated'
 
+/** Reliability indicator from the SLO engine. It never decides `Service.status`. */
+export interface ErrorBudget {
+  error_budget_remaining_pct: number
+  error_budget_status: 'ok' | 'low' | 'exhausted'
+  burning?: boolean
+}
+
 export interface Service {
   name: string
   status: string
   criticality?: string
+  error_budget?: ErrorBudget
   [key: string]: unknown
 }
 

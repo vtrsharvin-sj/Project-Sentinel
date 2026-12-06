@@ -1,5 +1,6 @@
 import type { Service } from '../types'
 import { fmtError, fmtNum, normalizeHealth } from '../dashboardData'
+import { budgetNote } from '../homeModel'
 
 function metricsOf(s: Service): Record<string, number> {
   const m = (s as { metrics?: unknown }).metrics
@@ -16,6 +17,7 @@ export default function ServiceCard({ service, selected, onSelect }: Props) {
   const status = normalizeHealth(service.status)
   const m = metricsOf(service)
   const open = Number((service as { open_incidents?: unknown }).open_incidents ?? 0)
+  const budget = budgetNote(service)
   const stats: [string, string, string][] = [
     ['CPU', fmtNum(m.cpu_percent, 1, '%'), 'How busy the processor is'],
     ['Memory', fmtNum(m.memory_percent, 1, '%'), 'How much memory is in use'],
@@ -44,6 +46,11 @@ export default function ServiceCard({ service, selected, onSelect }: Props) {
           </div>
         ))}
       </dl>
+      {budget && (
+        <div className="muted" data-testid={`budget-${service.name}`} title="Reliability over the last hour. It does not change the status above.">
+          {budget}
+        </div>
+      )}
       {open > 0 && <div className="service-open error-text">{open} open incident{open > 1 ? 's' : ''}</div>}
     </button>
   )

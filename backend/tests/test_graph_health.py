@@ -41,3 +41,23 @@ def test_samples_without_health_metrics_and_unknown_services_are_ignored(tmp_pat
     pipe, _, graph = _pipeline(tmp_path)
     pipe.update_graph_health([_s("redis", "cpu_percent", 5.0), _s("not-a-service", "container_up", 0.0)])
     assert graph.health("redis") == "unknown"
+
+
+def test_burn_rate_alert_does_not_degrade_a_healthy_service(tmp_path):
+    # Live-server regression: gateway and orders-api showed `degraded` for over an hour although
+    # containers, health checks and live metrics were fine, only an SLO burn-rate alert (no
+    # incident, computed over the last hour) was active.
+    pipe, db, graph = _pipeline(tmp_path)
+    db.execute("INSERT INTO alerts(service, metric, method, state, first_ts, last_ts) "
+               "VALUES('redis','slo_latency','burn_rate','active',1,1)")
+    up = [_s("redis", "container_up", 1.0), _s("redis", "health_ok", 1.0)]
+    pipe.update_graph_health(up)
+    assert graph.health("redis") == "healthy"
+    # a real detector alert on the same service still degrades it
+    db.execute("INSERT INTO alerts(service, metric, method, state, first_ts, last_ts) "
+               "VALUES('redis','cpu_percent','zscore','active',1,1)")
+    pipe.update_graph_health(up)
+    assert graph.health("redis") == "degraded"
+    # and a failing health check is `down` whatever the alerts say
+    pipe.update_graph_health([_s("redis", "container_up", 1.0), _s("redis", "health_ok", 0.0)])
+    assert graph.health("redis") == "down"

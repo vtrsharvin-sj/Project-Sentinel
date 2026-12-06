@@ -106,3 +106,42 @@ def test_resilience_uses_incident_stats():
     out = eng.resilience(now=100.0)
     assert out["mean_time_to_recovery"] == 25.0 and out["autonomy"] == 1.0 and out["proactive"] == 1.0
     assert out["score"] == round(100 * (0.35 + 0.25 * 0.75 + 0.25 + 0.15))
+
+
+def _by_slo(results):
+    return {r["slo"]: r for r in results}
+
+
+def test_burn_rate_alert_clears_when_the_short_window_is_good():
+    # Live-server regression: a burn-rate alert stayed active for about 85 minutes after the
+    # faults had been repaired, because the 1 h window still held the bad samples.
+    db, eng = _engine()
+    now = 10_000.0
+    for i in range(60):  # 60 slow samples 30 to 20 min ago, then 20 min of good samples
+        db.insert_metric_sample(now - 1800 + i * 10, "gateway", "p95_latency_ms", 900.0)
+    for i in range(120):
+        db.insert_metric_sample(now - 1200 + i * 10, "gateway", "p95_latency_ms", 20.0)
+    lat = _by_slo(eng.evaluate(now - 1100))["latency"]  # right after the slow period: both windows burn
+    assert lat["alerting"] and lat["short_burn_rate"] > 2
+    assert db.query("SELECT state FROM alerts")[0]["state"] == "active"
+    lat = _by_slo(eng.evaluate(now))["latency"]
+    assert lat["burn_rate"] > 2          # the long window still remembers the slow samples
+    assert lat["short_burn_rate"] == 0   # the last 5 minutes are fine
+    assert not lat["alerting"]
+    assert lat["error_budget_remaining_pct"] == 0.0 and lat["error_budget_status"] == "exhausted"
+    assert db.query("SELECT state FROM alerts")[0]["state"] == "cleared"
+
+
+def test_budget_status_and_per_service_reliability():
+    assert slo.budget_status(0.0) == "exhausted"
+    assert slo.budget_status(24.9) == "low" and slo.budget_status(25.0) == "ok"
+    db, eng = _engine()
+    now = 10_000.0
+    for i in range(200):  # 3 bad of 200 availability samples, 1 allowed -> budget gone
+        db.insert_metric_sample(now - 1000 + i, "redis", "health_ok", 0.0 if i < 3 else 1.0)
+        db.insert_metric_sample(now - 1000 + i, "orders-api", "health_ok", 1.0)
+    rel = eng.reliability(eng.evaluate(now, raise_alerts=False))
+    assert rel["redis"]["error_budget_status"] == "exhausted"
+    assert rel["redis"]["burning"] is False   # recent window is clean
+    assert rel["orders-api"] == {"error_budget_remaining_pct": 100.0, "error_budget_status": "ok",
+                                 "burning": False}

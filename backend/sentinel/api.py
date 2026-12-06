@@ -419,6 +419,13 @@ def create_app(container: AppContainer) -> FastAPI:
                 "JOIN incidents i ON i.id=a.incident_id WHERE i.state NOT IN ('resolved','escalated') "
                 "GROUP BY a.service"):
             open_by_service[r["service"]] = r["n"]
+        reliability: dict[str, Any] = {}
+        engine = getattr(c, "slo", None)
+        if engine is not None:
+            try:
+                reliability = engine.reliability(engine.evaluate(c.clock(), raise_alerts=False))
+            except Exception:  # noqa: BLE001 - the budget indicator must not break the service list
+                reliability = {}
         out = []
         for name in graph.nodes:
             node = graph.node(name)
@@ -432,12 +439,16 @@ def create_app(container: AppContainer) -> FastAPI:
             # row stays forever; report it only if it belongs to the newest collection cycle.
             metrics = {r["metric"]: r["value"] for r in latest
                        if r["metric"] != "collection_failure" or r["ts"] == last_ts}
-            out.append({
+            entry = {
                 "name": name, "status": graph.health(name), "criticality": node.criticality,
                 "scalable": node.scalable, "open_incidents": open_by_service.get(name, 0),
                 "metrics": metrics,
                 "last_ts": last_ts,
-            })
+            }
+            if name in reliability:
+                # Error budget is a separate reliability indicator, it never changes `status`.
+                entry["error_budget"] = reliability[name]
+            out.append(entry)
         return out
 
     @api.get("/metrics")

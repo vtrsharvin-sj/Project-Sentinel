@@ -30,6 +30,20 @@ describe('ServiceCard', () => {
     expect(screen.getByText('2 open incidents')).toBeInTheDocument()
   })
 
+  it('shows a healthy service with a low error budget as healthy plus a separate note', () => {
+    render(
+      <ServiceCard
+        service={{
+          name: 'gateway',
+          status: 'healthy',
+          error_budget: { error_budget_remaining_pct: 0, error_budget_status: 'exhausted' },
+        }}
+      />,
+    )
+    expect(screen.getByText('healthy')).toBeInTheDocument()
+    expect(screen.queryByText('degraded')).toBeNull()
+    expect(screen.getByTestId('budget-gateway')).toHaveTextContent('Error budget used up')
+  })
   it('falls back to dashes and unknown status', () => {
     render(<ServiceCard service={{ name: 'redis', status: 'weird' }} />)
     expect(screen.getByText('unknown')).toBeInTheDocument()

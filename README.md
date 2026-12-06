@@ -402,7 +402,7 @@ Run [Sentinel Lab](https://vtrsharvin-sj.github.io/Project-Sentinel/) to see the
 
 - **Knowledge base.** Resolved incidents feed the next diagnosis as similar-incident context.
 - **Post-incident review and runbooks.** A drafted review with a fact-checker; successful actions update a runbook per root-cause category.
-- **SLOs, error budgets, resilience score.** Availability and p95 objectives per service, burn-rate alerts, and a 0 to 100 resilience score with trend.
+- **SLOs, error budgets, resilience score.** Availability and p95 objectives per service, burn-rate alerts, and a 0 to 100 resilience score with trend. A burn-rate alert needs both the 1 h window and the last 5 minutes (`SLO_SHORT_WINDOW_SECONDS`) to burn faster than `BURN_RATE_ALERT`, so it clears once the service has been good for 5 minutes. It never changes a service's `healthy` / `degraded` status, which comes from the container, its health check and live alerts. The error budget is reported next to the status (`Error budget low`).
 - **Cost optimization.** Over-provisioned and idle service report; demand-based autoscaling inside the same safeguards.
 - **Operator Copilot.** Plain-language questions answered from read-only tools, with citations. Declines requests to act and points to the approval workflow.
 - **Notifications and observability.** Slack-compatible webhook on escalation and approvals; Prometheus export at `/api/metrics/prometheus`.

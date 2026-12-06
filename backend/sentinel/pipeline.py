@@ -590,7 +590,10 @@ class IncidentPipeline:
         """Set the Dependency_Graph health of each sampled service (Requirement 3.8).
 
         ``down``: the container is not up or its health check fails. ``degraded``: it is up but
-        has an active alert. ``healthy`` otherwise.
+        has an active detector/prediction alert. ``healthy`` otherwise. SLO burn-rate alerts
+        (method ``burn_rate``, never attached to an incident) are a reliability signal over the
+        last hour: they do not drive health, a service that is up and within its live thresholds
+        stays ``healthy`` while its error budget is shown separately.
         """
         if self.graph is None or not samples:
             return
@@ -604,7 +607,9 @@ class IncidentPipeline:
         if not latest:
             return
         try:
-            alerting = {r["service"] for r in self.db.query("SELECT DISTINCT service FROM alerts WHERE state='active'")}
+            alerting = {r["service"] for r in self.db.query(
+                "SELECT DISTINCT service FROM alerts WHERE state='active' "
+                "AND COALESCE(method,'') <> 'burn_rate'")}
         except Exception:  # noqa: BLE001
             alerting = set()
         for service, metrics in latest.items():

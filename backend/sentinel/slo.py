@@ -68,6 +68,16 @@ def burn_alert(burn: float, threshold: float) -> bool:
     return burn > threshold
 
 
+_BUDGET_RANK = {"ok": 0, "low": 1, "exhausted": 2}
+
+
+def budget_status(remaining_pct: float, low_pct: float = 25.0) -> str:
+    """``exhausted`` at 0 % budget left, ``low`` below ``low_pct``, otherwise ``ok``."""
+    if remaining_pct <= 0:
+        return "exhausted"
+    return "low" if remaining_pct < low_pct else "ok"
+
+
 def mttr_score(mttr_s: Optional[float], manual_baseline_s: float) -> float:
     """max(0, 1 - mttr/baseline) clamped to [0, 1]; 1.0 when there is no MTTR."""
     if mttr_s is None:
@@ -106,7 +116,8 @@ class SloEngine:
             "ORDER BY service", (since, HEALTH_METRIC, LATENCY_METRIC))
         return [r["service"] for r in rows]
 
-    def _slo(self, service: str, kind: str, since: float, until: float) -> dict[str, Any]:
+    def _count(self, service: str, kind: str, since: float, until: float) -> tuple[int, int]:
+        """(total, bad) samples of one SLO in a window."""
         metric = HEALTH_METRIC if kind == SLO_AVAILABILITY else LATENCY_METRIC
         rows = self.db.query_metric_samples(service=service, metric=metric, since=since, until=until)
         total = len(rows)
@@ -114,20 +125,53 @@ class SloEngine:
             good = sum(1 for r in rows if r["value"] >= 0.5)
         else:
             good = sum(1 for r in rows if r["value"] <= self.settings.slo_p95_ms)
-        bad = total - good
+        return total, total - good
+
+    def _slo(self, service: str, kind: str, since: float, until: float) -> dict[str, Any]:
+        total, bad = self._count(service, kind, since, until)
+        good = total - bad
         objective = float(self.settings.slo_availability)
         allowed_rate = max(0.0, 1.0 - objective / 100.0)
         observed_rate = bad / total if total else 0.0
         burn = burn_rate(observed_rate, allowed_rate)
+        # Short window: the burn-rate alert needs the recent past to burn too, so it clears as soon
+        # as the service has been good for the short window instead of waiting for the long window
+        # (1 h) to roll over. The long window keeps feeding the budget numbers.
+        short_seconds = float(self.settings.slo_short_window_seconds)
+        short_total, short_bad = self._count(service, kind, max(since, until - short_seconds), until)
+        short_burn = burn_rate(short_bad / short_total if short_total else 0.0, allowed_rate)
+        threshold = self.settings.burn_rate_alert
+        remaining_pct = 100.0 * error_budget_remaining(bad, allowed_rate * total)
         return {
             "service": service, "slo": kind, "objective": objective,
             "target_p95_ms": float(self.settings.slo_p95_ms) if kind == SLO_LATENCY else None,
             "window_seconds": self.window_seconds, "samples": total, "good": good, "bad": bad,
             "compliance": compliance(good, total),
-            "error_budget_remaining_pct": 100.0 * error_budget_remaining(bad, allowed_rate * total),
+            "error_budget_remaining_pct": remaining_pct,
+            "error_budget_status": budget_status(remaining_pct, float(self.settings.slo_budget_low_pct)),
             "burn_rate": _finite(burn),
-            "alerting": burn_alert(burn, self.settings.burn_rate_alert),
+            "short_window_seconds": short_seconds, "short_samples": short_total,
+            "short_burn_rate": _finite(short_burn),
+            "alerting": burn_alert(burn, threshold) and burn_alert(short_burn, threshold),
         }
+
+    @staticmethod
+    def reliability(results: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """Per-service error-budget indicator derived from ``evaluate`` results.
+
+        A reliability signal only. It never says whether the service is up right now; that is the
+        container, health check and live metrics (``status`` in /api/services).
+        """
+        out: dict[str, dict[str, Any]] = {}
+        for r in results:
+            cur = out.setdefault(r["service"], {"error_budget_remaining_pct": 100.0,
+                                                "error_budget_status": "ok", "burning": False})
+            if r["samples"] and r["error_budget_remaining_pct"] < cur["error_budget_remaining_pct"]:
+                cur["error_budget_remaining_pct"] = r["error_budget_remaining_pct"]
+            if _BUDGET_RANK[r["error_budget_status"]] > _BUDGET_RANK[cur["error_budget_status"]] and r["samples"]:
+                cur["error_budget_status"] = r["error_budget_status"]
+            cur["burning"] = cur["burning"] or bool(r["alerting"])
+        return out
 
     def evaluate(self, now: Optional[float] = None, raise_alerts: bool = True) -> list[dict[str, Any]]:
         """Compute every SLO over the rolling window and raise/clear burn-rate alerts."""

@@ -575,6 +575,19 @@ def test_services_hides_stale_collection_failure(env):
     assert svcs["redis"]["metrics"]["collection_failure"] == 1.0
 
 
+def test_services_report_error_budget_separately_from_status(env):
+    # A service with a spent error budget is still `healthy`; the budget is its own field.
+    now = time.time()
+    env.graph.set_health("orders-api", "healthy")
+    for i in range(100):
+        env.db.insert_metric_sample(now - 1000 + i, "orders-api", "p95_latency_ms", 900.0 if i < 5 else 20.0)
+    env.db.insert_metric_sample(now, "orders-api", "container_up", 1.0)
+    svcs = {s["name"]: s for s in env.client.get("/api/services", headers=ALICE).json()}
+    assert svcs["orders-api"]["status"] == "healthy"
+    assert svcs["orders-api"]["error_budget"]["error_budget_status"] == "exhausted"
+    assert "error_budget" not in svcs["redis"]  # no samples, nothing to report
+
+
 def test_evidence_resolves_ids_to_rows(env):
     now = time.time()
     env.db.insert_metric_samples([(now, "orders-api", "cpu_percent", 91.5)])

@@ -206,6 +206,18 @@ export interface ServiceLine {
   line: string
 }
 
+/**
+ * Reliability note from the error budget, e.g. "Error budget low". It is shown next to the live
+ * status and never changes it: a service that is up and within its live thresholds is healthy
+ * even when the last hour used up its budget.
+ */
+export function budgetNote(s: Service): string | null {
+  const status = s.error_budget?.error_budget_status
+  if (status === 'exhausted') return 'Error budget used up'
+  if (status === 'low') return 'Error budget low'
+  return null
+}
+
 export function serviceLine(s: Service): ServiceLine {
   const m = (s.metrics ?? {}) as Record<string, unknown>
   const latency = num(m.p95_latency_ms)
@@ -226,7 +238,8 @@ export function serviceLine(s: Service): ServiceLine {
       latency != null ? `Responding in ${Math.round(latency)} ms`
       : cpu != null ? `CPU at ${Math.round(cpu)}%`
       : open > 0 ? 'Being checked' : 'No problems'
-    return { label: 'Running normally', tone: 'healthy', line }
+    const note = budgetNote(s)
+    return { label: 'Running normally', tone: 'healthy', line: note ? `${line}. ${note}` : line }
   }
   return { label: 'Unknown', tone: 'neutral', line: 'No readings yet' }
 }
