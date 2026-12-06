@@ -44,6 +44,16 @@ describe('nextSteps', () => {
     expect(s[1].to).toBe('/incidents/9')
   })
 
+  it('shows one escalation card however many incidents escalated', () => {
+    const one = nextSteps(base({ incidents: [{ id: 9, state: 'escalated', root_candidate: 'orders-api' }] }))
+    expect(one.filter((x) => x.id.startsWith('escalated'))).toHaveLength(1)
+    expect(one[0].to).toBe('/incidents/9')
+    const many = nextSteps(base({ incidents: Array.from({ length: 26 }, (_, n) => ({ id: n + 1, state: 'escalated' as const })) }))
+    expect(many.filter((x) => x.id.startsWith('escalated'))).toHaveLength(1)
+    expect(many[0].title).toBe('26 problems are waiting for you')
+    expect(many[0].to).toBe('/incidents?tab=needs')
+  })
+
   it('ignores decided approvals and acknowledged escalations', () => {
     const s = nextSteps(
       base({

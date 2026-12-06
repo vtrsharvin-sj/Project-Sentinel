@@ -162,6 +162,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 }
 
 @media (max-width: 640px) {
-  .escalation-row { justify-content: space-between; flex-wrap: nowrap; }
-  .escalation-row .muted { display: none; }
+  .escalation-banner { margin-bottom: 12px; }
+  .escalation-actions { width: 100%; }
+  .escalation-actions > * { flex: 1; }
 }

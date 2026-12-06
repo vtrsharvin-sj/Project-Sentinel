@@ -165,14 +165,25 @@ export function nextSteps(state: HomeState): NextStep[] {
       tone: 'critical',
     })
   }
-  for (const inc of esc.slice(0, 2)) {
+  // One card however many incidents escalated (the banner on top already counts them).
+  if (esc.length === 1) {
+    const inc = esc[0]
     const svc = incidentService(inc)
     steps.push({
       id: `escalated-${inc.id}`,
-      title: `Sentinel could not fix ${svc ?? `incident #${inc.id}`}, take a look`,
+      title: `${svc ?? `Incident #${inc.id}`} is waiting for you`,
       body: 'It tried the safe options and handed this to you. The incident page explains what happened.',
       to: `/incidents/${inc.id}`,
       cta: 'Open',
+      tone: 'critical',
+    })
+  } else if (esc.length > 1) {
+    steps.push({
+      id: 'escalated',
+      title: `${esc.length} problems are waiting for you`,
+      body: 'Sentinel tried the safe options and handed these to you. Each incident page explains what happened.',
+      to: '/incidents?tab=needs',
+      cta: 'Open list',
       tone: 'critical',
     })
   }

@@ -67,7 +67,9 @@ export default function Incidents() {
     TABS.map((t) => [t.id, sorted.filter((i) => matchesTab(i, t.id, isAcked(i))).length]),
   ) as Record<IncidentTab, number>
   // Start on "Needs me" when something needs attention, otherwise show everything.
-  const tab = picked ?? (counts.needs > 0 ? 'needs' : 'all')
+  // /incidents?tab=needs (the banner's Review link) opens that tab.
+  const linkedTab = TABS.find((t) => t.id === params.get('tab'))?.id ?? null
+  const tab = picked ?? linkedTab ?? (counts.needs > 0 ? 'needs' : 'all')
   const shown = sorted.filter((i) => matchesTab(i, tab, isAcked(i)))
 
   return (

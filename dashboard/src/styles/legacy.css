@@ -2,10 +2,13 @@
   background: var(--color-critical-soft);
   border: 1px solid var(--color-critical);
   border-radius: var(--radius-md);
-  padding: 10px 14px; margin-bottom: 16px;
+  color: var(--color-text);
+  padding: 8px 12px; margin-bottom: 16px;
 }
-.escalation-row { display: flex; align-items: center; gap: 12px; padding: 4px 0; flex-wrap: wrap; }
-.escalation-row .muted { flex: 1; min-width: 160px; }
+.escalation-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.escalation-text { flex: 1 1 260px; min-width: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.escalation-actions { display: inline-flex; gap: 8px; flex: none; }
+.escalation-banner .error-text { margin-top: 4px; font-size: var(--text-sm); }
 
 /* ---- Reliability + Copilot (task 13.6) ---- */
 .page-head { display: flex; align-items: center; justify-content: space-between; }
