@@ -80,7 +80,7 @@ const PAGES = [
   { name: 'guide', path: '/guide', keep: true },
   { name: 'services', path: '/overview' },
   { name: 'approvals', path: '/approvals' },
-  { name: 'dependency-map', path: '/dependency-map' },
+  { name: 'dependency-map', path: '/dependency-map', keep: true, ready: '.react-flow__node' },
   { name: 'insights', path: '/insights' },
   { name: 'audit', path: '/audit' },
   { name: 'control', path: '/control' },

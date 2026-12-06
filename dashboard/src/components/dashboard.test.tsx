@@ -100,7 +100,7 @@ describe('helpers', () => {
           { source: 'orders-api', target: 'redis' },
         ],
       },
-      {},
+      [],
     )
     const y = (id: string) => nodes.find((n) => n.id === id)!.position.y
     expect(y('gateway')).toBeLessThan(y('orders-api'))

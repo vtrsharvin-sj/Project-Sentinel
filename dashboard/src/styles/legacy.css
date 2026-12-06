@@ -156,18 +156,31 @@
 .metric-chart-value { font-weight: 700; font-variant-numeric: tabular-nums; }
 .metric-chart-body { min-width: 0; }
 
-.dep-map { display: flex; flex-direction: column; height: 100%; min-height: 480px; }
-.legend { display: flex; gap: 8px; margin-bottom: 12px; }
-.flow-wrap { flex: 1; padding: 0; overflow: hidden; min-height: 420px; }
+/* ---- Dependency map. React Flow sizes itself to 100% of its parent, so .flow-wrap needs an EXPLICIT height (min-height alone gives 0). ---- */
+.dep-map { display: flex; flex-direction: column; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.dep-map .error-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 8px 12px; border-radius: var(--radius-md); font-size: var(--text-sm); }
+.flow-wrap { position: relative; padding: 0; overflow: hidden; height: 580px; }
+.flow-wrap .empty-state { height: 100%; justify-content: center; }
 .flow-node {
-  min-width: 170px; padding: 10px 14px; border-radius: 10px; border: 2px solid var(--muted);
-  background: var(--bg-elev); color: var(--text); cursor: pointer; text-align: center;
+  width: 200px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text); cursor: pointer; text-align: center;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12));
 }
-.flow-node-name { font-weight: 600; display: flex; align-items: center; justify-content: center; }
-.flow-node-health { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; margin: 2px 0 8px; }
-.flow-node-badges { display: flex; gap: 6px; justify-content: center; }
+.flow-node:hover { border-color: var(--color-primary); }
+.flow-node.status-healthy { border-color: var(--color-healthy); }
+.flow-node.status-degraded { border-color: var(--color-warning); }
+.flow-node.status-down { border-color: var(--color-critical); }
+.flow-node.status-unknown { border-color: var(--color-border); }
+.flow-node-name { font-weight: 600; font-size: var(--text-base); overflow-wrap: anywhere; }
+.flow-node-health { margin: 4px 0 8px; display: flex; justify-content: center; }
+.flow-node-badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.flow-node-budget { margin-top: 8px; display: flex; justify-content: center; }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--color-hover); font-variant-numeric: tabular-nums; }
-.flow-node.status-down { animation: pulse-down 1.6s ease-in-out infinite; }
+@media (max-width: 640px) {
+  .flow-wrap { height: 520px; }
+  .flow-wrap .react-flow__minimap { display: none; }
+}
 @keyframes pulse-down { 50% { transform: scale(1.03); } }
 
 /* ---- Judge demo mode ---- */
@@ -280,8 +293,20 @@
   .pipe-stage::after { display: none; }
   .demo-ai { grid-template-columns: 1fr; }
 }
-.react-flow { --xy-controls-button-background-color: var(--bg-elev); --xy-controls-button-color: var(--text); --xy-controls-button-border-color: var(--border); background: transparent; }
-.react-flow__controls-button { fill: var(--text); }
+.react-flow {
+  --xy-background-color: transparent; --xy-background-color-default: transparent;
+  --xy-controls-button-background-color: var(--color-surface); --xy-controls-button-background-color-hover: var(--color-hover);
+  --xy-controls-button-color: var(--color-text); --xy-controls-button-border-color: var(--color-border);
+  --xy-minimap-background-color: var(--color-surface); --xy-minimap-mask-background-color: var(--color-hover);
+  --xy-edge-label-color: var(--color-text-muted);
+  background: transparent;
+}
+.react-flow__controls-button { fill: var(--color-text); }
+/* base.css sets `svg { max-width: 100% }`. React Flow's edge <svg> lives in a zero-width absolute container, so that rule shrank it to width 0 and the browser skipped rendering every edge. */
+.react-flow svg { max-width: none; }
+.react-flow__controls-button svg { fill: currentColor; }
+.react-flow__minimap { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+.react-flow__node:focus-visible .flow-node { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 /* ---- incidents (task 13.3) ---- */
 .row { display: flex; align-items: center; gap: 8px; }

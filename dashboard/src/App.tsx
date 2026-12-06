@@ -34,6 +34,7 @@ function Authenticated() {
         {routes.map((r) => (
           <Route key={r.path} path={r.path} element={<r.element />} />
         ))}
+        <Route path="map" element={<Navigate to="/dependency-map" replace />} />
         <Route path="incidents/:id" element={<IncidentDetail />} />
         <Route path="incidents/:id/proof" element={<IncidentProof />} />
         <Route path="*" element={<Navigate to="/" replace />} />

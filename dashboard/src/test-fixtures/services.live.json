@@ -1,0 +1,106 @@
+[
+    {
+        "name":  "gateway",
+        "status":  "healthy",
+        "criticality":  1.0,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  5.642955665024631,
+                        "error_rate":  0.0,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  39792640.0,
+                        "memory_percent":  14.82391357421875,
+                        "net_rx_bytes":  204365797.0,
+                        "net_tx_bytes":  204546426.0,
+                        "p95_latency_ms":  11.45,
+                        "request_count":  122929.0,
+                        "request_rate":  20.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "orders-api",
+        "status":  "healthy",
+        "criticality":  0.8,
+        "scalable":  true,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  10.053498759305212,
+                        "error_rate":  0.0,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  44720128.0,
+                        "memory_percent":  8.32977294921875,
+                        "net_rx_bytes":  234113020.0,
+                        "net_tx_bytes":  252325087.0,
+                        "p95_latency_ms":  8.03,
+                        "request_count":  89941.0,
+                        "request_rate":  20.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  72.18358831710712,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "postgres",
+        "status":  "healthy",
+        "criticality":  0.9,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  10.167111111111112,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  24068096.0,
+                        "memory_percent":  4.4830322265625,
+                        "net_rx_bytes":  153176367.0,
+                        "net_tx_bytes":  270694148.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "redis",
+        "status":  "healthy",
+        "criticality":  0.5,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  2.521283950617284,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  7917568.0,
+                        "memory_percent":  5.8990478515625,
+                        "net_rx_bytes":  143614589.0,
+                        "net_tx_bytes":  62188045.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    }
+]

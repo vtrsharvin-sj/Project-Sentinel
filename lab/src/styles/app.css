@@ -185,7 +185,7 @@ textarea.input { min-height: 92px; resize: vertical; }
 .graph-node.isolated rect { fill: var(--color-sunken); stroke: var(--color-text-muted); stroke-dasharray: 6 4; }
 .graph-node text { fill: var(--color-text); font-size: 13px; font-weight: 700; }
 .graph-node .sub { font-size: 10.5px; font-weight: 500; fill: var(--color-text-muted); }
-.graph-edge { stroke: var(--color-border); stroke-width: 2; fill: none; }
+.graph-edge { stroke: var(--color-text-muted); opacity: .55; stroke-width: 2; fill: none; }
 .graph-edge.bad { stroke: var(--color-critical); stroke-width: 2.5; stroke-dasharray: 5 4; }
 .pulse { animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }

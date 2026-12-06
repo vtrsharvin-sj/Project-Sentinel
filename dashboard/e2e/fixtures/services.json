@@ -1,86 +1,106 @@
 [
- {
-  "name": "gateway",
-  "status": "healthy",
-  "criticality": 1,
-  "scalable": false,
-  "open_incidents": 0,
-  "metrics": {
-   "container_up": 1,
-   "cpu_percent": 4.844752475247525,
-   "error_rate": 0,
-   "health_ok": 1,
-   "log_error_rate": 0,
-   "memory_bytes": 41869312,
-   "memory_percent": 15.5975341796875,
-   "net_rx_bytes": 171885901,
-   "net_tx_bytes": 172518617,
-   "p95_latency_ms": 10,
-   "request_count": 106703,
-   "request_rate": 20,
-   "restart_count": 0
-  },
-  "last_ts": 1796491363.624396
- },
- {
-  "name": "orders-api",
-  "status": "healthy",
-  "criticality": 0.8,
-  "scalable": true,
-  "open_incidents": 0,
-  "metrics": {
-   "container_up": 1,
-   "cpu_percent": 9.081097256857856,
-   "error_rate": 0,
-   "health_ok": 1,
-   "log_error_rate": 0,
-   "memory_bytes": 59514880,
-   "memory_percent": 11.08551025390625,
-   "net_rx_bytes": 119450882,
-   "net_tx_bytes": 128646598,
-   "p95_latency_ms": 7.52,
-   "request_count": 45890,
-   "request_rate": 20,
-   "restart_count": 0
-  },
-  "last_ts": 1796491363.624396
- },
- {
-  "name": "postgres",
-  "status": "healthy",
-  "criticality": 0.9,
-  "scalable": false,
-  "open_incidents": 0,
-  "metrics": {
-   "container_up": 1,
-   "cpu_percent": 8.99069306930693,
-   "health_ok": 1,
-   "log_error_rate": 0,
-   "memory_bytes": 38981632,
-   "memory_percent": 7.260894775390625,
-   "net_rx_bytes": 134735629,
-   "net_tx_bytes": 238034650,
-   "restart_count": 0
-  },
-  "last_ts": 1796491363.624396
- },
- {
-  "name": "redis",
-  "status": "healthy",
-  "criticality": 0.5,
-  "scalable": false,
-  "open_incidents": 0,
-  "metrics": {
-   "container_up": 1,
-   "cpu_percent": 2.422079207920792,
-   "health_ok": 1,
-   "log_error_rate": 0,
-   "memory_bytes": 7270400,
-   "memory_percent": 5.4168701171875,
-   "net_rx_bytes": 38816555,
-   "net_tx_bytes": 16740431,
-   "restart_count": 0
-  },
-  "last_ts": 1796491363.624396
- }
+    {
+        "name":  "gateway",
+        "status":  "healthy",
+        "criticality":  1.0,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  5.642955665024631,
+                        "error_rate":  0.0,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  39792640.0,
+                        "memory_percent":  14.82391357421875,
+                        "net_rx_bytes":  204365797.0,
+                        "net_tx_bytes":  204546426.0,
+                        "p95_latency_ms":  11.45,
+                        "request_count":  122929.0,
+                        "request_rate":  20.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "orders-api",
+        "status":  "healthy",
+        "criticality":  0.8,
+        "scalable":  true,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  10.053498759305212,
+                        "error_rate":  0.0,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  44720128.0,
+                        "memory_percent":  8.32977294921875,
+                        "net_rx_bytes":  234113020.0,
+                        "net_tx_bytes":  252325087.0,
+                        "p95_latency_ms":  8.03,
+                        "request_count":  89941.0,
+                        "request_rate":  20.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  72.18358831710712,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "postgres",
+        "status":  "healthy",
+        "criticality":  0.9,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  10.167111111111112,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  24068096.0,
+                        "memory_percent":  4.4830322265625,
+                        "net_rx_bytes":  153176367.0,
+                        "net_tx_bytes":  270694148.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    },
+    {
+        "name":  "redis",
+        "status":  "healthy",
+        "criticality":  0.5,
+        "scalable":  false,
+        "open_incidents":  0,
+        "metrics":  {
+                        "container_up":  1.0,
+                        "cpu_percent":  2.521283950617284,
+                        "health_ok":  1.0,
+                        "log_error_rate":  0.0,
+                        "memory_bytes":  7917568.0,
+                        "memory_percent":  5.8990478515625,
+                        "net_rx_bytes":  143614589.0,
+                        "net_tx_bytes":  62188045.0,
+                        "restart_count":  0.0
+                    },
+        "last_ts":  1796491363.6243961,
+        "error_budget":  {
+                             "error_budget_remaining_pct":  100.0,
+                             "error_budget_status":  "ok",
+                             "burning":  false
+                         }
+    }
 ]
