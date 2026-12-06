@@ -1156,6 +1156,11 @@
         "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796499805665
+      },
+      {
+        "executionId": "1a68c800-7d8b-404c-950a-41c12be02a8f",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796509437771
       }
     ],
     "19.2 Fix and verify deployment-event recording": [
@@ -1297,6 +1302,11 @@
         "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796503384474
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796506350655
       }
     ],
     "20.5 Write the polished project README": [
@@ -1309,6 +1319,11 @@
         "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796503402739
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796507084353
       }
     ],
     "20.6 Verify in a browser, test and push": [
@@ -1316,6 +1331,47 @@
         "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
         "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
         "timestamp": 1796499806015
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796507084417
+      },
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796509346750
+      }
+    ],
+    "20. Public Sentinel Lab on GitHub Pages": [
+      {
+        "executionId": "84dea9fd-f033-42f3-9a57-33f4955437ac",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796509346795
+      }
+    ],
+    "21.1 Add one-click scenario buttons and the AI \"create your own problem\" panel": [
+      {
+        "executionId": "85241f96-1716-4890-88f1-d0f45a9d8294",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796511925654
+      },
+      {
+        "executionId": "85241f96-1716-4890-88f1-d0f45a9d8294",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796513217696
+      }
+    ],
+    "21.2 Audit data-provenance wording and run the full product check": [
+      {
+        "executionId": "85241f96-1716-4890-88f1-d0f45a9d8294",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796513218069
+      },
+      {
+        "executionId": "7f516e22-e9df-4350-91c9-b98d8b7c4f78",
+        "chatSessionId": "sess_7c65e3a4-e8dc-47de-bd19-ed84d53b86d4",
+        "timestamp": 1796516107882
       }
     ]
   }
